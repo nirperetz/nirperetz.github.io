@@ -1,0 +1,32 @@
+{
+  "blade": {
+    "name": "Thornsteel blade",
+    "bonus": {
+      "attack": 2
+    }
+  },
+  "aegis": {
+    "name": "Warden aegis",
+    "bonus": {
+      "defense": 2
+    }
+  },
+  "orb": {
+    "name": "Stormglass orb",
+    "bonus": {
+      "power": 2
+    }
+  },
+  "tome": {
+    "name": "Sage’s tome",
+    "bonus": {
+      "knowledge": 2
+    }
+  },
+  "boots": {
+    "name": "Wayfarer boots",
+    "bonus": {
+      "movement": 400
+    }
+  }
+}

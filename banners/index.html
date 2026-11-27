@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banners of the Vale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+<header><h1 id="title">Banners of the Vale</h1><span class="day" id="day"></span><span class="turn" id="turn" aria-live="polite"></span>
+<div class="res" id="res"></div></header>
+<main>
+<div id="mapwrap"><canvas id="map" aria-label="Adventure map"></canvas><div id="status"><span id="stat"></span></div></div>
+<aside>
+<section class="card" id="heroCard"></section>
+<div class="btnrow"><button id="btnTown">Town</button><button id="btnEnd" class="primary">End day</button></div>
+<canvas id="mini" aria-label="Minimap"></canvas>
+<div class="log" id="log"></div>
+<div class="btnrow"><button id="btnHelp">How to play</button><button id="btnNew">New game</button></div>
+</aside>
+</main>
+</div>
+<div id="battle" class="hidden">
+<div class="bhead"><div class="bside" id="bL"></div><div class="vs">Battle</div><div class="bside r" id="bR"></div></div>
+<div class="bfield"><canvas id="bcv"></canvas><div id="spellmenu" class="hidden"></div></div>
+<div class="bfoot"><div class="queue" id="bq"></div>
+<div class="bbtns"><button id="bWait">Wait</button><button id="bDef">Defend</button><button id="bCast" class="gold">Cast spell</button><button id="bAuto">Auto</button><button id="bRet">Retreat</button></div>
+<div class="blog" id="blog"></div></div>
+</div>
+<div id="modal" class="hidden"><div class="panel" id="panel"></div></div>
+<div id="toast" style="opacity:0"></div>
+<script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module" src="src/game.js"></script>
+</body></html>

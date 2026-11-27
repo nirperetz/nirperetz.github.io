@@ -1,0 +1,118 @@
+[
+  {
+    "id": "d0",
+    "tier": 0,
+    "cost": {
+      "gold": 200,
+      "wood": 0,
+      "ore": 0
+    },
+    "requires": null,
+    "builtAtStart": true
+  },
+  {
+    "id": "d1",
+    "tier": 1,
+    "cost": {
+      "gold": 1000,
+      "wood": 5,
+      "ore": 0
+    },
+    "requires": "d0",
+    "builtAtStart": true
+  },
+  {
+    "id": "d2",
+    "tier": 2,
+    "cost": {
+      "gold": 1500,
+      "wood": 0,
+      "ore": 5
+    },
+    "requires": "d1"
+  },
+  {
+    "id": "d3",
+    "tier": 3,
+    "cost": {
+      "gold": 2500,
+      "wood": 10,
+      "ore": 5
+    },
+    "requires": "d2"
+  },
+  {
+    "id": "d4",
+    "tier": 4,
+    "cost": {
+      "gold": 3500,
+      "wood": 10,
+      "ore": 10
+    },
+    "requires": "d3"
+  },
+  {
+    "id": "d5",
+    "tier": 5,
+    "cost": {
+      "gold": 6000,
+      "wood": 20,
+      "ore": 20
+    },
+    "requires": "d4"
+  },
+  {
+    "id": "hall",
+    "name": "Town hall",
+    "cost": {
+      "gold": 2500,
+      "wood": 5,
+      "ore": 5
+    },
+    "requires": null,
+    "income": 1000,
+    "description": "+1000 gold every day"
+  },
+  {
+    "id": "guild",
+    "name": "Mage guild",
+    "cost": {
+      "gold": 2000,
+      "wood": 5,
+      "ore": 5
+    },
+    "requires": null,
+    "teaches": [
+      "arrow",
+      "cure"
+    ],
+    "description": "Visiting heroes learn Magic arrow and Cure"
+  },
+  {
+    "id": "guild2",
+    "name": "Mage tower",
+    "cost": {
+      "gold": 3000,
+      "wood": 5,
+      "ore": 10
+    },
+    "requires": "guild",
+    "teaches": [
+      "bolt",
+      "haste"
+    ],
+    "description": "Visiting heroes learn Lightning and Haste"
+  },
+  {
+    "id": "market",
+    "name": "Marketplace",
+    "cost": {
+      "gold": 500,
+      "wood": 5,
+      "ore": 0
+    },
+    "requires": null,
+    "market": true,
+    "description": "Trade wood and ore for gold"
+  }
+]

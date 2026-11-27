@@ -1,0 +1,34 @@
+{
+  "arrow": {
+    "name": "Magic arrow",
+    "manaCost": 3,
+    "target": "enemy",
+    "effect": "damage",
+    "base": 10,
+    "perPower": 10
+  },
+  "cure": {
+    "name": "Cure",
+    "manaCost": 5,
+    "target": "ally",
+    "effect": "heal",
+    "base": 20,
+    "perPower": 20
+  },
+  "bolt": {
+    "name": "Lightning",
+    "manaCost": 7,
+    "target": "enemy",
+    "effect": "damage",
+    "base": 15,
+    "perPower": 25
+  },
+  "haste": {
+    "name": "Haste",
+    "manaCost": 4,
+    "target": "ally",
+    "effect": "speed",
+    "base": 3,
+    "perPower": 0
+  }
+}
