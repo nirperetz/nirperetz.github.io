@@ -126,6 +126,22 @@ Each layout character is a terrain `char` from `terrain.json` (`.` grass, `,` di
 Saved games live in the browser's localStorage. If you remove a unit that a save still uses, the
 game starts a fresh campaign.
 
+### The designers (editor.html)
+
+Run `npm run dev` and open `http://localhost:5173/editor.html`. Besides the raw-JSON tabs there are dedicated designers:
+
+- **Units**: stats, the drawn look, and a **Frame animation** section. Point it at a sprite sheet (one row per clip: idle, walk, attack, hurt; frames left to right, all the same size, feet at the bottom centre), set the frame size, scale and frames per second, and the preview plays each clip.
+- **Armies**: each faction's six dwelling tiers, dwelling names, castle name, coat of arms, town art style, skill tree and hero roster, with an animated battle line.
+- **Heroes**: name, faction, class, biography, portrait image, primary stats, starting spells, starting skills, starting army and an optional animation (`data/heroes.json`).
+- **Skill trees**: drag skills around the board, tick what each one requires (all, or any one), and set its effects: attack, defense, power, knowledge, movement, income, spell damage, mana per day and more (`data/skills.json`). Heroes get skill points as they level up and spend them from the hero card.
+- **Towns**: a backdrop image, an optional image per building, whether to draw the wall and keep, and building positions you drag right on the panorama (stored under `town` in `data/factions.json`).
+
+The **Upload…** buttons save images into `assets/uploads/` through the dev server, which accepts PNG, JPEG, WebP and GIF under `assets/` only. On a static host, copy the file into `assets/` and type its path instead.
+
+### Test faction and free art
+
+The **Free Company** (castle Freehold, heroes Konrad the Falconer and Ysolde) is a test faction built from free art; see `assets/test/ATTRIBUTION.md`. Its unit and hero animations are cut from Kenney's *Tiny Dungeon* (CC0), Konrad's portrait is from the Codex Manesse (c. 1300, public domain) and the town backdrop is from the Nuremberg Chronicle (1493, public domain).
+
 ## How to play
 
 You lead the blue castle (bottom left) and must capture the red castle (top right). Tap a tile

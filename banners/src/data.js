@@ -1,5 +1,5 @@
 // Loads everything in /data and turns it into the compact tables the game uses.
-export const FILES = ['game', 'units', 'factions', 'buildings', 'spells', 'artifacts', 'terrain'];
+export const FILES = ['game', 'units', 'factions', 'heroes', 'skills', 'buildings', 'spells', 'artifacts', 'terrain'];
 
 export async function loadJSON(path) {
   const r = await fetch(path, { cache: 'no-store' });
@@ -35,11 +35,26 @@ export async function loadData(raw) {
   for (const [id, a] of Object.entries(R.artifacts)) { D.ART[id] = { n: a.name }; for (const [k, v] of Object.entries(a.bonus || {})) { if (!AK[k]) err(`artifacts.json: ${id} has unknown bonus "${k}"`); D.ART[id][AK[k]] = v; } }
   D.COST = R.terrain.map(t => t.cost ?? Infinity);
   D.TCOL = R.terrain.map(t => t.color);
-  for (const p of R.game.players) { if (!R.factions[p.faction]) err(`game.json: unknown faction "${p.faction}"`); for (const [u] of p.army) if (!D.U[u]) err(`game.json: unknown unit "${u}" in a starting army`); }
+  // heroes and skill trees
+  D.HEROES = R.heroes || {};
+  for (const [id, h] of Object.entries(D.HEROES)) {
+    if (!R.factions[h.faction]) err(`heroes.json: ${id} has unknown faction "${h.faction}"`);
+    for (const [u] of h.army || []) if (!D.U[u]) err(`heroes.json: ${id} starts with unknown unit "${u}"`);
+  }
+  for (const [f, fa] of Object.entries(R.factions)) for (const h of fa.heroes || []) if (!D.HEROES[h]) err(`factions.json: ${f} lists unknown hero "${h}"`);
+  D.SKILLS = R.skills || { trees: {} }; D.TREES = {};
+  for (const [id, t] of Object.entries(D.SKILLS.trees || {})) {
+    D.TREES[id] = { name: t.name, nodes: Object.fromEntries(t.nodes.map(n => [n.id, n])) };
+    for (const n of t.nodes) for (const q of n.requires || []) if (!D.TREES[id].nodes[q] && !t.nodes.some(m => m.id === q)) err(`skills.json: ${n.id} requires unknown skill "${q}"`);
+  }
+  for (const p of R.game.players) { if (!R.factions[p.faction]) err(`game.json: unknown faction "${p.faction}"`); if (p.hero && !D.HEROES[p.hero]) err(`game.json: unknown hero "${p.hero}"`); }
   // images (optional PNG overrides)
-  D.img = { units: {}, heroes: {}, tiles: [] };
+  D.img = { units: {}, heroes: {}, tiles: [], anims: {}, portraits: {}, town: {} };
+  const animOf = async (key, a) => { if (a && a.sheet) { const im = await loadImage(a.sheet); if (im) D.img.anims[key] = { ...a, img: im }; } };
   await Promise.all([
-    ...Object.entries(R.units).map(async ([id, u]) => { D.img.units[id] = await loadImage(u.sprite); }),
+    ...Object.entries(R.units).map(async ([id, u]) => { D.img.units[id] = await loadImage(u.sprite); await animOf(id, u.animation); }),
+    ...Object.entries(D.HEROES).map(async ([id, h]) => { await animOf('hero:' + id, h.animation); D.img.portraits[id] = await loadImage(h.portrait); }),
+    ...Object.entries(R.factions).map(async ([f, fa]) => { const t = fa.town || {}; D.img.town[f] = { bg: await loadImage(t.background), buildings: {} }; for (const [b, src] of Object.entries(t.images || {})) D.img.town[f].buildings[b] = await loadImage(src); }),
     ...Object.entries(R.factions).map(async ([f, fa]) => { D.img.heroes[f] = await loadImage(fa.heroSprite); }),
     ...R.terrain.map(async (t, i) => { D.img.tiles[i] = await loadImage(t.tile); })
   ]);

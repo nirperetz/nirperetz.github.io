@@ -1,0 +1,234 @@
+{
+  "aldric": {
+    "name": "Aldric",
+    "faction": "vale",
+    "class": "Knight",
+    "portrait": null,
+    "bio": "A steady knight of Highmere, sworn to hold the Vale.",
+    "attack": 1,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "militia",
+        30
+      ],
+      [
+        "bowman",
+        8
+      ],
+      [
+        "pikeman",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": null
+  },
+  "elowen": {
+    "name": "Elowen",
+    "faction": "vale",
+    "class": "Knight",
+    "portrait": null,
+    "bio": "A scholar who took up the banner when it fell.",
+    "attack": 1,
+    "defense": 1,
+    "power": 2,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "militia",
+        12
+      ],
+      [
+        "bowman",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": null
+  },
+  "morgrath": {
+    "name": "Morgrath",
+    "faction": "clan",
+    "class": "Warlord",
+    "portrait": null,
+    "bio": "Chieftain of the Barrow Clan, hungry for the Vale.",
+    "attack": 2,
+    "defense": 1,
+    "power": 1,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "goblin",
+        34
+      ],
+      [
+        "slinger",
+        9
+      ],
+      [
+        "wolfrider",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": null
+  },
+  "vashka": {
+    "name": "Vashka",
+    "faction": "clan",
+    "class": "Warlord",
+    "portrait": null,
+    "bio": "A cunning shaman who rides when Morgrath cannot.",
+    "attack": 2,
+    "defense": 1,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "goblin",
+        14
+      ],
+      [
+        "slinger",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": null
+  },
+  "konrad": {
+    "name": "Konrad the Falconer",
+    "faction": "free",
+    "class": "Captain",
+    "portrait": "assets/test/portrait.jpg",
+    "bio": "A wandering lord whose falcon finds the enemy first. Portrait from the Codex Manesse (c. 1300).",
+    "attack": 2,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [
+      "lore1"
+    ],
+    "army": [
+      [
+        "levy",
+        30
+      ],
+      [
+        "ranger",
+        8
+      ],
+      [
+        "huscarl",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/test/konrad.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.72,
+      "pixelArt": true
+    }
+  },
+  "ysolde": {
+    "name": "Ysolde",
+    "faction": "free",
+    "class": "Captain",
+    "portrait": null,
+    "bio": "Konrad's sister, keeper of the company's purse.",
+    "attack": 1,
+    "defense": 1,
+    "power": 2,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "levy",
+        12
+      ],
+      [
+        "ranger",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/test/ysolde.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.72,
+      "pixelArt": true
+    }
+  }
+}

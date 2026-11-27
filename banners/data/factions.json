@@ -24,6 +24,7 @@
     },
     "townStyle": "stone",
     "castleStone": "#b9b3a6",
+    "castleName": "Highmere",
     "heroTitle": "knight",
     "heroLook": {
       "skin": "#e5b58c",
@@ -42,7 +43,19 @@
       "weapon": "banner",
       "scale": 1
     },
-    "heroSprite": null
+    "heroSprite": null,
+    "heroes": [
+      "aldric",
+      "elowen"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
   },
   "clan": {
     "name": "Barrow Clan",
@@ -69,6 +82,7 @@
     },
     "townStyle": "rough",
     "castleStone": "#7d6a58",
+    "castleName": "Gorrak Hold",
     "heroTitle": "warlord",
     "heroLook": {
       "skin": "#c9b7a0",
@@ -86,6 +100,89 @@
       "weapon": "banner",
       "scale": 1
     },
-    "heroSprite": null
+    "heroSprite": null,
+    "heroes": [
+      "morgrath",
+      "vashka"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
+  },
+  "free": {
+    "name": "Free Company (test art)",
+    "units": [
+      "levy",
+      "ranger",
+      "huscarl",
+      "manatarms",
+      "hammerguard",
+      "hedgewizard"
+    ],
+    "dwellings": [
+      "Levy camp",
+      "Ranger lodge",
+      "Longhall",
+      "Barracks",
+      "Smithy",
+      "Wizard's tower"
+    ],
+    "heraldry": {
+      "field": "#3f6b2a",
+      "charge": "star",
+      "tincture": "#e8d48a"
+    },
+    "townStyle": "stone",
+    "castleStone": "#c2b8a0",
+    "castleName": "Freehold",
+    "heroTitle": "captain",
+    "heroLook": {
+      "skin": "#e5b58c",
+      "body": "#3f6b2a",
+      "mail": true,
+      "helm": "#c9d0d8",
+      "helmType": "great",
+      "mount": "horse",
+      "mountColor": "#8a5a32",
+      "caparison": "#3f6b2a",
+      "charge": "star",
+      "chargeColor": "#e8d48a",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "konrad",
+      "ysolde"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": "assets/test/town.jpg",
+      "showWall": false,
+      "showKeep": false,
+      "slots": {
+        "guild": [
+          118,
+          300,
+          0.8
+        ],
+        "guild2": [
+          118,
+          300,
+          0.8
+        ],
+        "hall": [
+          600,
+          300,
+          0.8
+        ]
+      },
+      "images": {}
+    }
   }
 }

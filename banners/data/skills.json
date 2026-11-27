@@ -1,0 +1,222 @@
+{
+  "pointsPerLevel": 1,
+  "pointsAtStart": 1,
+  "effectNames": {
+    "attack": "Attack",
+    "defense": "Defense",
+    "power": "Spell power",
+    "knowledge": "Knowledge",
+    "movement": "Movement",
+    "manaRegen": "Spell points per day",
+    "income": "Gold per day",
+    "offense": "% melee damage",
+    "archery": "% ranged damage",
+    "armor": "% less damage taken",
+    "spellDamage": "% spell damage",
+    "speed": "Troop speed",
+    "scouting": "Sight radius"
+  },
+  "trees": {
+    "default": {
+      "name": "Paths of the Banner",
+      "nodes": [
+        {
+          "id": "might1",
+          "name": "Arms Drill",
+          "branch": "Might",
+          "x": 0,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "effects": {
+            "attack": 1
+          },
+          "description": "Daily drill hardens your troops."
+        },
+        {
+          "id": "offense",
+          "name": "Offense",
+          "branch": "Might",
+          "x": 0,
+          "y": 1,
+          "requires": [
+            "might1"
+          ],
+          "requireAny": false,
+          "effects": {
+            "offense": 15
+          },
+          "description": "Your troops strike harder in melee."
+        },
+        {
+          "id": "archery",
+          "name": "Archery",
+          "branch": "Might",
+          "x": 1,
+          "y": 1,
+          "requires": [
+            "might1"
+          ],
+          "requireAny": false,
+          "effects": {
+            "archery": 20
+          },
+          "description": "Your archers aim true."
+        },
+        {
+          "id": "shieldwall",
+          "name": "Shield Wall",
+          "branch": "Might",
+          "x": 0,
+          "y": 2,
+          "requires": [
+            "offense"
+          ],
+          "requireAny": false,
+          "effects": {
+            "armor": 12,
+            "defense": 1
+          },
+          "description": "Troops close ranks and take less damage."
+        },
+        {
+          "id": "warlord",
+          "name": "Warlord",
+          "branch": "Might",
+          "x": 1,
+          "y": 2,
+          "requires": [
+            "offense",
+            "archery"
+          ],
+          "requireAny": true,
+          "effects": {
+            "attack": 2,
+            "speed": 1
+          },
+          "description": "A battle-hardened commander."
+        },
+        {
+          "id": "magic1",
+          "name": "Scholar",
+          "branch": "Magic",
+          "x": 2.4,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "effects": {
+            "knowledge": 1
+          },
+          "description": "Study the old tomes."
+        },
+        {
+          "id": "sorcery",
+          "name": "Sorcery",
+          "branch": "Magic",
+          "x": 2.4,
+          "y": 1,
+          "requires": [
+            "magic1"
+          ],
+          "requireAny": false,
+          "effects": {
+            "spellDamage": 25
+          },
+          "description": "Your spells strike with greater force."
+        },
+        {
+          "id": "meditation",
+          "name": "Meditation",
+          "branch": "Magic",
+          "x": 3.4,
+          "y": 1,
+          "requires": [
+            "magic1"
+          ],
+          "requireAny": false,
+          "effects": {
+            "manaRegen": 3
+          },
+          "description": "Recover spell points faster."
+        },
+        {
+          "id": "archmage",
+          "name": "Archmage",
+          "branch": "Magic",
+          "x": 2.4,
+          "y": 2,
+          "requires": [
+            "sorcery",
+            "meditation"
+          ],
+          "requireAny": false,
+          "effects": {
+            "power": 2,
+            "knowledge": 1
+          },
+          "description": "Master of the arcane arts."
+        },
+        {
+          "id": "lore1",
+          "name": "Pathfinding",
+          "branch": "Lore",
+          "x": 4.8,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "effects": {
+            "movement": 300
+          },
+          "description": "Find the quickest ways across the land."
+        },
+        {
+          "id": "scouting",
+          "name": "Scouting",
+          "branch": "Lore",
+          "x": 4.8,
+          "y": 1,
+          "requires": [
+            "lore1"
+          ],
+          "requireAny": false,
+          "effects": {
+            "scouting": 2
+          },
+          "description": "See farther from the saddle."
+        },
+        {
+          "id": "estates",
+          "name": "Estates",
+          "branch": "Lore",
+          "x": 5.8,
+          "y": 1,
+          "requires": [
+            "lore1"
+          ],
+          "requireAny": false,
+          "effects": {
+            "income": 350
+          },
+          "description": "Your lands pay their dues."
+        },
+        {
+          "id": "leadership",
+          "name": "Leadership",
+          "branch": "Lore",
+          "x": 4.8,
+          "y": 2,
+          "requires": [
+            "scouting",
+            "estates"
+          ],
+          "requireAny": true,
+          "effects": {
+            "speed": 1,
+            "defense": 1
+          },
+          "description": "Troops follow you into anything."
+        }
+      ]
+    }
+  }
+}

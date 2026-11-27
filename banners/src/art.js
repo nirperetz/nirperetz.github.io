@@ -137,12 +137,34 @@ export function drawSprite(g, L, x, y, s, face, shadow = true) {
 }
 // Sprite sheet cell: 192x192 canvas, feet at (96,172), drawn facing right. "nominal size" 62 == full cell.
 export const SPR = { size: 192, footX: 96, footY: 172, nominal: 62 };
-export function bakeSprite(look, img) {
+export function bakeSprite(look, img, pixelArt, scale = 1) {
   const c = canvas(SPR.size, SPR.size), g = c.getContext('2d');
-  if (img) { const k = Math.min(SPR.size / img.width, SPR.footY / img.height); g.drawImage(img, SPR.footX - img.width * k / 2, SPR.footY - img.height * k, img.width * k, img.height * k); return c; }
+  if (img) { g.imageSmoothingEnabled = !pixelArt; const k = Math.min(SPR.size / img.width, SPR.footY / img.height) * scale; g.drawImage(img, SPR.footX - img.width * k / 2, SPR.footY - img.height * k, img.width * k, img.height * k); return c; }
   const f = canvas(SPR.size, SPR.size); drawSprite(f.getContext('2d'), look, SPR.footX, SPR.footY, SPR.nominal * 2, 1, false);
   const k = 2 / 40 * (look.scale || 1) * SPR.nominal; g.fillStyle = 'rgba(30,20,10,.32)'; g.beginPath(); g.ellipse(SPR.footX, SPR.footY, (look.mount ? 18 : 10) * k, 3.6 * k, 0, 0, 7); g.fill();
   g.drawImage(inkOutline(f, 2.6), 0, 0); return c;
+}
+
+// Frame animation. A sheet holds one clip per row; every frame has the same size, feet at the bottom centre.
+// spec: { img, frameWidth, frameHeight, scale, pixelArt, clips: { idle: { row, frames, fps, col }, walk, attack, hurt } }
+// Returns { clipName: { fps, frames: [192px sprite cells] } }.
+export function bakeAnim(spec, look) {
+  const out = {};
+  for (const [name, c] of Object.entries(spec.clips || {})) {
+    const frames = [];
+    for (let i = 0; i < (c.frames || 1); i++) {
+      const f = canvas(spec.frameWidth, spec.frameHeight);
+      f.getContext('2d').drawImage(spec.img, ((c.col || 0) + i) * spec.frameWidth, (c.row || 0) * spec.frameHeight, spec.frameWidth, spec.frameHeight, 0, 0, spec.frameWidth, spec.frameHeight);
+      frames.push(bakeSprite(look, f, spec.pixelArt !== false, spec.scale || 1));
+    }
+    out[name] = { fps: c.fps || 8, loop: c.loop !== false, frames };
+  }
+  return out;
+}
+// Pick the frame of a clip at time t (seconds). Falls back to idle, then to the first clip.
+export function animFrame(anim, clip, t) {
+  const c = anim[clip] || anim.idle || Object.values(anim)[0]; if (!c) return null;
+  const i = Math.floor(t * c.fps); return c.frames[c.loop ? i % c.frames.length : Math.min(i, c.frames.length - 1)];
 }
 
 // ---------- map objects (tile space: tile top-left (0,0), tile size 40)
@@ -345,21 +367,24 @@ function house(g, x, gy, w, h, wall, roof, o = {}) {
 }
 function palisade(g, x, gy, w, h, col) { for (let xx = x - w / 2; xx < x + w / 2; xx += 6) { const hh = h + ((xx * 7) % 5); g.beginPath(); g.moveTo(xx, gy); g.lineTo(xx, gy - hh); g.lineTo(xx + 3, gy - hh - 5); g.lineTo(xx + 6, gy - hh); g.lineTo(xx + 6, gy); g.closePath(); fillInk(g, (xx / 6 | 0) % 2 ? col : shade(col, -15), .7); } }
 function stalls(g, x, gy, cols) { cols.forEach((c, i) => { const sx = x - 36 + i * 36; g.beginPath(); g.rect(sx - 14, gy - 12, 28, 12); fillInk(g, '#8a6038'); for (let s = 0; s < 4; s++) { g.beginPath(); g.moveTo(sx - 16 + s * 8, gy - 26); g.lineTo(sx - 8 + s * 8, gy - 26); g.lineTo(sx - 7 + s * 8, gy - 18); g.lineTo(sx - 17 + s * 8, gy - 18); g.closePath(); fillInk(g, s % 2 ? '#f1e9d2' : c, .6); } stick(g, sx - 14, gy, sx - 14, gy - 26, '#5a3a22', 1); stick(g, sx + 14, gy, sx + 14, gy - 26, '#5a3a22', 1); }); }
-const SLOTS = { guild: [150, 200, .8], guild2: [150, 200, .8], keep: [360, 200, .85], hall: [575, 200, .8], d0: [55, 278, 1], d1: [145, 278, 1], d2: [245, 278, 1], market: [360, 278, 1], d3: [470, 278, 1], d4: [565, 278, 1], d5: [662, 278, 1] };
+export const SLOTS = { guild: [150, 200, .8], guild2: [150, 200, .8], keep: [360, 200, .85], hall: [575, 200, .8], d0: [55, 278, 1], d1: [145, 278, 1], d2: [245, 278, 1], market: [360, 278, 1], d3: [470, 278, 1], d4: [565, 278, 1], d5: [662, 278, 1] };
 // built: { id: 1 }, style: 'vale' (stone) or 'rough' (clan). ownerColor recolours nothing here: the town wears its faction's colours.
-export function drawTown(built, style, w = 720, h = 300) {
+// cfg (factions.json "town"): { showWall, showKeep, slots: { id: [x, y, scale] } }; imgs: { bg, buildings: { id: Image } }
+export function drawTown(built, style, w = 720, h = 300, cfg = {}, imgs = {}) {
   const c = canvas(w * 2, h * 2), g = c.getContext('2d'); g.scale(2 * w / 720, 2 * h / 300);
-  const P = style === 'rough' ? CLAN : VALE, r = mulberry32(5);
+  const P = style === 'rough' ? CLAN : VALE, r = mulberry32(5), slots = { ...SLOTS, ...(cfg.slots || {}) }, bimg = (imgs && imgs.buildings) || {};
   const sky = g.createLinearGradient(0, 0, 0, 220); if (style === 'rough') { sky.addColorStop(0, '#6d4a5a'); sky.addColorStop(1, '#e0a070'); } else { sky.addColorStop(0, '#8fb6d4'); sky.addColorStop(1, '#f1e2bc'); } g.fillStyle = sky; g.fillRect(0, 0, 720, 300);
   for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(255,255,255,.5)'; const cx = r() * 720, cy = 20 + r() * 60; for (let j = 0; j < 4; j++) circ(g, cx + j * 14, cy + (j % 2) * 4, 10 + r() * 6); }
   g.fillStyle = style === 'rough' ? '#6a5a4a' : '#7d9a6a'; g.beginPath(); g.moveTo(0, 190); for (let x = 0; x <= 720; x += 60) g.quadraticCurveTo(x + 30, 140 + r() * 30, x + 60, 180); g.lineTo(720, 300); g.lineTo(0, 300); g.closePath(); g.fill();
   const ground = g.createLinearGradient(0, 200, 0, 300); ground.addColorStop(0, style === 'rough' ? '#7a6a48' : '#6f9a4a'); ground.addColorStop(1, style === 'rough' ? '#5a4a30' : '#4b7a35'); g.fillStyle = ground; g.fillRect(0, 200, 720, 100);
+  if (imgs && imgs.bg) { const im = imgs.bg, k = Math.max(720 / im.width, 300 / im.height); g.drawImage(im, (720 - im.width * k) / 2, (300 - im.height * k) / 2, im.width * k, im.height * k); g.fillStyle = 'rgba(80,60,30,.18)'; g.fillRect(0, 0, 720, 300); g.fillStyle = 'rgba(70,100,50,.85)'; g.fillRect(0, 262, 720, 38); }
   const layer = canvas(c.width, c.height), lg = layer.getContext('2d'); lg.scale(2 * w / 720, 2 * h / 300);
-  const draw = (id) => { const s = SLOTS[id]; if (!s) return; lg.save(); lg.translate(s[0], s[1]); lg.scale(s[2], s[2]); P[id](lg, 0, 0); lg.restore(); };
+  const draw = (id) => { const s = slots[id]; if (!s) return; lg.save(); lg.translate(s[0], s[1]); lg.scale(s[2], s[2]);
+    const im = bimg[id]; if (im) { const hh = 110, ww = im.width * hh / im.height; lg.drawImage(im, -ww / 2, -hh, ww, hh); } else P[id](lg, 0, 0); lg.restore(); };
   if (built.guild2) draw('guild2'); if (built.guild) draw('guild');
-  draw('keep'); if (built.hall) draw('hall');
-  P.wall(lg, 236, 720);
-  for (const id of ['d0', 'd1', 'd2', 'market', 'd3', 'd4', 'd5']) if (built[id]) draw(id === 'market' ? 'market' : id); else if (id !== 'market') { const s = SLOTS[id]; lg.fillStyle = 'rgba(60,40,20,.25)'; lg.beginPath(); lg.ellipse(s[0], s[1], 26, 5, 0, 0, 7); lg.fill(); }
+  if (cfg.showKeep !== false) draw('keep'); if (built.hall) draw('hall');
+  if (cfg.showWall !== false) P.wall(lg, 236, 720);
+  for (const id of ['d0', 'd1', 'd2', 'market', 'd3', 'd4', 'd5']) if (built[id]) draw(id); else if (id !== 'market') { const s = slots[id]; lg.fillStyle = 'rgba(60,40,20,.25)'; lg.beginPath(); lg.ellipse(s[0], s[1], 26, 5, 0, 0, 7); lg.fill(); }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(inkOutline(layer, 2.4), 0, 0); g.restore();
   const v = g.createRadialGradient(360, 150, 200, 360, 150, 460); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,18,8,.4)'); g.fillStyle = v; g.fillRect(0, 0, 720, 300);
   return c;

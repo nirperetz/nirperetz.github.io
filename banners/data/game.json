@@ -27,71 +27,23 @@
   "players": [
     {
       "faction": "vale",
-      "castleName": "Highmere",
+      "hero": "aldric",
+      "spareHero": "elowen",
       "resources": {
         "gold": 7500,
         "wood": 20,
         "ore": 20
-      },
-      "hero": {
-        "name": "Aldric",
-        "attack": 1,
-        "defense": 2,
-        "power": 1,
-        "knowledge": 2,
-        "spells": [
-          "arrow"
-        ]
-      },
-      "army": [
-        [
-          "militia",
-          30
-        ],
-        [
-          "bowman",
-          8
-        ],
-        [
-          "pikeman",
-          4
-        ]
-      ],
-      "spareHeroName": "Elowen"
+      }
     },
     {
       "faction": "clan",
-      "castleName": "Gorrak Hold",
+      "hero": "morgrath",
+      "spareHero": "vashka",
       "resources": {
         "gold": 8000,
         "wood": 20,
         "ore": 20
-      },
-      "hero": {
-        "name": "Morgrath",
-        "attack": 2,
-        "defense": 1,
-        "power": 1,
-        "knowledge": 2,
-        "spells": [
-          "arrow"
-        ]
-      },
-      "army": [
-        [
-          "goblin",
-          34
-        ],
-        [
-          "slinger",
-          9
-        ],
-        [
-          "wolfrider",
-          4
-        ]
-      ],
-      "spareHeroName": "Vashka"
+      }
     }
   ],
   "ai": {

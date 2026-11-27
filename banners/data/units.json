@@ -18,7 +18,8 @@
       "weapon": "fork",
       "scale": 0.82,
       "cap": "#c9a45a"
-    }
+    },
+    "animation": null
   },
   "bowman": {
     "name": "Bowmen",
@@ -40,7 +41,8 @@
       "quiver": true,
       "weapon": "bow",
       "scale": 0.86
-    }
+    },
+    "animation": null
   },
   "pikeman": {
     "name": "Pikemen",
@@ -65,7 +67,8 @@
       "helmType": "kettle",
       "weapon": "pike",
       "scale": 0.9
-    }
+    },
+    "animation": null
   },
   "sword": {
     "name": "Swordsmen",
@@ -93,7 +96,8 @@
       "beard": "#6b4a2a",
       "weapon": "sword",
       "scale": 0.95
-    }
+    },
+    "animation": null
   },
   "lancer": {
     "name": "Lancers",
@@ -123,7 +127,8 @@
       "chargeColor": "#e2bd57",
       "weapon": "lance",
       "scale": 1
-    }
+    },
+    "animation": null
   },
   "templar": {
     "name": "Templars",
@@ -153,7 +158,8 @@
       "cape": "#b8262b",
       "weapon": "sword",
       "scale": 1.12
-    }
+    },
+    "animation": null
   },
   "goblin": {
     "name": "Goblins",
@@ -174,7 +180,8 @@
       "ears": true,
       "weapon": "spear",
       "scale": 0.72
-    }
+    },
+    "animation": null
   },
   "slinger": {
     "name": "Slingers",
@@ -196,7 +203,8 @@
       "ears": true,
       "weapon": "sling",
       "scale": 0.86
-    }
+    },
+    "animation": null
   },
   "wolfrider": {
     "name": "Wolf riders",
@@ -219,7 +227,8 @@
       "mountColor": "#7d7f86",
       "weapon": "spear",
       "scale": 0.86
-    }
+    },
+    "animation": null
   },
   "ogre": {
     "name": "Ogres",
@@ -241,7 +250,8 @@
       "bulky": true,
       "weapon": "club",
       "scale": 1.22
-    }
+    },
+    "animation": null
   },
   "troll": {
     "name": "Trolls",
@@ -263,7 +273,8 @@
       "bulky": true,
       "weapon": "rock",
       "scale": 1.22
-    }
+    },
+    "animation": null
   },
   "cyclops": {
     "name": "Cyclopes",
@@ -285,6 +296,305 @@
       "bulky": true,
       "weapon": "club",
       "scale": 1.45
+    },
+    "animation": null
+  },
+  "levy": {
+    "name": "Levy",
+    "attack": 2,
+    "defense": 2,
+    "minDamage": 1,
+    "maxDamage": 3,
+    "hp": 5,
+    "speed": 4,
+    "shots": 0,
+    "cost": 35,
+    "growth": 12,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/test/levy.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.62,
+      "pixelArt": true
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#8a6a3a",
+      "weapon": "spear",
+      "scale": 0.84
+    }
+  },
+  "ranger": {
+    "name": "Rangers",
+    "attack": 6,
+    "defense": 3,
+    "minDamage": 2,
+    "maxDamage": 4,
+    "hp": 10,
+    "speed": 5,
+    "shots": 10,
+    "cost": 160,
+    "growth": 8,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/test/ranger.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.62,
+      "pixelArt": true
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#3f6b2a",
+      "weapon": "bow",
+      "scale": 0.86,
+      "hood": "#2f5a24"
+    }
+  },
+  "huscarl": {
+    "name": "Huscarls",
+    "attack": 7,
+    "defense": 6,
+    "minDamage": 3,
+    "maxDamage": 5,
+    "hp": 18,
+    "speed": 5,
+    "shots": 0,
+    "cost": 220,
+    "growth": 6,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/test/huscarl.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.62,
+      "pixelArt": true
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6f7d8c",
+      "weapon": "club",
+      "helm": "#c9d0d8",
+      "scale": 0.92
+    }
+  },
+  "manatarms": {
+    "name": "Men-at-arms",
+    "attack": 8,
+    "defense": 10,
+    "minDamage": 4,
+    "maxDamage": 6,
+    "hp": 28,
+    "speed": 5,
+    "shots": 0,
+    "cost": 280,
+    "growth": 4,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/test/man-at-arms.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.62,
+      "pixelArt": true
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6f7d8c",
+      "mail": true,
+      "helm": "#c9d0d8",
+      "helmType": "great",
+      "weapon": "sword",
+      "shield": "#3f6b2a",
+      "scale": 0.96
+    }
+  },
+  "hammerguard": {
+    "name": "Hammerguard",
+    "attack": 10,
+    "defense": 10,
+    "minDamage": 6,
+    "maxDamage": 10,
+    "hp": 40,
+    "speed": 4,
+    "shots": 0,
+    "cost": 380,
+    "growth": 3,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/test/hammerguard.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.62,
+      "pixelArt": true
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#7a5a3a",
+      "beard": "#6b4a2a",
+      "weapon": "club",
+      "bulky": true,
+      "scale": 1
+    }
+  },
+  "hedgewizard": {
+    "name": "Hedge wizards",
+    "attack": 12,
+    "defense": 8,
+    "minDamage": 10,
+    "maxDamage": 16,
+    "hp": 40,
+    "speed": 6,
+    "shots": 6,
+    "cost": 650,
+    "growth": 2,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/test/wizard.png",
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 2,
+          "fps": 8
+        }
+      },
+      "scale": 0.62,
+      "pixelArt": true
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6a3a8a",
+      "hood": "#5a2a7a",
+      "beard": "#ddd",
+      "weapon": "rock",
+      "scale": 1.05
     }
   }
 }
