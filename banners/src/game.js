@@ -1,6 +1,7 @@
 // Banners of the Vale: adventure map, towns, AI and hex battles. Rendering is WebGL (src/gl.js).
 import { Renderer } from './gl.js';
-import { mulberry32, circ, bakeSprite, bakeAnim, animFrame, bakeObj, bakeTerrain, bakeUnknown, bakeBattleField, bakeObstacle, drawTown, shieldCanvas, parchment, INK, SPR, OBJ } from './art.js';
+import { uiCSS } from './uiart.js';
+import { mulberry32, circ, bakeSprite, bakeAnim, animFrame, sheetFrame, bakeObj, bakeTerrain, bakeUnknown, bakeBattleField, bakeObstacle, drawTown, shieldCanvas, parchment, INK, SPR, OBJ } from './art.js';
 import { genMap, parseMapFile, heap } from './mapgen.js';
 import { loadData } from './data.js';
 import { NET } from './net.js';
@@ -92,7 +93,7 @@ function newGame(gameMode = 'ai', setup) {
 // ---------- fog
 function revealAt(x, y, r) { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H || dx * dx + dy * dy > r * r + r) continue; S.fog[fogOf][ny * W + nx] = 1; } }
 let fogOf = 0;
-function reveal(o = me()) { fogOf = o; const h = S.heroes[o]; if (h) revealAt(h.x, h.y, 6 + skillEff(h, 'scouting')); for (const c of S.objs) { if (c.k === 'castle' && c.owner === o) revealAt(c.x, c.y, 6); if (c.k === 'mine' && c.owner === o) revealAt(c.x, c.y, 2); } }
+function reveal(o = me()) { fogOf = o; const h = S.heroes[o]; if (h) revealAt(h.x, h.y, 6 + skillEff(h, 'scouting')); for (const c of S.objs) { if (c.k === 'castle' && c.owner === o) revealAt(c.x, c.y, Math.max(6, ...BUILD.filter(b => b.reveal && c.built[b.id]).map(b => b.reveal))); if (c.k === 'mine' && c.owner === o) revealAt(c.x, c.y, 2); } }
 const seen = (x, y) => S.fog[me()][y * W + x];
 
 // ---------- textures (Canvas 2D bakes -> WebGL)
@@ -100,17 +101,22 @@ const canv = new Map();
 function cached(key, make) { let c = canv.get(key); if (!c) { c = make(); canv.set(key, c); } return c; }
 const heroLook = (fac, owner, id) => ({ ...((HEROES[id] && HEROES[id].look) || D.factions[fac].heroLook), flag: OWNC[owner] });
 // Frame animations, baked once per sprite key ("unit id" or "hero:<id>:<owner>").
+// Forged sheets (spec.footY set) are drawn straight from the sheet texture; older sheets are baked per frame.
+const sheetOf = key => { const sp = D.img.anims[key.startsWith('hero:') ? 'hero:' + key.split(':')[1] : key]; return sp && sp.footY ? sp : null; };
+function clipAt(sp, clip, t) { const c = sp.clips[clip] || (clip === 'shoot' && sp.clips.cast) || sp.clips.idle || Object.values(sp.clips)[0]; const i = Math.floor(t * (c.fps || 8)); const f = c.loop === false ? Math.min(i, c.frames - 1) : i % c.frames; return [((c.col || 0) + f) * sp.frameWidth, (c.row || 0) * sp.frameHeight]; }
 function animOf(key) {
+  if (sheetOf(key)) return null;
   return cached('anim:' + key, () => {
     if (key.startsWith('hero:')) { const [, id, o] = key.split(':'), sp = D.img.anims['hero:' + id]; return sp ? bakeAnim(sp, heroLook(HEROES[id].faction, +o, id)) : null; }
     const sp = D.img.anims[key]; return sp ? bakeAnim(sp, LOOK[key]) : null;
   });
 }
 function portraitURL(h) { const im = D.img.portraits[h.id]; if (!im) return shieldURL(h.fac); return cached('portrait:' + h.id, () => { const c = document.createElement('canvas'); c.width = 96; c.height = 128; c.getContext('2d').drawImage(im, 0, 0, 96, 128); return c.toDataURL(); }); }
-const heraldry = fac => ({ field: '#777777', charge: null, tincture: '#e2bd57', ...(D.factions[fac].heraldry || {}), style: D.factions[fac].townStyle === 'rough' ? 'rough' : '' });
+const heraldry = fac => ({ field: '#777777', charge: null, tincture: '#e2bd57', ...(D.factions[fac].heraldry || {}), style: D.factions[fac].townStyle === 'rough' ? 'rough' : D.factions[fac].townStyle === 'grave' ? 'grave' : '' });
 function shieldURL(fac) { return cached('shield:' + fac, () => shieldCanvas(heraldry(fac)).toDataURL()); }
 function sprCanvas(key) { // key: unit id or "hero:<hero id>:<owner>"
   return cached('spr:' + key, () => {
+    const sp = sheetOf(key); if (sp) { const o = key.startsWith('hero:') ? +key.split(':')[2] : null; return bakeSprite({}, sheetFrame(sp, 'idle', 0, o === null ? null : OWNC[o]), false, sp.scale || 1, sp.footY); }
     const an = animOf(key); if (an) return animFrame(an, 'idle', 0);
     if (key.startsWith('hero:')) { const [, id, o] = key.split(':'), fac = HEROES[id] ? HEROES[id].faction : 'vale'; return bakeSprite(heroLook(fac, +o, id), D.img.heroes[fac]); }
     return bakeSprite(LOOK[key], D.img.units[key]);
@@ -127,7 +133,15 @@ function spriteURL(key, face = 1) {
     if (face < 0) { g.translate(96, 0); g.scale(-1, 1); } g.drawImage(s, 0, 0, 96, 96); return c.toDataURL();
   });
 }
-function drawSpr(R, key, x, footY, s, face, alpha, clip, phase = 0) { // s = nominal size like the 2D version
+function drawSpr(R, key, x, footY, s, face, alpha, clip, phase = 0, t0) { // s = nominal size like the 2D version; t0 = when the clip started
+  const sp = sheetOf(key), now = performance.now();
+  if (sp) {
+    const t = t0 ? (now - t0) / 1000 : now / 1000 + phase, src = [...clipAt(sp, clip || 'idle', t), sp.frameWidth, sp.frameHeight], k = s / SPR.nominal / 2 * (sp.scale || 1);
+    const box = [x - sp.frameWidth / 2 * k, footY - sp.footY * k, sp.frameWidth * k, sp.frameHeight * k];
+    R.draw(R.texture(sp.img), ...box, { flip: face < 0, alpha, src });
+    if (sp.maskImg && key.startsWith('hero:')) R.draw(R.texture(sp.maskImg), ...box, { flip: face < 0, alpha, src, tint: rgb(OWNC[+key.split(':')[2]]) });
+    return;
+  }
   const an = animOf(key), img = an ? animFrame(an, clip || 'idle', performance.now() / 1000 + phase) : sprCanvas(key);
   const t = R.texture(img), k = s / SPR.nominal, w = SPR.size / 2 * k;
   R.draw(t, x - SPR.footX / 2 * k, footY - SPR.footY / 2 * k, w, w, { flip: face < 0, alpha });
@@ -273,7 +287,15 @@ async function visit(h, o) {
   else if (o.k === 'castle' && o.owner === h.owner) { mergeGar(h, o); learnGuild(h, o); if (me) openTown(o); }
 }
 function mergeGar(h, c) { c.gar = c.gar.map(s => s && addArmy(h.army, s.u, s.n) ? null : s); }
-function learnGuild(h, c) { for (const b of BUILD) if (c.built[b.id]) for (const s of b.teaches) if (SP[s] && !h.spells.includes(s)) h.spells.push(s); }
+function learnGuild(h, c) { // a hero visiting its own town: spells from guilds, plus the town's unique buildings
+  for (const b of BUILD) if (c.built[b.id]) {
+    for (const s of b.teaches) if (SP[s] && !h.spells.includes(s)) h.spells.push(s);
+    if (b.mana && h.mana < maxMana(h)) h.mana = maxMana(h);
+    if (b.visit) { h.visited = h.visited || {}; const k = `${c.x},${c.y}:${b.id}`; if (!h.visited[k]) { h.visited[k] = 1; for (const [st, v] of Object.entries(b.visit)) { const pk = Object.keys(PRIM).find(q => PRIM[q] === st); if (pk) h[pk] = (h[pk] || 0) + v; } if (isLocal(h.owner)) toast(`${h.name}: ${b.desc}`); } }
+  }
+}
+const townBuilds = c => BUILD.filter(b => !b.fac || b.fac === c.fac);
+const raisePct = o => Math.max(0, ...castles(o).flatMap(c => BUILD.filter(b => b.raise && c.built[b.id]).map(b => b.raise)));
 async function gainXP(h, xp) {
   if (!h || S.heroes[h.owner] !== h) return; h.xp += Math.round(xp);
   while (h.xp >= xpNext(h.lvl)) {
@@ -290,14 +312,14 @@ async function gainXP(h, xp) {
 function aiLearn(h) { const T = treeOf(h); while (h.sp > 0) { const opts = Object.values(T.nodes).filter(n => canLearn(h, n)); if (!opts.length) break; h.skills.push(opts[rand(0, opts.length - 1)].id); h.sp--; } }
 const effText = e => Object.entries(e || {}).map(([k, v]) => { const n = (D.SKILLS.effectNames || {})[k] || k; return n.startsWith('%') ? `+${v}${n}` : `+${v} ${n.toLowerCase()}`; }).join(', ');
 function skillTreeHTML(h, T) {
-  const nodes = Object.values(T.nodes), cw = 118, rh = 100, mx = Math.max(0, ...nodes.map(n => n.x)), my = Math.max(0, ...nodes.map(n => n.y));
+  const nodes = Object.values(T.nodes), cw = 118, rh = 116, mx = Math.max(0, ...nodes.map(n => n.x)), my = Math.max(0, ...nodes.map(n => n.y));
   const pos = n => [16 + n.x * cw, 40 + n.y * rh], branches = {};
   for (const n of nodes) if (!(n.branch in branches) || n.x < branches[n.branch]) branches[n.branch] = n.x;
   const lines = nodes.flatMap(n => (n.requires || []).map(q => T.nodes[q] ? [pos(T.nodes[q]), pos(n), h.skills.includes(q)] : null).filter(Boolean));
   return `<div class="tree" style="width:${32 + (mx + 1) * cw}px;height:${56 + (my + 1) * rh}px">
-   <svg width="${32 + (mx + 1) * cw}" height="${56 + (my + 1) * rh}">${lines.map(([[x0, y0], [x1, y1], ok]) => `<line x1="${x0 + 58}" y1="${y0 + 66}" x2="${x1 + 58}" y2="${y1}" class="${ok ? 'on' : ''}"/>`).join('')}</svg>
+   <svg width="${32 + (mx + 1) * cw}" height="${56 + (my + 1) * rh}">${lines.map(([[x0, y0], [x1, y1], ok]) => `<line x1="${x0 + 58}" y1="${y0 + 84}" x2="${x1 + 58}" y2="${y1}" class="${ok ? 'on' : ''}"/>`).join('')}</svg>
    ${Object.entries(branches).map(([b, x]) => `<h4 style="left:${16 + x * cw}px">${esc(b || '')}</h4>`).join('')}
-   ${nodes.map(n => { const [x, y] = pos(n), has = h.skills.includes(n.id), can = canLearn(h, n) && h.sp > 0; return `<button class="node ${has ? 'has' : can ? 'can' : 'locked'}" data-n="${esc(n.id)}" style="left:${x}px;top:${y}px" ${can ? '' : 'aria-disabled="true"'} title="${esc(n.description || '')}"><b>${esc(n.name)}</b><small>${esc(effText(n.effects))}</small></button>`; }).join('')}</div>`;
+   ${nodes.map(n => { const [x, y] = pos(n), has = h.skills.includes(n.id), can = canLearn(h, n) && h.sp > 0; return `<button class="node ${has ? 'has' : can ? 'can' : 'locked'}" data-n="${esc(n.id)}" style="left:${x}px;top:${y}px" ${can ? '' : 'aria-disabled="true"'} title="${esc(n.description || '')}">${n.icon ? `<img src="${esc(n.icon)}" alt="">` : ''}<b>${esc(n.name)}</b><small>${esc(effText(n.effects))}</small></button>`; }).join('')}</div>`;
 }
 function openSkills(h) {
   return new Promise(done => {
@@ -324,13 +346,13 @@ function income(o) {
 const afford = (o, c) => { const R = S.res[o]; return R.g >= c.g && R.w >= c.w && R.o >= c.o; };
 const pay = (o, c) => { const R = S.res[o]; R.g -= c.g; R.w -= c.w; R.o -= c.o; };
 const bName = (c, b) => b.n || DWN[c.fac][b.t];
-const canBuild = (c, b) => !c.built[b.id] && !c.bt && (!b.req || c.built[b.req]) && afford(c.owner, b.c);
+const canBuild = (c, b) => (!b.fac || b.fac === c.fac) && !c.built[b.id] && !c.bt && (!b.req || c.built[b.req]) && afford(c.owner, b.c);
 function doBuild(c, b) { pay(c.owner, b.c); c.built[b.id] = 1; c.bt = 1; if (b.t !== undefined) c.avail[b.t] += U[FAC[c.fac][b.t]].g; const h = S.heroes[c.owner]; if (h && h.x === c.x && h.y === c.y) learnGuild(h, c); }
 function newDay() {
   S.day++; for (const o of [0, 1]) { const inc = income(o), R = S.res[o]; R.g += inc.g; R.w += inc.w; R.o += inc.o; }
   for (const h of S.heroes) if (h) { h.mp = maxMP(h); h.mana = Math.min(maxMana(h), h.mana + G.manaRegenPerDay + skillEff(h, 'manaRegen')); }
   const week = (S.day - 1) % 7 === 0;
-  for (const c of castles()) { c.bt = 0; if (week) FAC[c.fac].forEach((u, i) => { if (c.built['d' + i]) c.avail[i] += U[u].g; }); }
+  for (const c of castles()) { c.bt = 0; if (week) { FAC[c.fac].forEach((u, i) => { if (c.built['d' + i]) c.avail[i] += U[u].g; }); for (const b of townBuilds(c)) if (b.growth && c.built[b.id] && c.built['d' + b.growth.tier]) c.avail[b.growth.tier] += b.growth.amount; } }
   if (week) { note(`Week ${Math.ceil(S.day / 7)} begins. Creatures in your dwellings multiply.`); toast(`Week ${Math.ceil(S.day / 7)} — new recruits available`); }
 }
 
@@ -338,7 +360,7 @@ function newDay() {
 async function aiTurn() {
   for (const c of castles(1)) {
     const h = S.heroes[1], here = h && h.x === c.x && h.y === c.y; if (here) mergeGar(h, c);
-    for (const id of G.ai.buildOrder) { const b = BUILD.find(b => b.id === id); if (b && canBuild(c, b)) { doBuild(c, b); break; } }
+    for (const id of [...G.ai.buildOrder, ...townBuilds(c).filter(b => b.fac).map(b => b.id)]) { const b = BUILD.find(b => b.id === id); if (b && canBuild(c, b)) { doBuild(c, b); break; } }
     const tgt = here ? h.army : c.gar;
     for (let t = 5; t >= 0; t--) { const u = FAC[c.fac][t], n = Math.min(c.avail[t], Math.floor(S.res[1].g / U[u].c)); if (n > 0 && addArmy(tgt, u, n)) { c.avail[t] -= n; S.res[1].g -= n * U[u].c; } }
     if (here) learnGuild(h, c);
@@ -388,7 +410,7 @@ const adjFoe = x => nbr(x.c, x.r).some(([c, r]) => { const o = unitAt(c, r); ret
 const canShoot = x => U[x.u].sh && x.sh > 0 && !adjFoe(x);
 function note2(t) { if (B && B.show) $('#blog').textContent = t; }
 function fx(x, t, col) { if (B.show) B.fx.push({ x: x.c, y: x.r, t, col: col || '#ffd27a', t0: performance.now() }); }
-function hurt(t, dmg) { t.hurtT = performance.now(); const mx = U[t.u].hp, tot = (t.n - 1) * mx + t.hp - dmg, b = t.n; if (tot <= 0) t.n = 0; else { t.n = Math.ceil(tot / mx); t.hp = tot - (t.n - 1) * mx; } return b - t.n; }
+function hurt(t, dmg) { t.hurtT = performance.now(); setTimeout(() => { if (t.n <= 0 && !t.deadT) t.deadT = performance.now(); }, 0); const mx = U[t.u].hp, tot = (t.n - 1) * mx + t.hp - dmg, b = t.n; if (tot <= 0) t.n = 0; else { t.n = Math.ceil(tot / mx); t.hp = tot - (t.n - 1) * mx; } return b - t.n; }
 function calc(a, t, ranged) {
   const ua = U[a.u], ut = U[t.u], A = ua.a + hst(a.side, 'a'), Dd = ut.d + hst(t.side, 'd') + (t.df ? Math.ceil(ut.d * G.battle.defendBonus) + 1 : 0);
   let mul = A >= Dd ? Math.min(3, 1 + .1 * (A - Dd)) : Math.max(.3, 1 - .05 * (Dd - A)); if (ua.sh && !ranged) mul *= .5;
@@ -407,10 +429,10 @@ async function moveTo(x, c, r) {
 }
 async function melee(x, t, k) {
   if (k !== key(x.c, x.r)) { const [c, r] = unkey(k); await moveTo(x, c, r); }
-  x.lunge = 1; strike(x, t, false); if (B.show) await sleep(260); x.lunge = 0;
-  if (t.n > 0 && t.ret > 0 && x.n > 0) { t.ret--; t.lunge = 1; strike(t, x, false); if (B.show) await sleep(260); t.lunge = 0; }
+  x.lunge = 1; if (B.show) await sleep(230); strike(x, t, false); if (B.show) await sleep(280); x.lunge = 0;
+  if (t.n > 0 && t.ret > 0 && x.n > 0) { t.ret--; t.lunge = 1; if (B.show) await sleep(230); strike(t, x, false); if (B.show) await sleep(280); t.lunge = 0; }
 }
-async function shoot(x, t) { x.sh--; if (B.show) { B.proj = { a: x, b: t, t0: performance.now() }; await sleep(260); B.proj = null; } strike(x, t, true); if (B.show) await sleep(200); }
+async function shoot(x, t) { x.sh--; if (B.show) { x.shooting = 1; await sleep(380); B.proj = { a: x, b: t, t0: performance.now() }; await sleep(260); B.proj = null; x.shooting = 0; } strike(x, t, true); if (B.show) await sleep(200); }
 async function cast(side, id, t) {
   const h = B.hero[side], sp = SP[id], p = hs(h, 'p'), v = Math.round(spellVal(id, p) * (sp.eff === 'damage' ? 1 + skillEff(h, 'spellDamage') / 100 : 1)); h.mana -= sp.c; B.cast[side] = 1;
   if (B.show) { B.zap = { t, col: sp.eff === 'damage' ? (id === 'arrow' ? '#ffd27a' : '#bfe4ff') : '#9ff07a', t0: performance.now(), seed: Math.random() * 1e6 | 0 }; await sleep(380); B.zap = null; }
@@ -442,7 +464,14 @@ function checkOver() { if (!B || B.over) return; const a = alive().some(x => x.s
 async function fight(A, Bd) {
   const viewer = isHuman(S.turn) ? S.turn : 0, show = isHuman(A.owner) || isHuman(Bd.owner), swap = Bd.owner === viewer, L = swap ? Bd : A, R = swap ? A : Bd;
   const r = await runBattle(L, R, show, swap); const aWon = swap ? r.win === 'R' : r.win === 'L';
-  return { aWon, aArmy: swap ? r.R : r.L, bArmy: swap ? r.L : r.R, xpA: swap ? r.xpR : r.xpL, xpB: swap ? r.xpL : r.xpR, retreat: r.retreat };
+  const res = { aWon, aArmy: swap ? r.R : r.L, bArmy: swap ? r.L : r.R, xpA: swap ? r.xpR : r.xpL, xpB: swap ? r.xpL : r.xpR, retreat: r.retreat };
+  // Charnel pit: a winning hero raises skeletons from the fallen foes
+  const winner = aWon ? A : Bd, wArmy = aWon ? res.aArmy : res.bArmy, slain = aWon ? (swap ? r.deadL : r.deadR) : (swap ? r.deadR : r.deadL);
+  if (winner && winner.id && HEROES[winner.id] && winner.owner < 2 && !r.retreat) {
+    const pct = raisePct(winner.owner), c = castles(winner.owner).find(c => BUILD.some(b => b.raise && c.built[b.id])), n = Math.floor(slain * pct / 100);
+    if (pct && c && n > 0) { const u = FAC[c.fac][0]; if (addArmy(wArmy, u, n)) { note(`${winner.name} raises ${n} ${U[u].n.toLowerCase()} from the fallen.`); if (isLocal(winner.owner)) toast(`${n} ${U[u].n.toLowerCase()} rise to join you`); } }
+  }
+  return res;
 }
 async function runBattle(L, R, show, defending) {
   const ctrl = o => o === 2 || !isHuman(o) ? 'ai' : mode() === 'online' && o !== NET.me ? 'remote' : 'local';
@@ -472,7 +501,7 @@ async function runBattle(L, R, show, defending) {
     }
     if (B.round > 80 && !B.over) B.over = { win: 'R' };
   }
-  const out = { win: B.over.win, retreat: !!B.over.retreat, L: [null, null, null, null, null], R: [null, null, null, null, null], xpL: 0, xpR: 0 };
+  const out = { win: B.over.win, retreat: !!B.over.retreat, L: [null, null, null, null, null], R: [null, null, null, null, null], xpL: 0, xpR: 0, deadL: B.u.filter(x => !x.side).reduce((a, x) => a + x.n0 - x.n, 0), deadR: B.u.filter(x => x.side).reduce((a, x) => a + x.n0 - x.n, 0) };
   for (const x of B.u) { const arr = x.side ? out.R : out.L; if (x.n > 0 && !(out.retreat && x.side === B.over.side)) arr[x.slot] = { u: x.u, n: x.n }; const lost = (x.n0 - x.n) * U[x.u].hp; if (x.side) out.xpL += lost; else out.xpR += lost; }
   if (show) {
     B.cur = null; const rem = B.ctrl.indexOf('remote');
@@ -494,7 +523,7 @@ function resultText(out, side, neutral) {
 // the other player sees snapshots and sends back actions for their own stacks.
 function snap() {
   const now = performance.now();
-  return { u: B.u.map(({ ax, ay, lunge, hurtT, ...rest }) => rest), ob: [...B.ob], hero: B.hero, own: B.own, ctrl: B.ctrl, cur: B.u.indexOf(B.cur), q: B.q.map(x => B.u.indexOf(x)), cast: B.cast, round: B.round, seed: B.seed, log: $('#blog').textContent, fx: B.fx.map(f => ({ ...f, age: now - f.t0 })) };
+  return { u: B.u.map(({ ax, ay, lunge, hurtT, deadT, clip, clipT, shooting, ...rest }) => rest), ob: [...B.ob], hero: B.hero, own: B.own, ctrl: B.ctrl, cur: B.u.indexOf(B.cur), q: B.q.map(x => B.u.indexOf(x)), cast: B.cast, round: B.round, seed: B.seed, log: $('#blog').textContent, fx: B.fx.map(f => ({ ...f, age: now - f.t0 })) };
 }
 async function remoteTurn(x) {
   for (;;) {
@@ -565,11 +594,13 @@ function bDraw() {
   const obs = ['rock', 'stump', 'tree'].map(k => R.texture(cached('ob:' + k, () => bakeObstacle(k))));
   for (const k of B.ob) { const [c, r] = unkey(k), p = hexXY(c, r), s = B.R * (k % 3 === 2 ? 2.2 : 1.7); R.draw(obs[k % 3], p.x - s / 2, p.y - s * .8, s, s); }
   const us = alive().slice().sort((a, b) => (a.ax !== null ? a.ay : hexXY(a.c, a.r).y) - (b.ax !== null ? b.ay : hexXY(b.c, b.r).y));
+  for (const u of B.u) if (u.n <= 0 && u.deadT) { const p = hexXY(u.c, u.r); drawSpr(R, u.u, p.x, p.y + B.R * .55, B.R * 1.85, u.side ? -1 : 1, .9, 'death', 0, u.deadT); }
   for (const u of us) {
     let { x: px, y: py } = hexXY(u.c, u.r); if (u.ax !== null) { px = u.ax; py = u.ay; } const face = u.side ? -1 : 1; if (u.lunge) px += face * B.R * .25;
     if (u === x) drawHex('cur', u.c, u.r);
-    const clip = u.ax !== null && u.ax !== undefined ? 'walk' : u.lunge ? 'attack' : u.hurtT && performance.now() - u.hurtT < 380 ? 'hurt' : 'idle';
-    drawSpr(R, u.u, px, py + B.R * .55, B.R * 1.85, face, 1, clip, (u.slot || 0) * .21 + u.side * .5);
+    const now = performance.now(), clip = u.ax !== null && u.ax !== undefined ? 'walk' : u.lunge ? 'attack' : u.shooting ? 'shoot' : u.hurtT && now - u.hurtT < 400 ? 'hurt' : u.df ? 'defend' : 'idle';
+    if (clip !== u.clip) { u.clip = clip; u.clipT = now; }
+    drawSpr(R, u.u, px, py + B.R * .55, B.R * 1.85, face, 1, clip, (u.slot || 0) * .21 + u.side * .5, clip === 'idle' || clip === 'walk' ? 0 : u.clipT);
     const fs = Math.max(11, B.R * .36), t = R.text(String(u.n), `700 ${Math.round(fs)}px "Alegreya", serif`, '#fff'), bw = t.w + 2, bh = B.R * .42, bx = px + face * B.R * .35 - bw / 2, by = py + B.R * .45;
     R.rect(bx - 1.5, by - 1.5, bw + 3, bh + 3, [.14, .09, .05, 1]); R.rect(bx, by, bw, bh, u.side ? [.55, .14, .09, 1] : [.18, .33, .6, 1]); R.rect(bx, by + bh - 2, bw, 2, [.88, .74, .32, 1]);
     R.draw(t, bx + bw / 2 - t.w / 2, by + bh / 2 - t.h / 2, t.w, t.h);
@@ -629,7 +660,7 @@ $('#bRet').onclick = async () => { if (!B || !B.cur || !manual(B.cur)) return; c
 $('#bCast').onclick = () => {
   if (!B || !B.cur || !manual(B.cur)) return; const h = B.hero[B.cur.side], m = $('#spellmenu'), p = hs(h, 'p');
   const what = s => SP[s].eff === 'damage' ? spellVal(s, p) + ' damage' : SP[s].eff === 'heal' ? 'heal ' + spellVal(s, p) : '+' + spellVal(s, p) + ' speed';
-  m.innerHTML = `<h3 style="margin:0">Spellbook · ${h.mana} mana</h3>` + h.spells.filter(s => SP[s]).map(s => `<button data-s="${esc(s)}" ${h.mana < SP[s].c ? 'disabled' : ''}>${esc(SP[s].n)} · ${SP[s].c} mana · ${what(s)}</button>`).join('') + '<button data-s="">Close</button>';
+  m.innerHTML = `<h3 style="margin:0">Spellbook · ${h.mana} mana</h3>` + h.spells.filter(s => SP[s]).map(s => `<button data-s="${esc(s)}" ${h.mana < SP[s].c ? 'disabled' : ''}>${iconImg(D.raw.spells[s])}${esc(SP[s].n)} · ${SP[s].c} mana · ${what(s)}</button>`).join('') + '<button data-s="">Close</button>';
   m.classList.remove('hidden');
   m.querySelectorAll('button').forEach(b => b.onclick = () => { m.classList.add('hidden'); if (b.dataset.s) { B.tgt = b.dataset.s; note2(`Choose ${SP[b.dataset.s].t === 'foe' ? 'an enemy' : 'a friendly'} stack for ${SP[b.dataset.s].n}.`); } });
 };
@@ -648,12 +679,12 @@ function openTown(c) {
     html += `<div class="rec"><img src="${spriteURL(u)}" alt=""><div><b>${esc(d.n)}</b> <span class="cost">${d.c} gold each</span><small>Atk ${d.a} · Def ${d.d} · Dmg ${d.mn}–${d.mx} · HP ${d.hp} · Speed ${d.sp}${d.sh ? ' · Shoots' : ''}${d.regen ? ' · Regenerates' : ''}</small><small>${c.avail[i]} available</small></div>
     <div class="ctl"><input type="number" min="0" max="${mx}" value="${mx}" id="rn${i}" aria-label="How many ${esc(d.n)}"><button data-r="${i}" ${mx ? '' : 'disabled'}>Recruit</button></div></div>`;
   });
-  html += '<h3>Build</h3><div class="grid2">' + BUILD.map(b => { const done = c.built[b.id]; return `<div class="bld ${done ? 'done' : ''}"><b>${esc(bName(c, b))}</b><small>${b.t !== undefined ? `Houses ${esc(U[FAC[c.fac][b.t]].n.toLowerCase())} (+${U[FAC[c.fac][b.t]].g}/week)` : esc(b.desc)}</small>${done ? '<small>Built</small>' : `<span class="cost">${cost(b.c)}${b.req && !c.built[b.req] ? ' · needs ' + esc(bName(c, BUILD.find(x => x.id === b.req))) : ''}</span><button data-b="${esc(b.id)}" ${canBuild(c, b) ? '' : 'disabled'}>Build</button>`}</div>`; }).join('') + '</div>';
+  html += '<h3>Build</h3><div class="grid2">' + townBuilds(c).map(b => { const done = c.built[b.id]; return `<div class="bld ${done ? 'done' : ''} ${b.fac ? 'unique' : ''}">${b.icon ? `<img class="bicon" src="${esc(b.icon)}" alt="">` : ''}<b>${esc(bName(c, b))}</b>${b.fac ? '<em class="utag">Unique</em>' : ''}<small>${b.t !== undefined ? `Houses ${esc(U[FAC[c.fac][b.t]].n.toLowerCase())} (+${U[FAC[c.fac][b.t]].g}/week)` : esc(b.desc)}</small>${done ? '<small>Built</small>' : `<span class="cost">${cost(b.c)}${b.req && !c.built[b.req] ? ' · needs ' + esc(bName(c, BUILD.find(x => x.id === b.req))) : ''}</span><button data-b="${esc(b.id)}" ${canBuild(c, b) ? '' : 'disabled'}>Build</button>`}</div>`; }).join('') + '</div>';
   if (BUILD.some(b => b.market && c.built[b.id])) html += `<h3>Marketplace</h3><div class="choices"><button data-m="sw" ${R.w >= 5 ? '' : 'disabled'}>Sell 5 wood → ${mk.sell5For} gold</button><button data-m="so" ${R.o >= 5 ? '' : 'disabled'}>Sell 5 ore → ${mk.sell5For} gold</button><button data-m="bw" ${R.g >= mk.buy5For ? '' : 'disabled'}>Buy 5 wood ← ${mk.buy5For} gold</button><button data-m="bo" ${R.g >= mk.buy5For ? '' : 'disabled'}>Buy 5 ore ← ${mk.buy5For} gold</button></div>`;
   html += `<h3>Garrison</h3><div class="army">${c.gar.map(s => s ? `<div class="slot"><img src="${spriteURL(s.u)}" alt="${esc(U[s.u].n)}"><b>${s.n}</b></div>` : '<div class="slot empty"></div>').join('')}</div>`;
   html += `<div class="choices">${!h ? `<button class="gold" data-hire ${R.g >= G.heroHireCost ? '' : 'disabled'}>Hire a hero · ${G.heroHireCost} gold</button>` : ''}${here && c.gar.some(Boolean) ? '<button data-take>Move garrison to hero</button>' : ''}${here && h.army.some(Boolean) ? '<button data-leave>Leave hero’s army in garrison</button>' : ''}<button class="primary" data-close>Leave town</button></div>`;
   modal(html);
-  $('#tcv').getContext('2d').drawImage(cached(`town:${c.fac}:${Object.keys(c.built).sort().join(',')}`, () => drawTown(c.built, heraldry(c.fac).style, 720, 300, D.factions[c.fac].town || {}, D.img.town[c.fac] || {})), 0, 0);
+  $('#tcv').getContext('2d').drawImage(cached(`town:${c.fac}:${Object.keys(c.built).sort().join(',')}`, () => drawTown(c.built, heraldry(c.fac).style, 720, 300, D.factions[c.fac].town || {}, D.img.town[c.fac] || {}, townBuilds(c).filter(b => b.fac))), 0, 0);
   const p = $('#panel'), q = s => p.querySelector(s);
   p.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const i = +b.dataset.r, u = FAC[c.fac][i], n = Math.max(0, Math.min(+$('#rn' + i).value | 0, c.avail[i], Math.floor(R.g / U[u].c))); if (!n) return; if (!addArmy(tgt, u, n)) { toast('No free army slot'); return; } c.avail[i] -= n; R.g -= n * U[u].c; ui(); openTown(c); });
   p.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { doBuild(c, BUILD.find(x => x.id === b.dataset.b)); ui(); openTown(c); });
@@ -678,13 +709,15 @@ function ask(title, text, opts) {
 let tt = null; function toast(t) { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(tt); tt = setTimeout(() => e.style.opacity = 0, 1800); }
 function note(t) { S.log.unshift(`Day ${S.day}: ${t}`); S.log = S.log.slice(0, 40); $('#log').innerHTML = S.log.map(x => `<p>${esc(x)}</p>`).join(''); }
 function msg(h, t) { if (h.owner === me() || seen(h.x, h.y)) note(t); }
+const iconImg = o => o && o.icon ? `<img class="sicon" src="${esc(o.icon)}" alt="">` : '';
 const RICON = {
   g: '<svg viewBox="0 0 20 20"><circle cx="7" cy="11" r="5" fill="#a07818"/><circle cx="7" cy="10" r="5" fill="#f2cc4a"/><circle cx="13" cy="9" r="5" fill="#a07818"/><circle cx="13" cy="8" r="5" fill="#f2cc4a"/></svg>',
   w: '<svg viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="5" rx="2.5" fill="#8a5a2b"/><rect x="2" y="11" width="16" height="5" rx="2.5" fill="#7a4b22"/><circle cx="16" cy="7.5" r="2" fill="#d9b07a"/><circle cx="16" cy="13.5" r="2" fill="#d9b07a"/></svg>',
   o: '<svg viewBox="0 0 20 20"><path d="M2 16 6 5l7-1 5 12z" fill="#6b7075"/><path d="M6 5l7-1-2 7z" fill="#9aa1a7"/><circle cx="13" cy="12" r="1.8" fill="#c46a3a"/></svg>' };
 function ui() {
   if (!S) return; const R = S.res[me()], inc = income(me());
-  $('#res').innerHTML = ['g', 'w', 'o'].map(k => `<span title="${({ g: 'Gold', w: 'Wood', o: 'Ore' })[k]}">${RICON[k]}${R[k].toLocaleString()} <small style="color:var(--mute);font-weight:400">+${inc[k]}</small></span>`).join('');
+  const RI = G.resourceIcons || {}, rk = { g: 'gold', w: 'wood', o: 'ore' };
+  $('#res').innerHTML = ['g', 'w', 'o'].map(k => `<span title="${({ g: 'Gold', w: 'Wood', o: 'Ore' })[k]}">${RI[rk[k]] ? `<img class="ricon" src="${esc(RI[rk[k]])}" alt="">` : RICON[k]}${R[k].toLocaleString()} <small style="color:var(--mute);font-weight:400">+${inc[k]}</small></span>`).join('');
   $('#day').textContent = `Week ${Math.ceil(S.day / 7)} · Day ${(S.day - 1) % 7 + 1}`;
   turnBar(); const h = S.heroes[me()];
   if (!h) $('#heroCard').innerHTML = `<div class="hname"><h2>No hero</h2></div><p class="tags">Your hero has fallen. ${castles(me()).length ? 'Hire a new one in your town.' : ''}</p>`;
@@ -696,7 +729,7 @@ function ui() {
     <div class="lbl"><span>Spell points</span><span>${h.mana} / ${maxMana(h)}</span></div>${bar(h.mana, maxMana(h), '#7fb6ff')}
     <div class="lbl"><span>Experience</span><span>${h.xp} / ${xpNext(h.lvl)}</span></div>${bar(h.xp - xpNext(h.lvl - 1), xpNext(h.lvl) - xpNext(h.lvl - 1), '#e2bd57')}
     <div class="army">${h.army.map((s, i) => s ? `<button class="slot" data-a="${i}" title="${esc(s.n + ' ' + U[s.u].n)}"><img src="${spriteURL(s.u)}" alt="${esc(U[s.u].n)}"><b>${s.n}</b></button>` : '<div class="slot empty"></div>').join('')}</div>
-    <div class="tags">Spells: <b>${esc(h.spells.filter(s => SP[s]).map(s => SP[s].n).join(', '))}</b></div>${h.arts.length ? `<div class="tags">Artifacts: <b>${esc(h.arts.filter(a => ART[a]).map(a => ART[a].n).join(', '))}</b></div>` : ''}`;
+    <div class="tags iconrow">Spells: ${h.spells.filter(s => SP[s]).map(s => `<span title="${esc(SP[s].n)}">${iconImg(D.raw.spells[s])}<b>${esc(SP[s].n)}</b></span>`).join('')}</div>${h.arts.length ? `<div class="tags iconrow">Artifacts: ${h.arts.filter(a => ART[a]).map(a => `<span title="${esc(ART[a].n)}">${iconImg(D.raw.artifacts[a])}<b>${esc(ART[a].n)}</b></span>`).join('')}</div>` : ''}`;
     $('#btnSkills').onclick = () => openSkills(h);
     $('#heroCard').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
       const i = +b.dataset.a, s = h.army[i], u = U[s.u];
@@ -810,7 +843,7 @@ addEventListener('keydown', e => {
 // ---------- boot
 function validSave(s) { return s && s.v === 4 && s.t && !s.over && s.objs.every(o => o.k !== 'mon' || U[o.u]) && s.heroes.every(h => !h || h.army.every(a => !a || U[a.u])); }
 async function boot() {
-  try { D = await loadData(); }
+  try { D = await loadData(); { const st = document.createElement('style'); st.id = 'ui-patches'; st.textContent = uiCSS(D.ui); document.head.append(st); } }
   catch (e) { modal(`<h2>Could not load game data</h2><p>${esc(e.message)}</p><p class="cost">Serve the folder over HTTP (npm run dev) — browsers block data files opened straight from disk.</p>`); throw e; }
   G = D.game; U = D.U; LOOK = D.LOOK; FAC = D.FAC; DWN = D.DWN; BUILD = D.BUILD; SP = D.SP; ART = D.ART; COST = D.COST; HEROES = D.HEROES; TREES = D.TREES;
   if (Object.keys(D.img.anims).length) setInterval(() => { if (S && S.v && !B && document.visibilityState === 'visible') draw(); }, 110);

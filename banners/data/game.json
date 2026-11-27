@@ -85,5 +85,10 @@
       "max": 2.5,
       "perDistance": 0.045
     }
+  },
+  "resourceIcons": {
+    "gold": "assets/icons/resources/gold.png",
+    "wood": "assets/icons/resources/wood.png",
+    "ore": "assets/icons/resources/ore.png"
   }
 }

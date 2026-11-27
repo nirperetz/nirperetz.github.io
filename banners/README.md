@@ -130,17 +130,44 @@ game starts a fresh campaign.
 
 Run `npm run dev` and open `http://localhost:5173/editor.html`. Besides the raw-JSON tabs there are dedicated designers:
 
-- **Units**: stats, the drawn look, and a **Frame animation** section. Point it at a sprite sheet (one row per clip: idle, walk, attack, hurt; frames left to right, all the same size, feet at the bottom centre), set the frame size, scale and frames per second, and the preview plays each clip.
+- **Units**: stats, the drawn look, and a **Frame animation** section. Point it at a sprite sheet (one row per clip: idle, walk, attack, shoot, cast, defend, hurt, death), set the frame size, feet line, scale and frames per second, and the preview plays each clip. **Forge sheet from look** renders a full sheet from the drawn figure into `assets/` to paint over.
 - **Armies**: each faction's six dwelling tiers, dwelling names, castle name, coat of arms, town art style, skill tree and hero roster, with an animated battle line.
 - **Heroes**: name, faction, class, biography, portrait image, primary stats, starting spells, starting skills, starting army and an optional animation (`data/heroes.json`).
 - **Skill trees**: drag skills around the board, tick what each one requires (all, or any one), and set its effects: attack, defense, power, knowledge, movement, income, spell damage, mana per day and more (`data/skills.json`). Heroes get skill points as they level up and spend them from the hero card.
+- **Menu frames**: the 9-patch / 3-patch images for dialogs, buttons, slots and titles (`data/ui.json`), with draggable slice lines and a live preview.
 - **Towns**: a backdrop image, an optional image per building, whether to draw the wall and keep, and building positions you drag right on the panorama (stored under `town` in `data/factions.json`).
 
 The **Upload…** buttons save images into `assets/uploads/` through the dev server, which accepts PNG, JPEG, WebP and GIF under `assets/` only. On a static host, copy the file into `assets/` and type its path instead.
 
+### Factions and unique buildings
+
+Four factions: Highmere (knights), Gorrak Hold (clans), Freehold (the Free Company) and Gravemoor
+(the Barrow Court: skeletons, zombies, ghosts, vampires, liches, death knights). Each town has two
+buildings no other town has, set in `data/buildings.json` with a `faction` and one or more effects:
+
+| Effect | Meaning | Used by |
+|---|---|---|
+| `growth: { tier, amount }` | extra recruits of that tier each week | Jousting lists, Cathedral, Goblin warren, Archery butts |
+| `visitBonus: { attack / defense / power / knowledge }` | a visiting hero gains it once | Fighting pit, Unholy shrine |
+| `restoreMana` | heroes in town regain all spell points | Cathedral |
+| `reveal: n` | the town sees n tiles around it | Falconry |
+| `raiseDead: pct` | a winning hero raises the town's tier-1 unit from pct % of the slain foes | Charnel pit |
+| `slot: [x, y, scale]` | where it stands in the town panorama | all |
+
+### Art: sprite sheets, icons and menu frames
+
+Every unit and hero has a sprite sheet in `assets/units` / `assets/heroes` with eight clips (idle,
+walk, attack, shoot, cast, defend, hurt, death); every spell, skill, artifact, building, resource, unit
+and hero has an icon in `assets/icons`; dialogs, buttons, army slots and titles use 9-patch / 3-patch
+frames from `assets/ui`, configured in `data/ui.json`. The current art is placeholder art drawn by
+`tools/forge.html`, meant to be painted over. **[docs/ASSET-SPEC.md](docs/ASSET-SPEC.md)** gives the exact sizes and layouts.
+
 ### Test faction and free art
 
-The **Free Company** (castle Freehold, heroes Konrad the Falconer and Ysolde) is a test faction built from free art; see `assets/test/ATTRIBUTION.md`. Its unit and hero animations are cut from Kenney's *Tiny Dungeon* (CC0), Konrad's portrait is from the Codex Manesse (c. 1300, public domain) and the town backdrop is from the Nuremberg Chronicle (1493, public domain).
+The **Free Company** (castle Freehold) started as the test faction for outside art; see `assets/test/ATTRIBUTION.md`.
+Konrad's portrait is from the Codex Manesse (c. 1300, public domain) and the Freehold town backdrop is from the
+Nuremberg Chronicle (1493, public domain). The Kenney *Tiny Dungeon* (CC0) sprites in `assets/test` are kept as
+an example of a pixel-art sheet but are no longer used.
 
 ## How to play
 

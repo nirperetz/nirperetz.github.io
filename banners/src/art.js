@@ -8,11 +8,11 @@ export function shade(hex, amt) { const s = String(hex); if (!s.startsWith('#'))
 export function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 export function circ(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 export function line(g, x0, y0, x1, y1, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
-const inked = (g, w = .9) => { g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); };
-const fillInk = (g, col, w) => { g.fillStyle = col; g.fill(); inked(g, w); };
+export const inked = (g, w = .9) => { g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); };
+export const fillInk = (g, col, w) => { g.fillStyle = col; g.fill(); inked(g, w); };
 // A limb or pole: ink line underneath, colour on top.
-const stick = (g, x0, y0, x1, y1, col, w) => { line(g, x0, y0, x1, y1, INK, w + 1.6); line(g, x0, y0, x1, y1, col, w); };
-const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+export const stick = (g, x0, y0, x1, y1, col, w) => { line(g, x0, y0, x1, y1, INK, w + 1.6); line(g, x0, y0, x1, y1, col, w); };
+export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 
 // Surround everything drawn on a canvas with a hand-inked outline.
 export function inkOutline(src, px = 3, col = INK) {
@@ -137,26 +137,36 @@ export function drawSprite(g, L, x, y, s, face, shadow = true) {
 }
 // Sprite sheet cell: 192x192 canvas, feet at (96,172), drawn facing right. "nominal size" 62 == full cell.
 export const SPR = { size: 192, footX: 96, footY: 172, nominal: 62 };
-export function bakeSprite(look, img, pixelArt, scale = 1) {
+export function bakeSprite(look, img, pixelArt, scale = 1, footY) {
   const c = canvas(SPR.size, SPR.size), g = c.getContext('2d');
+  if (img && footY) { g.imageSmoothingEnabled = !pixelArt; g.drawImage(img, SPR.footX - img.width * scale / 2, SPR.footY - footY * scale, img.width * scale, img.height * scale); return c; }
   if (img) { g.imageSmoothingEnabled = !pixelArt; const k = Math.min(SPR.size / img.width, SPR.footY / img.height) * scale; g.drawImage(img, SPR.footX - img.width * k / 2, SPR.footY - img.height * k, img.width * k, img.height * k); return c; }
   const f = canvas(SPR.size, SPR.size); drawSprite(f.getContext('2d'), look, SPR.footX, SPR.footY, SPR.nominal * 2, 1, false);
   const k = 2 / 40 * (look.scale || 1) * SPR.nominal; g.fillStyle = 'rgba(30,20,10,.32)'; g.beginPath(); g.ellipse(SPR.footX, SPR.footY, (look.mount ? 18 : 10) * k, 3.6 * k, 0, 0, 7); g.fill();
   g.drawImage(inkOutline(f, 2.6), 0, 0); return c;
 }
 
-// Frame animation. A sheet holds one clip per row; every frame has the same size, feet at the bottom centre.
+// One frame of a sheet as its own canvas; with a mask sheet and a colour, the banner is tinted.
+export function sheetFrame(spec, clip, i, tint) {
+  const c = spec.clips[clip] || spec.clips.idle || Object.values(spec.clips)[0], f = canvas(spec.frameWidth, spec.frameHeight), g = f.getContext('2d');
+  const sx = ((c.col || 0) + i) * spec.frameWidth, sy = (c.row || 0) * spec.frameHeight;
+  g.drawImage(spec.img, sx, sy, spec.frameWidth, spec.frameHeight, 0, 0, spec.frameWidth, spec.frameHeight);
+  if (spec.maskImg && tint) {
+    const m = canvas(spec.frameWidth, spec.frameHeight), mg = m.getContext('2d'); mg.drawImage(spec.maskImg, sx, sy, spec.frameWidth, spec.frameHeight, 0, 0, spec.frameWidth, spec.frameHeight);
+    mg.globalCompositeOperation = 'multiply'; mg.fillStyle = tint; mg.fillRect(0, 0, m.width, m.height); mg.globalCompositeOperation = 'destination-in'; mg.drawImage(spec.maskImg, sx, sy, spec.frameWidth, spec.frameHeight, 0, 0, spec.frameWidth, spec.frameHeight);
+    g.drawImage(m, 0, 0);
+  }
+  return f;
+}
+// Frame animation. A sheet holds one clip per row; every frame has the same size, feet at the bottom centre
+// (or at footY when given: then the frame is placed 1:1 times spec.scale, which is how forged sheets are stored).
 // spec: { img, frameWidth, frameHeight, scale, pixelArt, clips: { idle: { row, frames, fps, col }, walk, attack, hurt } }
 // Returns { clipName: { fps, frames: [192px sprite cells] } }.
 export function bakeAnim(spec, look) {
   const out = {};
   for (const [name, c] of Object.entries(spec.clips || {})) {
     const frames = [];
-    for (let i = 0; i < (c.frames || 1); i++) {
-      const f = canvas(spec.frameWidth, spec.frameHeight);
-      f.getContext('2d').drawImage(spec.img, ((c.col || 0) + i) * spec.frameWidth, (c.row || 0) * spec.frameHeight, spec.frameWidth, spec.frameHeight, 0, 0, spec.frameWidth, spec.frameHeight);
-      frames.push(bakeSprite(look, f, spec.pixelArt !== false, spec.scale || 1));
-    }
+    for (let i = 0; i < (c.frames || 1); i++) frames.push(bakeSprite(look, sheetFrame(spec, name, i, look && look.flag), spec.pixelArt !== false, spec.scale || 1, spec.footY));
     out[name] = { fps: c.fps || 8, loop: c.loop !== false, frames };
   }
   return out;
@@ -355,6 +365,35 @@ const CLAN = {
   market: (g, x, gy) => { for (const [dx, c] of [[-34, '#9a7048'], [0, '#7a5a3a'], [34, '#a88458']]) { g.beginPath(); g.moveTo(x + dx - 16, gy); g.lineTo(x + dx, gy - 28); g.lineTo(x + dx + 16, gy); g.closePath(); fillInk(g, c); stick(g, x + dx, gy - 28, x + dx, gy - 34, '#5a3a22', 1.4); } },
   wall: (g, gy, w) => palisade(g, w / 2, gy, w, 40, '#7a5230')
 };
+
+const fog = (g, x, y, w, a = .35) => { const G = g.createRadialGradient(x, y, 0, x, y, w); G.addColorStop(0, `rgba(190,230,200,${a})`); G.addColorStop(1, 'rgba(190,230,200,0)'); g.fillStyle = G; g.fillRect(x - w, y - w, w * 2, w * 2); };
+function spire(g, x, gy, w, h, col, roof) { g.beginPath(); g.rect(x - w / 2, gy - h, w, h); fillInk(g, col); bricks(g, x - w / 2, gy - h, w, h); g.beginPath(); g.moveTo(x - w / 2 - 3, gy - h); g.lineTo(x, gy - h - w * 1.8); g.lineTo(x + w / 2 + 3, gy - h); g.closePath(); fillInk(g, roof); g.beginPath(); g.moveTo(x - 2.5, gy - h * .55); g.lineTo(x - 2.5, gy - h * .7); g.arc(x, gy - h * .7, 2.5, Math.PI, 0); g.lineTo(x + 2.5, gy - h * .55); g.closePath(); fillInk(g, '#9fe07a', .6); }
+function tomb(g, x, gy, s = 1, cross) { g.beginPath(); if (cross) { g.rect(x - 1.5 * s, gy - 14 * s, 3 * s, 14 * s); g.rect(x - 5 * s, gy - 11 * s, 10 * s, 3 * s); } else { g.moveTo(x - 5 * s, gy); g.lineTo(x - 5 * s, gy - 8 * s); g.arc(x, gy - 8 * s, 5 * s, Math.PI, 0); g.lineTo(x + 5 * s, gy); g.closePath(); } fillInk(g, '#8a8690', .7); }
+const GRAVE = {
+  keep: (g, x, gy) => { for (const sx of [-48, 48]) spire(g, x + sx, gy, 18, 86, '#4e4a56', '#2a2433'); g.beginPath(); g.rect(x - 32, gy - 108, 64, 108); fillInk(g, '#56525e'); bricks(g, x - 32, gy - 108, 64, 108); spire(g, x, gy - 108, 26, 30, '#56525e', '#2a2433'); g.beginPath(); g.moveTo(x - 10, gy); g.lineTo(x - 10, gy - 22); g.arc(x, gy - 22, 10, Math.PI, 0); g.lineTo(x + 10, gy); g.closePath(); fillInk(g, '#140c14'); for (const wx of [-18, 18]) { g.beginPath(); g.arc(x + wx, gy - 70, 4, 0, 7); fillInk(g, '#9fe07a', .6); } drawCharge(g, 'skull', '#d9d2bc', x, gy - 90, 14); },
+  d0: (g, x, gy) => { for (let i = 0; i < 5; i++) tomb(g, x - 26 + i * 13, gy - (i % 2) * 2, .9, i % 2); g.beginPath(); g.ellipse(x, gy, 34, 4, 0, 0, 7); g.fillStyle = 'rgba(40,30,20,.35)'; g.fill(); },
+  d1: (g, x, gy) => { house(g, x, gy, 52, 26, '#6a6670', '#2a2433', { stone: true, door: false }); g.beginPath(); g.rect(x - 7, gy - 16, 14, 16); fillInk(g, '#140c14'); for (let i = 0; i < 3; i++) { g.fillStyle = '#d9d2bc'; circ(g, x - 18 + i * 6, gy - 4, 2.4); } },
+  d2: (g, x, gy) => { spire(g, x, gy, 22, 70, '#5e5a66', '#2a2433'); g.beginPath(); g.arc(x, gy - 50, 5, Math.PI, 0); fillInk(g, '#b08a3a', .7); for (const [gx, gy2] of [[x - 24, gy - 60], [x + 22, gy - 44]]) { g.beginPath(); g.arc(gx, gy2, 5, Math.PI, 0); g.lineTo(gx + 5, gy2 + 8); g.lineTo(gx + 2, gy2 + 5); g.lineTo(gx, gy2 + 8); g.lineTo(gx - 2, gy2 + 5); g.lineTo(gx - 5, gy2 + 8); g.closePath(); fillInk(g, 'rgba(220,240,240,.85)', .6); g.fillStyle = INK; circ(g, gx - 1.5, gy2 - 1, .9); circ(g, gx + 1.5, gy2 - 1, .9); } },
+  d3: (g, x, gy) => { house(g, x, gy, 60, 34, '#4a3a44', '#5a1018', { stone: true }); for (const wx of [x - 20, x + 20]) { g.beginPath(); g.rect(wx - 3, gy - 28, 6, 8); fillInk(g, '#d02a2a', .7); } },
+  d4: (g, x, gy) => { towerShape(g, x, gy, 26, 100, '#2e2a34', '#1a1420'); g.beginPath(); g.arc(x, gy - 112, 6, 0, 7); fillInk(g, '#9fe07a'); fog(g, x, gy - 112, 18, .5); },
+  d5: (g, x, gy) => { g.beginPath(); g.rect(x - 34, gy - 34, 68, 34); fillInk(g, '#d9d2bc'); g.beginPath(); g.arc(x, gy - 34, 26, Math.PI, 0); fillInk(g, '#c9c2ac'); for (let i = 0; i < 9; i++) { g.fillStyle = '#5a5248'; circ(g, x - 30 + i * 7.5, gy - 30, 2); } drawCharge(g, 'skull', '#efe9d8', x, gy - 46, 12); g.beginPath(); g.rect(x - 7, gy - 16, 14, 16); fillInk(g, '#140c14'); },
+  hall: (g, x, gy) => { house(g, x, gy, 92, 36, '#5e5a66', '#2a2433', { stone: true, door: false }); for (let i = 0; i < 5; i++) { g.beginPath(); g.rect(x - 40 + i * 19, gy - 36, 5, 36); fillInk(g, '#8a8690', .6); } g.beginPath(); g.rect(x - 8, gy - 18, 16, 18); fillInk(g, '#140c14'); },
+  guild: (g, x, gy) => { g.beginPath(); g.moveTo(x - 9, gy); g.lineTo(x - 5, gy - 64); g.lineTo(x, gy - 72); g.lineTo(x + 5, gy - 64); g.lineTo(x + 9, gy); g.closePath(); fillInk(g, '#2a2433'); line(g, x - 3, gy - 20, x + 3, gy - 40, '#9fe07a', 1.2); fog(g, x, gy - 70, 16, .55); },
+  guild2: (g, x, gy) => { towerShape(g, x + 26, gy, 22, 96, '#3e3a46', '#3a2a4a'); g.beginPath(); g.arc(x + 26, gy - 128, 7, 0, 7); fillInk(g, '#b28cff'); fog(g, x + 26, gy - 128, 22, .5); },
+  market: (g, x, gy) => { stalls(g, x, gy, ['#3a2a4a', '#5a1018', '#2a2433']); g.fillStyle = '#9fe07a'; for (const dx of [-36, 0, 36]) circ(g, x + dx, gy - 6, 2); },
+  wall: (g, gy, w) => { line(g, 0, gy - 20, w, gy - 20, INK, 2.4); line(g, 0, gy - 6, w, gy - 6, INK, 2.4); for (let x = 4; x < w; x += 9) { line(g, x, gy, x, gy - 30, INK, 2); g.beginPath(); g.moveTo(x - 2.5, gy - 30); g.lineTo(x, gy - 36); g.lineTo(x + 2.5, gy - 30); g.closePath(); g.fillStyle = INK; g.fill(); } }
+};
+// Faction-unique buildings: drawn at their own slot in any town style.
+export const UNIQUE_ART = {
+  cathedral: (g, x, gy) => { g.beginPath(); g.rect(x - 36, gy - 40, 72, 40); fillInk(g, '#d6cfbf'); bricks(g, x - 36, gy - 40, 72, 40); g.beginPath(); g.moveTo(x - 40, gy - 40); g.lineTo(x, gy - 64); g.lineTo(x + 40, gy - 40); g.closePath(); fillInk(g, '#2f5fa8'); towerShape(g, x - 30, gy, 16, 86, '#d6cfbf', '#2f5fa8'); towerShape(g, x + 30, gy, 16, 86, '#d6cfbf', '#2f5fa8'); g.beginPath(); g.arc(x, gy - 28, 9, 0, 7); fillInk(g, '#c23a2e'); for (let i = 0; i < 8; i++) line(g, x, gy - 28, x + Math.cos(i * .785) * 9, gy - 28 + Math.sin(i * .785) * 9, INK, .6); g.beginPath(); g.moveTo(x - 7, gy); g.lineTo(x - 7, gy - 12); g.arc(x, gy - 12, 7, Math.PI, 0); g.lineTo(x + 7, gy); g.closePath(); fillInk(g, '#4a2c16'); drawCharge(g, 'cross', '#e2bd57', x, gy - 72, 9); },
+  lists: (g, x, gy) => { line(g, x - 46, gy - 10, x + 46, gy - 10, '#7a5230', 2.4); for (let xx = x - 46; xx <= x + 46; xx += 11.5) stick(g, xx, gy, xx, gy - 14, '#7a5230', 2); for (const [dx, c] of [[-30, '#2f5fa8'], [30, '#b8262b']]) { g.beginPath(); g.moveTo(x + dx - 14, gy - 26); g.lineTo(x + dx, gy - 40); g.lineTo(x + dx + 14, gy - 26); g.closePath(); fillInk(g, c); for (let s = 0; s < 4; s++) { g.beginPath(); g.rect(x + dx - 14 + s * 7, gy - 26, 7, 4); fillInk(g, s % 2 ? '#f1e9d2' : c, .5); } flag(g, x + dx, gy - 40, c, null); } },
+  pit: (g, x, gy) => { g.beginPath(); g.ellipse(x, gy - 4, 40, 9, 0, 0, 7); fillInk(g, '#5a4028'); g.beginPath(); g.ellipse(x, gy - 4, 30, 5, 0, 0, 7); fillInk(g, '#2a1c10', .7); palisade(g, x, gy - 6, 84, 14, '#7a5230'); for (const sx of [-44, 44]) { stick(g, x + sx, gy, x + sx, gy - 40, '#5a3a22', 2.2); g.beginPath(); g.arc(x + sx, gy - 43, 4, 0, 7); fillInk(g, '#e8e0cc'); } },
+  warren: (g, x, gy) => { g.beginPath(); g.moveTo(x - 44, gy); g.quadraticCurveTo(x, gy - 50, x + 44, gy); g.closePath(); fillInk(g, '#6a7a3a'); hatch(g, x - 30, gy - 30, x + 30, gy, 10, 'rgba(30,40,10,.35)', .8); for (const [dx, r2] of [[-22, 7], [6, 9], [26, 6]]) { g.beginPath(); g.ellipse(x + dx, gy, r2, r2 * 1.2, 0, Math.PI, 0); fillInk(g, '#140c06'); g.fillStyle = '#f5e7a0'; circ(g, x + dx - 2, gy - r2 * .6, 1); circ(g, x + dx + 2, gy - r2 * .6, 1); } },
+  falconry: (g, x, gy) => { towerShape(g, x, gy, 24, 70, '#c2b8a0', '#3f6b2a'); for (let i = 0; i < 3; i++) { stick(g, x - 30 + i * 30, gy, x - 30 + i * 30, gy - 30 - i * 4, '#6b4a2a', 1.6); } for (const [bx, by] of [[x - 22, gy - 110], [x + 18, gy - 124], [x + 40, gy - 100]]) { g.beginPath(); g.moveTo(bx - 7, by); g.quadraticCurveTo(bx - 3, by - 4, bx, by); g.quadraticCurveTo(bx + 3, by - 4, bx + 7, by); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke(); } },
+  butts: (g, x, gy) => { for (const dx of [-30, 0, 30]) { stick(g, x + dx - 6, gy, x + dx, gy - 26, '#6b4a2a', 1.6); stick(g, x + dx + 6, gy, x + dx, gy - 26, '#6b4a2a', 1.6); for (const [r2, c] of [[11, '#f1e9d2'], [8, '#3f6b2a'], [5, '#f1e9d2'], [2.5, '#b8262b']]) { g.beginPath(); g.arc(x + dx, gy - 28, r2, 0, 7); fillInk(g, c, .6); } line(g, x + dx + 1, gy - 29, x + dx + 9, gy - 33, '#a07a50', .9); } },
+  charnel: (g, x, gy) => { g.beginPath(); g.ellipse(x, gy - 3, 42, 9, 0, 0, 7); fillInk(g, '#2a1c20'); for (let i = 0; i < 14; i++) { g.fillStyle = '#d9d2bc'; circ(g, x - 34 + i * 5.2, gy - 5 - (i % 3) * 2, 2.2); } for (const sx of [-46, 46]) { stick(g, x + sx, gy, x + sx, gy - 46, '#3a2a2a', 2.2); g.beginPath(); g.moveTo(x + sx - 4, gy - 46); g.quadraticCurveTo(x + sx, gy - 58, x + sx + 4, gy - 46); fillInk(g, '#9fe07a', .6); } fog(g, x, gy - 10, 40, .4); },
+  shrine: (g, x, gy) => { g.beginPath(); g.rect(x - 30, gy - 10, 60, 10); fillInk(g, '#5e5a66'); for (const dx of [-24, 24]) { g.beginPath(); g.rect(x + dx - 4, gy - 50, 8, 40); fillInk(g, '#6a6670'); } g.beginPath(); g.moveTo(x - 32, gy - 50); g.lineTo(x, gy - 66); g.lineTo(x + 32, gy - 50); g.closePath(); fillInk(g, '#2a2433'); g.beginPath(); g.rect(x - 8, gy - 26, 16, 16); fillInk(g, '#3a2a3a'); g.beginPath(); g.arc(x, gy - 34, 6, 0, 7); fillInk(g, '#b28cff'); fog(g, x, gy - 34, 22, .45); },
+};
 function house(g, x, gy, w, h, wall, roof, o = {}) {
   g.beginPath(); g.rect(x - w / 2, gy - h, w, h); fillInk(g, wall);
   if (o.stone) bricks(g, x - w / 2, gy - h, w, h);
@@ -370,22 +409,26 @@ function stalls(g, x, gy, cols) { cols.forEach((c, i) => { const sx = x - 36 + i
 export const SLOTS = { guild: [150, 200, .8], guild2: [150, 200, .8], keep: [360, 200, .85], hall: [575, 200, .8], d0: [55, 278, 1], d1: [145, 278, 1], d2: [245, 278, 1], market: [360, 278, 1], d3: [470, 278, 1], d4: [565, 278, 1], d5: [662, 278, 1] };
 // built: { id: 1 }, style: 'vale' (stone) or 'rough' (clan). ownerColor recolours nothing here: the town wears its faction's colours.
 // cfg (factions.json "town"): { showWall, showKeep, slots: { id: [x, y, scale] } }; imgs: { bg, buildings: { id: Image } }
-export function drawTown(built, style, w = 720, h = 300, cfg = {}, imgs = {}) {
+export function drawTown(built, style, w = 720, h = 300, cfg = {}, imgs = {}, uniques = []) {
   const c = canvas(w * 2, h * 2), g = c.getContext('2d'); g.scale(2 * w / 720, 2 * h / 300);
-  const P = style === 'rough' ? CLAN : VALE, r = mulberry32(5), slots = { ...SLOTS, ...(cfg.slots || {}) }, bimg = (imgs && imgs.buildings) || {};
-  const sky = g.createLinearGradient(0, 0, 0, 220); if (style === 'rough') { sky.addColorStop(0, '#6d4a5a'); sky.addColorStop(1, '#e0a070'); } else { sky.addColorStop(0, '#8fb6d4'); sky.addColorStop(1, '#f1e2bc'); } g.fillStyle = sky; g.fillRect(0, 0, 720, 300);
+  const P = style === 'rough' ? CLAN : style === 'grave' ? GRAVE : VALE, r = mulberry32(5), slots = { ...SLOTS, ...(cfg.slots || {}) }, bimg = (imgs && imgs.buildings) || {};
+  const sky = g.createLinearGradient(0, 0, 0, 220); if (style === 'rough') { sky.addColorStop(0, '#6d4a5a'); sky.addColorStop(1, '#e0a070'); } else if (style === 'grave') { sky.addColorStop(0, '#2a2438'); sky.addColorStop(1, '#8a9a8a'); } else { sky.addColorStop(0, '#8fb6d4'); sky.addColorStop(1, '#f1e2bc'); } g.fillStyle = sky; g.fillRect(0, 0, 720, 300);
   for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(255,255,255,.5)'; const cx = r() * 720, cy = 20 + r() * 60; for (let j = 0; j < 4; j++) circ(g, cx + j * 14, cy + (j % 2) * 4, 10 + r() * 6); }
-  g.fillStyle = style === 'rough' ? '#6a5a4a' : '#7d9a6a'; g.beginPath(); g.moveTo(0, 190); for (let x = 0; x <= 720; x += 60) g.quadraticCurveTo(x + 30, 140 + r() * 30, x + 60, 180); g.lineTo(720, 300); g.lineTo(0, 300); g.closePath(); g.fill();
-  const ground = g.createLinearGradient(0, 200, 0, 300); ground.addColorStop(0, style === 'rough' ? '#7a6a48' : '#6f9a4a'); ground.addColorStop(1, style === 'rough' ? '#5a4a30' : '#4b7a35'); g.fillStyle = ground; g.fillRect(0, 200, 720, 100);
+  if (style === 'grave') { g.fillStyle = '#f1edd8'; circ(g, 590, 62, 26); g.fillStyle = 'rgba(42,36,56,.25)'; circ(g, 600, 56, 22); }
+  g.fillStyle = style === 'rough' ? '#6a5a4a' : style === 'grave' ? '#3e4446' : '#7d9a6a'; g.beginPath(); g.moveTo(0, 190); for (let x = 0; x <= 720; x += 60) g.quadraticCurveTo(x + 30, 140 + r() * 30, x + 60, 180); g.lineTo(720, 300); g.lineTo(0, 300); g.closePath(); g.fill();
+  const ground = g.createLinearGradient(0, 200, 0, 300); ground.addColorStop(0, style === 'rough' ? '#7a6a48' : style === 'grave' ? '#4a5048' : '#6f9a4a'); ground.addColorStop(1, style === 'rough' ? '#5a4a30' : style === 'grave' ? '#2e3430' : '#4b7a35'); g.fillStyle = ground; g.fillRect(0, 200, 720, 100);
   if (imgs && imgs.bg) { const im = imgs.bg, k = Math.max(720 / im.width, 300 / im.height); g.drawImage(im, (720 - im.width * k) / 2, (300 - im.height * k) / 2, im.width * k, im.height * k); g.fillStyle = 'rgba(80,60,30,.18)'; g.fillRect(0, 0, 720, 300); g.fillStyle = 'rgba(70,100,50,.85)'; g.fillRect(0, 262, 720, 38); }
   const layer = canvas(c.width, c.height), lg = layer.getContext('2d'); lg.scale(2 * w / 720, 2 * h / 300);
   const draw = (id) => { const s = slots[id]; if (!s) return; lg.save(); lg.translate(s[0], s[1]); lg.scale(s[2], s[2]);
-    const im = bimg[id]; if (im) { const hh = 110, ww = im.width * hh / im.height; lg.drawImage(im, -ww / 2, -hh, ww, hh); } else P[id](lg, 0, 0); lg.restore(); };
+    const im = bimg[id]; if (im) { const hh = 110, ww = im.width * hh / im.height; lg.drawImage(im, -ww / 2, -hh, ww, hh); } else (P[id] || UNIQUE_ART[id] || ((g2) => house(g2, 0, 0, 50, 28, '#c9c2b2', '#6a4a3a', { stone: true })))(lg, 0, 0); lg.restore(); };
+  for (const u of uniques) if (!slots[u.id] && u.slot) slots[u.id] = u.slot;
   if (built.guild2) draw('guild2'); if (built.guild) draw('guild');
   if (cfg.showKeep !== false) draw('keep'); if (built.hall) draw('hall');
+  for (const u of uniques) if (built[u.id]) draw(u.id);
   if (cfg.showWall !== false) P.wall(lg, 236, 720);
   for (const id of ['d0', 'd1', 'd2', 'market', 'd3', 'd4', 'd5']) if (built[id]) draw(id); else if (id !== 'market') { const s = slots[id]; lg.fillStyle = 'rgba(60,40,20,.25)'; lg.beginPath(); lg.ellipse(s[0], s[1], 26, 5, 0, 0, 7); lg.fill(); }
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(inkOutline(layer, 2.4), 0, 0); g.restore();
+  if (style === 'grave') { const fr = mulberry32(11); for (let i = 0; i < 9; i++) fog(g, fr() * 720, 230 + fr() * 60, 60 + fr() * 50, .22); }
   const v = g.createRadialGradient(360, 150, 200, 360, 150, 460); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,18,8,.4)'); g.fillStyle = v; g.fillRect(0, 0, 720, 300);
   return c;
 }

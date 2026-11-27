@@ -8,7 +8,8 @@
       "ore": 0
     },
     "requires": null,
-    "builtAtStart": true
+    "builtAtStart": true,
+    "icon": "assets/icons/buildings/d0.png"
   },
   {
     "id": "d1",
@@ -19,7 +20,8 @@
       "ore": 0
     },
     "requires": "d0",
-    "builtAtStart": true
+    "builtAtStart": true,
+    "icon": "assets/icons/buildings/d1.png"
   },
   {
     "id": "d2",
@@ -29,7 +31,8 @@
       "wood": 0,
       "ore": 5
     },
-    "requires": "d1"
+    "requires": "d1",
+    "icon": "assets/icons/buildings/d2.png"
   },
   {
     "id": "d3",
@@ -39,7 +42,8 @@
       "wood": 10,
       "ore": 5
     },
-    "requires": "d2"
+    "requires": "d2",
+    "icon": "assets/icons/buildings/d3.png"
   },
   {
     "id": "d4",
@@ -49,7 +53,8 @@
       "wood": 10,
       "ore": 10
     },
-    "requires": "d3"
+    "requires": "d3",
+    "icon": "assets/icons/buildings/d4.png"
   },
   {
     "id": "d5",
@@ -59,7 +64,8 @@
       "wood": 20,
       "ore": 20
     },
-    "requires": "d4"
+    "requires": "d4",
+    "icon": "assets/icons/buildings/d5.png"
   },
   {
     "id": "hall",
@@ -71,7 +77,8 @@
     },
     "requires": null,
     "income": 1000,
-    "description": "+1000 gold every day"
+    "description": "+1000 gold every day",
+    "icon": "assets/icons/buildings/hall.png"
   },
   {
     "id": "guild",
@@ -86,7 +93,8 @@
       "arrow",
       "cure"
     ],
-    "description": "Visiting heroes learn Magic arrow and Cure"
+    "description": "Visiting heroes learn Magic arrow and Cure",
+    "icon": "assets/icons/buildings/guild.png"
   },
   {
     "id": "guild2",
@@ -101,7 +109,8 @@
       "bolt",
       "haste"
     ],
-    "description": "Visiting heroes learn Lightning and Haste"
+    "description": "Visiting heroes learn Lightning and Haste",
+    "icon": "assets/icons/buildings/guild2.png"
   },
   {
     "id": "market",
@@ -113,6 +122,176 @@
     },
     "requires": null,
     "market": true,
-    "description": "Trade wood and ore for gold"
+    "description": "Trade wood and ore for gold",
+    "icon": "assets/icons/buildings/market.png"
+  },
+  {
+    "id": "cathedral",
+    "faction": "vale",
+    "name": "Cathedral",
+    "cost": {
+      "gold": 3000,
+      "wood": 5,
+      "ore": 10
+    },
+    "requires": null,
+    "restoreMana": true,
+    "growth": {
+      "tier": 5,
+      "amount": 1
+    },
+    "slot": [
+      262,
+      206,
+      0.75
+    ],
+    "description": "Heroes here regain all spell points; +1 Templar a week",
+    "icon": "assets/icons/buildings/cathedral.png"
+  },
+  {
+    "id": "lists",
+    "faction": "vale",
+    "name": "Jousting lists",
+    "cost": {
+      "gold": 1500,
+      "wood": 10,
+      "ore": 0
+    },
+    "requires": "d4",
+    "growth": {
+      "tier": 4,
+      "amount": 2
+    },
+    "slot": [
+      462,
+      206,
+      0.75
+    ],
+    "description": "+2 Lancers a week",
+    "icon": "assets/icons/buildings/lists.png"
+  },
+  {
+    "id": "pit",
+    "faction": "clan",
+    "name": "Fighting pit",
+    "cost": {
+      "gold": 1500,
+      "wood": 5,
+      "ore": 5
+    },
+    "requires": null,
+    "visitBonus": {
+      "attack": 1
+    },
+    "slot": [
+      262,
+      206,
+      0.75
+    ],
+    "description": "A visiting hero gains +1 attack, once",
+    "icon": "assets/icons/buildings/pit.png"
+  },
+  {
+    "id": "warren",
+    "faction": "clan",
+    "name": "Goblin warren",
+    "cost": {
+      "gold": 800,
+      "wood": 5,
+      "ore": 0
+    },
+    "requires": "d0",
+    "growth": {
+      "tier": 0,
+      "amount": 8
+    },
+    "slot": [
+      462,
+      206,
+      0.75
+    ],
+    "description": "+8 Goblins a week",
+    "icon": "assets/icons/buildings/warren.png"
+  },
+  {
+    "id": "falconry",
+    "faction": "free",
+    "name": "Falconry",
+    "cost": {
+      "gold": 1200,
+      "wood": 5,
+      "ore": 0
+    },
+    "requires": null,
+    "reveal": 12,
+    "slot": [
+      262,
+      206,
+      0.75
+    ],
+    "description": "Falcons scout 12 tiles around the town every day",
+    "icon": "assets/icons/buildings/falconry.png"
+  },
+  {
+    "id": "butts",
+    "faction": "free",
+    "name": "Archery butts",
+    "cost": {
+      "gold": 1000,
+      "wood": 5,
+      "ore": 0
+    },
+    "requires": "d1",
+    "growth": {
+      "tier": 1,
+      "amount": 4
+    },
+    "slot": [
+      462,
+      206,
+      0.75
+    ],
+    "description": "+4 Rangers a week",
+    "icon": "assets/icons/buildings/butts.png"
+  },
+  {
+    "id": "charnel",
+    "faction": "necro",
+    "name": "Charnel pit",
+    "cost": {
+      "gold": 2500,
+      "wood": 0,
+      "ore": 10
+    },
+    "requires": null,
+    "raiseDead": 10,
+    "slot": [
+      262,
+      206,
+      0.75
+    ],
+    "description": "Your heroes raise 1 skeleton for every 10 foes slain in a won battle",
+    "icon": "assets/icons/buildings/charnel.png"
+  },
+  {
+    "id": "shrine",
+    "faction": "necro",
+    "name": "Unholy shrine",
+    "cost": {
+      "gold": 2000,
+      "wood": 5,
+      "ore": 5
+    },
+    "requires": null,
+    "visitBonus": {
+      "power": 1
+    },
+    "slot": [
+      462,
+      206,
+      0.75
+    ],
+    "description": "A visiting hero gains +1 spell power, once",
+    "icon": "assets/icons/buildings/shrine.png"
   }
 ]

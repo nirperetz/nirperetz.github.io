@@ -28,7 +28,58 @@
       ]
     ],
     "look": null,
-    "animation": null
+    "animation": {
+      "sheet": "assets/heroes/aldric.png",
+      "mask": "assets/heroes/aldric.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/aldric.png"
   },
   "elowen": {
     "name": "Elowen",
@@ -55,7 +106,58 @@
       ]
     ],
     "look": null,
-    "animation": null
+    "animation": {
+      "sheet": "assets/heroes/elowen.png",
+      "mask": "assets/heroes/elowen.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/elowen.png"
   },
   "morgrath": {
     "name": "Morgrath",
@@ -86,7 +188,58 @@
       ]
     ],
     "look": null,
-    "animation": null
+    "animation": {
+      "sheet": "assets/heroes/morgrath.png",
+      "mask": "assets/heroes/morgrath.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/morgrath.png"
   },
   "vashka": {
     "name": "Vashka",
@@ -113,7 +266,58 @@
       ]
     ],
     "look": null,
-    "animation": null
+    "animation": {
+      "sheet": "assets/heroes/vashka.png",
+      "mask": "assets/heroes/vashka.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/vashka.png"
   },
   "konrad": {
     "name": "Konrad the Falconer",
@@ -147,34 +351,57 @@
     ],
     "look": null,
     "animation": {
-      "sheet": "assets/test/konrad.png",
-      "frameWidth": 160,
-      "frameHeight": 160,
+      "sheet": "assets/heroes/konrad.png",
+      "mask": "assets/heroes/konrad.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
       "clips": {
         "idle": {
           "row": 0,
-          "frames": 4,
-          "fps": 4
+          "frames": 8,
+          "fps": 7
         },
         "walk": {
           "row": 1,
-          "frames": 4,
-          "fps": 10
+          "frames": 8,
+          "fps": 12
         },
         "attack": {
           "row": 2,
-          "frames": 4,
-          "fps": 12
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
         },
         "hurt": {
-          "row": 3,
-          "frames": 2,
-          "fps": 8
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
         }
-      },
-      "scale": 0.72,
-      "pixelArt": true
-    }
+      }
+    },
+    "icon": "assets/icons/heroes/konrad.png"
   },
   "ysolde": {
     "name": "Ysolde",
@@ -202,33 +429,239 @@
     ],
     "look": null,
     "animation": {
-      "sheet": "assets/test/ysolde.png",
-      "frameWidth": 160,
-      "frameHeight": 160,
+      "sheet": "assets/heroes/ysolde.png",
+      "mask": "assets/heroes/ysolde.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
       "clips": {
         "idle": {
           "row": 0,
-          "frames": 4,
-          "fps": 4
+          "frames": 8,
+          "fps": 7
         },
         "walk": {
           "row": 1,
-          "frames": 4,
-          "fps": 10
+          "frames": 8,
+          "fps": 12
         },
         "attack": {
           "row": 2,
-          "frames": 4,
-          "fps": 12
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
         },
         "hurt": {
-          "row": 3,
-          "frames": 2,
-          "fps": 8
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
         }
-      },
-      "scale": 0.72,
-      "pixelArt": true
-    }
+      }
+    },
+    "icon": "assets/icons/heroes/ysolde.png"
+  },
+  "malachar": {
+    "name": "Malachar the Pale",
+    "faction": "necro",
+    "class": "Necromancer",
+    "portrait": null,
+    "bio": "A court scholar who read one book too many in the barrow vaults. The dead answer him now.",
+    "attack": 1,
+    "defense": 1,
+    "power": 3,
+    "knowledge": 2,
+    "spells": [
+      "arrow",
+      "bolt"
+    ],
+    "skills": [
+      "magic1"
+    ],
+    "army": [
+      [
+        "skeleton",
+        30
+      ],
+      [
+        "zombie",
+        8
+      ],
+      [
+        "ghost",
+        3
+      ]
+    ],
+    "look": {
+      "skull": true,
+      "skin": "#dcd4bc",
+      "body": "#3a2a4a",
+      "hood": "#2a1a3a",
+      "mount": "bonehorse",
+      "mane": "#7cff8a",
+      "caparison": "#3a2a4a",
+      "trim": "#c9a23a",
+      "charge": "skull",
+      "chargeColor": "#c9e8a0",
+      "eyeGlow": "#7cff8a",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "animation": {
+      "sheet": "assets/heroes/malachar.png",
+      "mask": "assets/heroes/malachar.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/malachar.png"
+  },
+  "ilsabet": {
+    "name": "Ilsabet of the Ashes",
+    "faction": "necro",
+    "class": "Death knight",
+    "portrait": null,
+    "bio": "She swore to guard the barrow until the last trumpet. She did not say which side of the grave.",
+    "attack": 3,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [
+      "might1"
+    ],
+    "army": [
+      [
+        "skeleton",
+        25
+      ],
+      [
+        "zombie",
+        10
+      ],
+      [
+        "vampire",
+        2
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/ilsabet.png",
+      "mask": "assets/heroes/ilsabet.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/ilsabet.png"
   }
 }

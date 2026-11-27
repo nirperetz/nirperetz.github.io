@@ -184,5 +184,62 @@
       },
       "images": {}
     }
+  },
+  "necro": {
+    "name": "The Barrow Court",
+    "units": [
+      "skeleton",
+      "zombie",
+      "ghost",
+      "vampire",
+      "lich",
+      "deathknight"
+    ],
+    "dwellings": [
+      "Bone yard",
+      "Charnel house",
+      "Haunted belfry",
+      "Blood manor",
+      "Black tower",
+      "Ossuary keep"
+    ],
+    "heraldry": {
+      "field": "#2a2a33",
+      "charge": "skull",
+      "tincture": "#c9e8a0"
+    },
+    "townStyle": "grave",
+    "castleStone": "#6a6670",
+    "castleName": "Gravemoor",
+    "heroTitle": "necromancer",
+    "heroLook": {
+      "skin": "#d8d0dc",
+      "body": "#2a2a33",
+      "mail": true,
+      "helm": "#4a4a55",
+      "helmType": "nasal",
+      "mount": "bonehorse",
+      "mane": "#7cff8a",
+      "caparison": "#2a1a2a",
+      "trim": "#7cff8a",
+      "charge": "skull",
+      "chargeColor": "#c9c2b2",
+      "eyeGlow": "#7cff8a",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "malachar",
+      "ilsabet"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
   }
 }

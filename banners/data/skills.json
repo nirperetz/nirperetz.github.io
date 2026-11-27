@@ -31,7 +31,8 @@
           "effects": {
             "attack": 1
           },
-          "description": "Daily drill hardens your troops."
+          "description": "Daily drill hardens your troops.",
+          "icon": "assets/icons/skills/might1.png"
         },
         {
           "id": "offense",
@@ -46,7 +47,8 @@
           "effects": {
             "offense": 15
           },
-          "description": "Your troops strike harder in melee."
+          "description": "Your troops strike harder in melee.",
+          "icon": "assets/icons/skills/offense.png"
         },
         {
           "id": "archery",
@@ -61,7 +63,8 @@
           "effects": {
             "archery": 20
           },
-          "description": "Your archers aim true."
+          "description": "Your archers aim true.",
+          "icon": "assets/icons/skills/archery.png"
         },
         {
           "id": "shieldwall",
@@ -77,7 +80,8 @@
             "armor": 12,
             "defense": 1
           },
-          "description": "Troops close ranks and take less damage."
+          "description": "Troops close ranks and take less damage.",
+          "icon": "assets/icons/skills/shieldwall.png"
         },
         {
           "id": "warlord",
@@ -94,7 +98,8 @@
             "attack": 2,
             "speed": 1
           },
-          "description": "A battle-hardened commander."
+          "description": "A battle-hardened commander.",
+          "icon": "assets/icons/skills/warlord.png"
         },
         {
           "id": "magic1",
@@ -107,7 +112,8 @@
           "effects": {
             "knowledge": 1
           },
-          "description": "Study the old tomes."
+          "description": "Study the old tomes.",
+          "icon": "assets/icons/skills/magic1.png"
         },
         {
           "id": "sorcery",
@@ -122,7 +128,8 @@
           "effects": {
             "spellDamage": 25
           },
-          "description": "Your spells strike with greater force."
+          "description": "Your spells strike with greater force.",
+          "icon": "assets/icons/skills/sorcery.png"
         },
         {
           "id": "meditation",
@@ -137,7 +144,8 @@
           "effects": {
             "manaRegen": 3
           },
-          "description": "Recover spell points faster."
+          "description": "Recover spell points faster.",
+          "icon": "assets/icons/skills/meditation.png"
         },
         {
           "id": "archmage",
@@ -154,7 +162,8 @@
             "power": 2,
             "knowledge": 1
           },
-          "description": "Master of the arcane arts."
+          "description": "Master of the arcane arts.",
+          "icon": "assets/icons/skills/archmage.png"
         },
         {
           "id": "lore1",
@@ -167,7 +176,8 @@
           "effects": {
             "movement": 300
           },
-          "description": "Find the quickest ways across the land."
+          "description": "Find the quickest ways across the land.",
+          "icon": "assets/icons/skills/lore1.png"
         },
         {
           "id": "scouting",
@@ -182,7 +192,8 @@
           "effects": {
             "scouting": 2
           },
-          "description": "See farther from the saddle."
+          "description": "See farther from the saddle.",
+          "icon": "assets/icons/skills/scouting.png"
         },
         {
           "id": "estates",
@@ -197,7 +208,8 @@
           "effects": {
             "income": 350
           },
-          "description": "Your lands pay their dues."
+          "description": "Your lands pay their dues.",
+          "icon": "assets/icons/skills/estates.png"
         },
         {
           "id": "leadership",
@@ -214,7 +226,8 @@
             "speed": 1,
             "defense": 1
           },
-          "description": "Troops follow you into anything."
+          "description": "Troops follow you into anything.",
+          "icon": "assets/icons/skills/leadership.png"
         }
       ]
     }

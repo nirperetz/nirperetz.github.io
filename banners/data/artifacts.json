@@ -3,30 +3,35 @@
     "name": "Thornsteel blade",
     "bonus": {
       "attack": 2
-    }
+    },
+    "icon": "assets/icons/artifacts/blade.png"
   },
   "aegis": {
     "name": "Warden aegis",
     "bonus": {
       "defense": 2
-    }
+    },
+    "icon": "assets/icons/artifacts/aegis.png"
   },
   "orb": {
     "name": "Stormglass orb",
     "bonus": {
       "power": 2
-    }
+    },
+    "icon": "assets/icons/artifacts/orb.png"
   },
   "tome": {
     "name": "Sage’s tome",
     "bonus": {
       "knowledge": 2
-    }
+    },
+    "icon": "assets/icons/artifacts/tome.png"
   },
   "boots": {
     "name": "Wayfarer boots",
     "bonus": {
       "movement": 400
-    }
+    },
+    "icon": "assets/icons/artifacts/boots.png"
   }
 }

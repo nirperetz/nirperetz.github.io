@@ -147,3 +147,15 @@ img.portrait{width:48px;height:64px;flex:none;border:2px solid var(--ink);outlin
  .bbtns{justify-content:stretch}.bbtns button{flex:1;padding:0 8px}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* icons from assets/icons */
+.ricon{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+.sicon{width:24px;height:24px;vertical-align:-6px;margin-right:6px}
+.iconrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.iconrow span{display:inline-flex;align-items:center}
+.tree .node img{width:30px;height:30px;margin-bottom:-2px}
+.tree .node{height:84px}
+.bld{position:relative;padding-left:62px;min-height:64px}.bld .bicon{position:absolute;left:8px;top:8px;width:46px;height:46px}
+.bld .utag{font-style:normal;font-size:12px;color:#7a1e1e;letter-spacing:.06em;text-transform:uppercase}
+.bld.unique{border-color:#8a6a1e;background:rgba(242,212,120,.18)}
+.bld>*{white-space:normal;overflow-wrap:anywhere}
+.panel.wide{max-width:980px}

@@ -5,7 +5,8 @@
     "target": "enemy",
     "effect": "damage",
     "base": 10,
-    "perPower": 10
+    "perPower": 10,
+    "icon": "assets/icons/spells/arrow.png"
   },
   "cure": {
     "name": "Cure",
@@ -13,7 +14,8 @@
     "target": "ally",
     "effect": "heal",
     "base": 20,
-    "perPower": 20
+    "perPower": 20,
+    "icon": "assets/icons/spells/cure.png"
   },
   "bolt": {
     "name": "Lightning",
@@ -21,7 +23,8 @@
     "target": "enemy",
     "effect": "damage",
     "base": 15,
-    "perPower": 25
+    "perPower": 25,
+    "icon": "assets/icons/spells/bolt.png"
   },
   "haste": {
     "name": "Haste",
@@ -29,6 +32,7 @@
     "target": "ally",
     "effect": "speed",
     "base": 3,
-    "perPower": 0
+    "perPower": 0,
+    "icon": "assets/icons/spells/haste.png"
   }
 }

@@ -13,7 +13,9 @@ function loadImage(src) {
 // raw: optional object of already-parsed files (used by the editor's live preview)
 export async function loadData(raw) {
   const R = raw || Object.fromEntries(await Promise.all(FILES.map(async f => [f, await loadJSON(`data/${f}.json`)])));
+  if (!raw) { try { R.ui = await loadJSON('data/ui.json'); } catch (e) { R.ui = { enabled: false, patches: {} }; } }
   const D = { raw: R, game: R.game, factions: R.factions, terrain: R.terrain };
+  D.ui = R.ui || { enabled: false, patches: {} };
   const err = m => { throw new Error(m); };
   D.U = {}; D.LOOK = {};
   for (const [id, u] of Object.entries(R.units)) {
@@ -27,7 +29,8 @@ export async function loadData(raw) {
     if (fa.units.length !== 6) err(`factions.json: ${f} needs exactly 6 units (one per dwelling tier)`);
     D.FAC[f] = fa.units; D.DWN[f] = fa.dwellings;
   }
-  D.BUILD = R.buildings.map(b => ({ id: b.id, t: b.tier, n: b.name, desc: b.description || '', c: { g: b.cost.gold || 0, w: b.cost.wood || 0, o: b.cost.ore || 0 }, req: b.requires || null, income: b.income || 0, teaches: b.teaches || [], market: !!b.market, start: !!b.builtAtStart }));
+  D.BUILD = R.buildings.map(b => ({ id: b.id, t: b.tier, n: b.name, desc: b.description || '', c: { g: b.cost.gold || 0, w: b.cost.wood || 0, o: b.cost.ore || 0 }, req: b.requires || null, income: b.income || 0, teaches: b.teaches || [], market: !!b.market, start: !!b.builtAtStart, fac: b.faction || null, growth: b.growth || null, visit: b.visitBonus || null, mana: !!b.restoreMana, reveal: b.reveal || 0, raise: b.raiseDead || 0, slot: b.slot || null, icon: b.icon || null }));
+  for (const b of D.BUILD) if (b.fac && !R.factions[b.fac]) err(`buildings.json: ${b.id} belongs to unknown faction "${b.fac}"`);
   D.SP = {};
   for (const [id, s] of Object.entries(R.spells)) D.SP[id] = { n: s.name, c: s.manaCost, t: s.target === 'enemy' ? 'foe' : 'ally', eff: s.effect, base: s.base, pp: s.perPower };
   D.ART = {};
@@ -50,7 +53,7 @@ export async function loadData(raw) {
   for (const p of R.game.players) { if (!R.factions[p.faction]) err(`game.json: unknown faction "${p.faction}"`); if (p.hero && !D.HEROES[p.hero]) err(`game.json: unknown hero "${p.hero}"`); }
   // images (optional PNG overrides)
   D.img = { units: {}, heroes: {}, tiles: [], anims: {}, portraits: {}, town: {} };
-  const animOf = async (key, a) => { if (a && a.sheet) { const im = await loadImage(a.sheet); if (im) D.img.anims[key] = { ...a, img: im }; } };
+  const animOf = async (key, a) => { if (a && a.sheet) { const [im, mk] = await Promise.all([loadImage(a.sheet), loadImage(a.mask)]); if (im) D.img.anims[key] = { ...a, img: im, maskImg: mk }; } };
   await Promise.all([
     ...Object.entries(R.units).map(async ([id, u]) => { D.img.units[id] = await loadImage(u.sprite); await animOf(id, u.animation); }),
     ...Object.entries(D.HEROES).map(async ([id, h]) => { await animOf('hero:' + id, h.animation); D.img.portraits[id] = await loadImage(h.portrait); }),
