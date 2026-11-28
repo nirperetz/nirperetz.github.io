@@ -1,0 +1,183 @@
+/* Reset, document defaults and typography helpers. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--map-void);
+  color: var(--text);
+  font: 400 var(--text-base) / 1.5 var(--font-ui);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.15;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(226 187 104 / 35%);
+}
+
+/* Scrollbars that belong to the theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-500) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ink-600);
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+
+/* ---------- Type helpers */
+.display {
+  font-family: var(--font-display);
+}
+
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.lead {
+  font-family: var(--font-lore);
+  font-style: italic;
+  font-size: var(--text-lg);
+  color: var(--bone-100);
+}
+
+strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  font: 600 var(--text-2xs) / 1 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+  background: rgb(0 0 0 / 22%);
+}
+
+/* ---------- Boot and fatal states */
+.boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  font: 500 var(--text-sm) var(--font-ui);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-faint);
+  background: radial-gradient(circle at 50% 40%, var(--ink-800), var(--map-void) 70%);
+  z-index: 100;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.app:not([data-screen="boot"]) .boot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot__mark {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fatal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: var(--space-3);
+  max-width: 560px;
+  margin: auto;
+  padding: var(--space-8);
+  text-align: center;
+}
+
+.fatal h1 {
+  font-size: var(--text-2xl);
+  color: var(--accent-strong);
+}

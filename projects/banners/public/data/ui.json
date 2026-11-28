@@ -1,0 +1,113 @@
+{
+  "enabled": true,
+  "patches": {
+    "panel": {
+      "image": "assets/ui/panel.png",
+      "slice": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "width": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "repeat": "stretch",
+      "target": ".panel",
+      "css": "padding:30px 34px;outline:none;box-shadow:0 20px 60px #000;border-radius:0"
+    },
+    "button": {
+      "image": "assets/ui/button.png",
+      "slice": [
+        0,
+        26,
+        0,
+        26
+      ],
+      "width": [
+        0,
+        13,
+        0,
+        13
+      ],
+      "repeat": "stretch",
+      "target": "button:not(.node):not(.slot)",
+      "css": "background:none;border-radius:0;box-shadow:none;padding:0 18px"
+    },
+    "buttonPrimary": {
+      "image": "assets/ui/buttonPrimary.png",
+      "slice": [
+        0,
+        26,
+        0,
+        26
+      ],
+      "width": [
+        0,
+        13,
+        0,
+        13
+      ],
+      "repeat": "stretch",
+      "target": "button.primary:not(.node)",
+      "css": "background:none"
+    },
+    "buttonGold": {
+      "image": "assets/ui/buttonGold.png",
+      "slice": [
+        0,
+        26,
+        0,
+        26
+      ],
+      "width": [
+        0,
+        13,
+        0,
+        13
+      ],
+      "repeat": "stretch",
+      "target": "button.gold:not(.node)",
+      "css": "background:none"
+    },
+    "slot": {
+      "image": "assets/ui/slot.png",
+      "slice": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "width": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "repeat": "stretch",
+      "target": ".slot",
+      "css": "background:none;border-radius:0;box-shadow:none"
+    },
+    "ribbon": {
+      "image": "assets/ui/ribbon.png",
+      "slice": [
+        0,
+        48,
+        0,
+        48
+      ],
+      "width": [
+        0,
+        24,
+        0,
+        24
+      ],
+      "repeat": "stretch",
+      "target": ".panel h2",
+      "css": "display:table;margin:0 auto 10px;padding:4px 34px 12px;color:#f6e7c0;text-shadow:0 2px 0 rgba(0,0,0,.45);font-size:28px"
+    }
+  }
+}

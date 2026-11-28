@@ -1,0 +1,144 @@
+/*
+ * Design tokens: the single source of truth for colour, type, spacing, depth and motion.
+ * Canvas code reads the colours it needs from here too (view/theme.ts), so re-theming the
+ * game is a matter of editing this file.
+ *
+ * Direction: "gilded night". Dark, warm glass panels float over an inked chart; gold
+ * hairlines and a display serif carry the medieval voice; the UI text is a clean sans for
+ * legibility at small sizes.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---------- Palette */
+  --ink-950: #0b0a08;
+  --ink-900: #110f0d;
+  --ink-850: #16130f;
+  --ink-800: #1c1813;
+  --ink-750: #231e18;
+  --ink-700: #2c261e;
+  --ink-600: #3b3328;
+  --ink-500: #52473a;
+
+  --bone-50: #f7f1e5;
+  --bone-100: #ece3d1;
+  --bone-300: #cdbfa6;
+  --bone-400: #ad9f88;
+  --bone-500: #8c806d;
+
+  --gold-200: #f6e2ad;
+  --gold-300: #f0d48f;
+  --gold-400: #e2bb68;
+  --gold-500: #c99a45;
+  --gold-600: #9c742f;
+  --gold-800: #4a3716;
+
+  --blue-400: #5b9cf0;
+  --red-400: #ec6352;
+  --green-400: #7fcf7a;
+  --violet-400: #a98bf0;
+  --sky-400: #7fb0ff;
+
+  /* ---------- Semantic colour */
+  --text: var(--bone-50);
+  --text-muted: var(--bone-400);
+  --text-faint: var(--bone-500);
+  --text-on-accent: #1b1306;
+
+  --accent: var(--gold-400);
+  --accent-strong: var(--gold-300);
+  --accent-soft: rgb(226 187 104 / 14%);
+  --success: var(--green-400);
+  --danger: var(--red-400);
+  --info: var(--sky-400);
+
+  --player-0: var(--blue-400);
+  --player-1: var(--red-400);
+  --neutral: #a8a29a;
+
+  --map-void: #0d0b0a;
+
+  /* Surfaces: translucent so the world shows through, with blur for legibility */
+  --surface-1: rgb(22 19 15 / 82%);
+  --surface-2: rgb(30 26 21 / 88%);
+  --surface-3: rgb(40 35 28 / 92%);
+  --surface-solid: var(--ink-850);
+  --surface-hover: rgb(255 240 210 / 6%);
+  --surface-press: rgb(255 240 210 / 10%);
+  --surface-inset: rgb(0 0 0 / 28%);
+
+  --line-faint: rgb(226 187 104 / 10%);
+  --line: rgb(226 187 104 / 20%);
+  --line-strong: rgb(226 187 104 / 42%);
+  --line-dark: rgb(0 0 0 / 45%);
+
+  /* ---------- Typography */
+  --font-display: "Cinzel", "Trajan Pro", "Times New Roman", serif;
+  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-lore: "Cormorant Garamond", Georgia, serif;
+
+  --text-2xs: 10.5px;
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-md: 15.5px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 40px;
+  --text-hero: clamp(44px, 6.4vw, 84px);
+
+  --tracking-caps: 0.14em;
+  --tracking-display: 0.04em;
+
+  /* ---------- Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---------- Shape and depth */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-2: 0 6px 18px rgb(0 0 0 / 38%), 0 1px 3px rgb(0 0 0 / 30%);
+  --shadow-3: 0 18px 48px rgb(0 0 0 / 52%), 0 3px 10px rgb(0 0 0 / 30%);
+  --highlight: inset 0 1px 0 rgb(255 245 220 / 6%);
+  --glow-accent: 0 0 0 1px rgb(240 212 143 / 35%), 0 0 22px rgb(226 187 104 / 28%);
+  --blur: blur(16px) saturate(1.15);
+
+  /* ---------- Layout */
+  --hud-gap: 16px;
+  --topbar-height: 56px;
+  --panel-width: 320px;
+
+  /* ---------- Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+  --duration-slow: 320ms;
+
+  --z-hud: 10;
+  --z-screen: 20;
+  --z-dialog: 40;
+  --z-toast: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration: 0ms;
+    --duration-slow: 0ms;
+  }
+}

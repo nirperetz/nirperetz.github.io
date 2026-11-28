@@ -1,0 +1,313 @@
+/**
+ * Game content: the static definitions read from public/data/*.json.
+ * These are the knobs a designer turns. The model reads them; nothing writes them at runtime.
+ */
+
+export const RESOURCES = ["gold", "wood", "ore"] as const;
+export type ResourceId = (typeof RESOURCES)[number];
+export type Resources = Record<ResourceId, number>;
+
+export const PRIMARY_STATS = ["attack", "defense", "power", "knowledge"] as const;
+export type PrimaryStat = (typeof PRIMARY_STATS)[number];
+
+export const CLIPS = [
+  "idle",
+  "walk",
+  "attack",
+  "shoot",
+  "cast",
+  "defend",
+  "hurt",
+  "death",
+] as const;
+export type ClipName = (typeof CLIPS)[number];
+
+export interface ClipDef {
+  row: number;
+  col: number;
+  frames: number;
+  fps: number;
+  loop: boolean;
+}
+
+/** A sprite sheet: one clip per row, every frame the same size, feet at (frameWidth / 2, footY). */
+export interface AnimationDef {
+  sheet: string;
+  /** Optional sheet with only the banner cloth, tinted with the player's colour. */
+  mask: string | null;
+  frameWidth: number;
+  frameHeight: number;
+  footY: number;
+  scale: number;
+  pixelArt: boolean;
+  clips: Partial<Record<ClipName, ClipDef>>;
+}
+
+export interface UnitDef {
+  id: string;
+  name: string;
+  attack: number;
+  defense: number;
+  minDamage: number;
+  maxDamage: number;
+  hp: number;
+  speed: number;
+  /** Ammunition; 0 for melee units. */
+  shots: number;
+  cost: number;
+  /** Recruits added to a dwelling each week. */
+  growth: number;
+  regenerates: boolean;
+  animation: AnimationDef | null;
+  icon: string | null;
+}
+
+export const CHARGES = [
+  "cross",
+  "saltire",
+  "chevron",
+  "fleur",
+  "skull",
+  "star",
+  "tower",
+  "axes",
+] as const;
+export type Charge = (typeof CHARGES)[number];
+
+export interface Heraldry {
+  field: string;
+  charge: Charge | null;
+  tincture: string;
+}
+
+export type TownStyle = "stone" | "rough" | "grave";
+
+/** [x, y, scale] in the 720 × 300 town panorama. */
+export type TownSlot = [number, number, number];
+
+export interface TownLook {
+  background: string | null;
+  showWall: boolean;
+  showKeep: boolean;
+  slots: Record<string, TownSlot>;
+  images: Record<string, string>;
+}
+
+export interface FactionDef {
+  id: string;
+  name: string;
+  /** Exactly six units, one per dwelling tier. */
+  units: string[];
+  dwellings: string[];
+  heraldry: Heraldry;
+  townStyle: TownStyle;
+  castleStone: string;
+  castleName: string;
+  heroTitle: string;
+  heroes: string[];
+  skillTree: string;
+  town: TownLook;
+}
+
+export interface HeroDef {
+  id: string;
+  name: string;
+  faction: string;
+  title: string;
+  bio: string;
+  portrait: string | null;
+  attack: number;
+  defense: number;
+  power: number;
+  knowledge: number;
+  spells: string[];
+  skills: string[];
+  army: [unit: string, count: number][];
+  animation: AnimationDef | null;
+  icon: string | null;
+}
+
+export interface BuildingDef {
+  id: string;
+  /** Null for dwellings, which take their name from the faction. */
+  name: string | null;
+  /** Dwelling tier 0–5, or null for other buildings. */
+  tier: number | null;
+  description: string;
+  cost: Resources;
+  requires: string | null;
+  income: number;
+  teaches: string[];
+  market: boolean;
+  builtAtStart: boolean;
+  /** Faction-unique buildings name their faction. */
+  faction: string | null;
+  growth: { tier: number; amount: number } | null;
+  visitBonus: Partial<Record<PrimaryStat, number>> | null;
+  restoreMana: boolean;
+  reveal: number;
+  raiseDead: number;
+  slot: TownSlot | null;
+  icon: string | null;
+}
+
+export type SpellEffect = "damage" | "heal" | "speed";
+
+export interface SpellDef {
+  id: string;
+  name: string;
+  manaCost: number;
+  target: "enemy" | "ally";
+  effect: SpellEffect;
+  base: number;
+  perPower: number;
+  icon: string | null;
+}
+
+export type ArtifactBonus = PrimaryStat | "movement";
+
+export interface ArtifactDef {
+  id: string;
+  name: string;
+  bonus: Partial<Record<ArtifactBonus, number>>;
+  icon: string | null;
+}
+
+export interface TerrainDef {
+  id: string;
+  name: string;
+  char: string;
+  /** Movement cost; Infinity when impassable. */
+  cost: number;
+  color: string;
+  tile: string | null;
+}
+
+export const SKILL_EFFECTS = [
+  "attack",
+  "defense",
+  "power",
+  "knowledge",
+  "movement",
+  "manaRegen",
+  "income",
+  "offense",
+  "archery",
+  "armor",
+  "spellDamage",
+  "speed",
+  "scouting",
+] as const;
+export type SkillEffect = (typeof SKILL_EFFECTS)[number];
+
+export interface SkillNode {
+  id: string;
+  name: string;
+  branch: string;
+  x: number;
+  y: number;
+  requires: string[];
+  /** When true one requirement is enough; otherwise all are needed. */
+  requireAny: boolean;
+  effects: Partial<Record<SkillEffect, number>>;
+  description: string;
+  icon: string | null;
+}
+
+export interface SkillTree {
+  id: string;
+  name: string;
+  nodes: Record<string, SkillNode>;
+}
+
+export interface SkillRules {
+  pointsPerLevel: number;
+  pointsAtStart: number;
+  effectNames: Partial<Record<SkillEffect, string>>;
+}
+
+export interface PlayerPreset {
+  faction: string;
+  hero: string;
+  spareHero: string;
+  resources: Resources;
+}
+
+/** game.json: balance numbers, start conditions, AI and map generation. */
+export interface GameRules {
+  title: string;
+  tileSize: number;
+  movementPerDay: number;
+  manaRegenPerDay: number;
+  xpPerLevel: number;
+  heroHireCost: number;
+  heroBattleXpBonus: number;
+  income: { castle: number; goldMine: number; woodMine: number; oreMine: number };
+  market: { sell5For: number; buy5For: number };
+  battle: {
+    columns: number;
+    rows: number;
+    obstaclesMin: number;
+    obstaclesMax: number;
+    defendBonus: number;
+    retaliationsPerRound: number;
+  };
+  players: [PlayerPreset, PlayerPreset];
+  ai: {
+    buildOrder: string[];
+    attackRatio: number;
+    monsterRatio: number;
+    respawnDays: number;
+    graceDays: number;
+  };
+  map: {
+    file: string | null;
+    width: number;
+    height: number;
+    seed: number | null;
+    counts: {
+      chests: number;
+      piles: number;
+      wells: number;
+      monsters: number;
+      roadGuards: number;
+      middleGoldMines: number;
+    };
+    shrineSpells: string[];
+    monsterGrowth: { min: number; max: number; perDistance: number };
+  };
+  resourceIcons: Partial<Record<ResourceId, string>>;
+}
+
+/** A hand-made map (data/maps/*.json). */
+export interface MapFile {
+  width: number;
+  height: number;
+  layout: string[];
+  objects: MapFileObject[];
+}
+
+export type MapFileObject =
+  | { type: "castle"; player: 0 | 1; x: number; y: number; name?: string }
+  | { type: "mine"; res: ResourceId; x: number; y: number }
+  | { type: "monster"; unit: string; count: number; x: number; y: number }
+  | { type: "pile"; res: ResourceId; amount: number; x: number; y: number }
+  | { type: "chest"; x: number; y: number }
+  | { type: "artifact"; id: string; x: number; y: number }
+  | { type: "shrine"; spell: string; x: number; y: number }
+  | { type: "well"; x: number; y: number };
+
+/** Everything the game knows about its world, validated and with defaults filled in. */
+export interface Content {
+  rules: GameRules;
+  units: Record<string, UnitDef>;
+  factions: Record<string, FactionDef>;
+  heroes: Record<string, HeroDef>;
+  buildings: BuildingDef[];
+  spells: Record<string, SpellDef>;
+  artifacts: Record<string, ArtifactDef>;
+  terrain: TerrainDef[];
+  skills: SkillRules;
+  skillTrees: Record<string, SkillTree>;
+  mapFile: MapFile | null;
+}

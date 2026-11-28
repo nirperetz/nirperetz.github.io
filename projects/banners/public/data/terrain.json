@@ -1,0 +1,58 @@
+[
+  {
+    "id": "grass",
+    "name": "Grassland",
+    "char": ".",
+    "cost": 100,
+    "color": "#6a9c42",
+    "tile": null
+  },
+  {
+    "id": "dirt",
+    "name": "Dirt",
+    "char": ",",
+    "cost": 110,
+    "color": "#ab9157",
+    "tile": null
+  },
+  {
+    "id": "forest",
+    "name": "Forest",
+    "char": "T",
+    "cost": 150,
+    "color": "#4e8434",
+    "tile": null
+  },
+  {
+    "id": "mountain",
+    "name": "Mountains",
+    "char": "^",
+    "cost": null,
+    "color": "#7b7268",
+    "tile": null
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "char": "~",
+    "cost": null,
+    "color": "#2c6a96",
+    "tile": null
+  },
+  {
+    "id": "road",
+    "name": "Road",
+    "char": "=",
+    "cost": 70,
+    "color": "#b9a27a",
+    "tile": null
+  },
+  {
+    "id": "sand",
+    "name": "Sand",
+    "char": ":",
+    "cost": 125,
+    "color": "#dcc890",
+    "tile": null
+  }
+]

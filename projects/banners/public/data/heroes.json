@@ -1,0 +1,667 @@
+{
+  "aldric": {
+    "name": "Aldric",
+    "faction": "vale",
+    "class": "Knight",
+    "portrait": null,
+    "bio": "A steady knight of Highmere, sworn to hold the Vale.",
+    "attack": 1,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "militia",
+        30
+      ],
+      [
+        "bowman",
+        8
+      ],
+      [
+        "pikeman",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/aldric.png",
+      "mask": "assets/heroes/aldric.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/aldric.png"
+  },
+  "elowen": {
+    "name": "Elowen",
+    "faction": "vale",
+    "class": "Knight",
+    "portrait": null,
+    "bio": "A scholar who took up the banner when it fell.",
+    "attack": 1,
+    "defense": 1,
+    "power": 2,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "militia",
+        12
+      ],
+      [
+        "bowman",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/elowen.png",
+      "mask": "assets/heroes/elowen.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/elowen.png"
+  },
+  "morgrath": {
+    "name": "Morgrath",
+    "faction": "clan",
+    "class": "Warlord",
+    "portrait": null,
+    "bio": "Chieftain of the Barrow Clan, hungry for the Vale.",
+    "attack": 2,
+    "defense": 1,
+    "power": 1,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "goblin",
+        34
+      ],
+      [
+        "slinger",
+        9
+      ],
+      [
+        "wolfrider",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/morgrath.png",
+      "mask": "assets/heroes/morgrath.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/morgrath.png"
+  },
+  "vashka": {
+    "name": "Vashka",
+    "faction": "clan",
+    "class": "Warlord",
+    "portrait": null,
+    "bio": "A cunning shaman who rides when Morgrath cannot.",
+    "attack": 2,
+    "defense": 1,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "goblin",
+        14
+      ],
+      [
+        "slinger",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/vashka.png",
+      "mask": "assets/heroes/vashka.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/vashka.png"
+  },
+  "konrad": {
+    "name": "Konrad the Falconer",
+    "faction": "free",
+    "class": "Captain",
+    "portrait": "assets/test/portrait.jpg",
+    "bio": "A wandering lord whose falcon finds the enemy first. Portrait from the Codex Manesse (c. 1300).",
+    "attack": 2,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [
+      "lore1"
+    ],
+    "army": [
+      [
+        "levy",
+        30
+      ],
+      [
+        "ranger",
+        8
+      ],
+      [
+        "huscarl",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/konrad.png",
+      "mask": "assets/heroes/konrad.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/konrad.png"
+  },
+  "ysolde": {
+    "name": "Ysolde",
+    "faction": "free",
+    "class": "Captain",
+    "portrait": null,
+    "bio": "Konrad's sister, keeper of the company's purse.",
+    "attack": 1,
+    "defense": 1,
+    "power": 2,
+    "knowledge": 2,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "levy",
+        12
+      ],
+      [
+        "ranger",
+        4
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/ysolde.png",
+      "mask": "assets/heroes/ysolde.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/ysolde.png"
+  },
+  "malachar": {
+    "name": "Malachar the Pale",
+    "faction": "necro",
+    "class": "Necromancer",
+    "portrait": null,
+    "bio": "A court scholar who read one book too many in the barrow vaults. The dead answer him now.",
+    "attack": 1,
+    "defense": 1,
+    "power": 3,
+    "knowledge": 2,
+    "spells": [
+      "arrow",
+      "bolt"
+    ],
+    "skills": [
+      "magic1"
+    ],
+    "army": [
+      [
+        "skeleton",
+        30
+      ],
+      [
+        "zombie",
+        8
+      ],
+      [
+        "ghost",
+        3
+      ]
+    ],
+    "look": {
+      "skull": true,
+      "skin": "#dcd4bc",
+      "body": "#3a2a4a",
+      "hood": "#2a1a3a",
+      "mount": "bonehorse",
+      "mane": "#7cff8a",
+      "caparison": "#3a2a4a",
+      "trim": "#c9a23a",
+      "charge": "skull",
+      "chargeColor": "#c9e8a0",
+      "eyeGlow": "#7cff8a",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "animation": {
+      "sheet": "assets/heroes/malachar.png",
+      "mask": "assets/heroes/malachar.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/malachar.png"
+  },
+  "ilsabet": {
+    "name": "Ilsabet of the Ashes",
+    "faction": "necro",
+    "class": "Death knight",
+    "portrait": null,
+    "bio": "She swore to guard the barrow until the last trumpet. She did not say which side of the grave.",
+    "attack": 3,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [
+      "might1"
+    ],
+    "army": [
+      [
+        "skeleton",
+        25
+      ],
+      [
+        "zombie",
+        10
+      ],
+      [
+        "vampire",
+        2
+      ]
+    ],
+    "look": null,
+    "animation": {
+      "sheet": "assets/heroes/ilsabet.png",
+      "mask": "assets/heroes/ilsabet.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/ilsabet.png"
+  }
+}

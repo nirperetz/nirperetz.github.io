@@ -1,0 +1,245 @@
+{
+  "vale": {
+    "name": "Knights of the Vale",
+    "units": [
+      "militia",
+      "bowman",
+      "pikeman",
+      "sword",
+      "lancer",
+      "templar"
+    ],
+    "dwellings": [
+      "Thatched cottage",
+      "Archery range",
+      "Barracks",
+      "Armory",
+      "Stables",
+      "Cathedral"
+    ],
+    "heraldry": {
+      "field": "#2f5fa8",
+      "charge": "fleur",
+      "tincture": "#e2bd57"
+    },
+    "townStyle": "stone",
+    "castleStone": "#b9b3a6",
+    "castleName": "Highmere",
+    "heroTitle": "knight",
+    "heroLook": {
+      "skin": "#e5b58c",
+      "body": "#2f5fa8",
+      "mail": true,
+      "tabard": "#2f5fa8",
+      "charge": "fleur",
+      "chargeColor": "#e2bd57",
+      "helm": "#c9d0d8",
+      "helmType": "nasal",
+      "plume": "#e2bd57",
+      "mount": "horse",
+      "mountColor": "#e6dfcf",
+      "caparison": "#2f5fa8",
+      "trim": "#e2bd57",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "aldric",
+      "elowen"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
+  },
+  "clan": {
+    "name": "Barrow Clan",
+    "units": [
+      "goblin",
+      "slinger",
+      "wolfrider",
+      "ogre",
+      "troll",
+      "cyclops"
+    ],
+    "dwellings": [
+      "Goblin hut",
+      "Sling pit",
+      "Wolf den",
+      "Ogre fort",
+      "Troll bridge",
+      "Cyclops cave"
+    ],
+    "heraldry": {
+      "field": "#7a1e1e",
+      "charge": "skull",
+      "tincture": "#e8e0cc"
+    },
+    "townStyle": "rough",
+    "castleStone": "#7d6a58",
+    "castleName": "Gorrak Hold",
+    "heroTitle": "warlord",
+    "heroLook": {
+      "skin": "#c9b7a0",
+      "body": "#6a2030",
+      "fur": "#3a2a20",
+      "beard": "#2a1a10",
+      "helm": "#5a5a5a",
+      "helmType": "nasal",
+      "mount": "horse",
+      "mountColor": "#2b2b2b",
+      "caparison": "#7a1e1e",
+      "trim": "#c9c2b2",
+      "charge": "skull",
+      "chargeColor": "#e8e0cc",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "morgrath",
+      "vashka"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
+  },
+  "free": {
+    "name": "Free Company (test art)",
+    "units": [
+      "levy",
+      "ranger",
+      "huscarl",
+      "manatarms",
+      "hammerguard",
+      "hedgewizard"
+    ],
+    "dwellings": [
+      "Levy camp",
+      "Ranger lodge",
+      "Longhall",
+      "Barracks",
+      "Smithy",
+      "Wizard's tower"
+    ],
+    "heraldry": {
+      "field": "#3f6b2a",
+      "charge": "star",
+      "tincture": "#e8d48a"
+    },
+    "townStyle": "stone",
+    "castleStone": "#c2b8a0",
+    "castleName": "Freehold",
+    "heroTitle": "captain",
+    "heroLook": {
+      "skin": "#e5b58c",
+      "body": "#3f6b2a",
+      "mail": true,
+      "helm": "#c9d0d8",
+      "helmType": "great",
+      "mount": "horse",
+      "mountColor": "#8a5a32",
+      "caparison": "#3f6b2a",
+      "charge": "star",
+      "chargeColor": "#e8d48a",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "konrad",
+      "ysolde"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": "assets/test/town.jpg",
+      "showWall": false,
+      "showKeep": false,
+      "slots": {
+        "guild": [
+          118,
+          300,
+          0.8
+        ],
+        "guild2": [
+          118,
+          300,
+          0.8
+        ],
+        "hall": [
+          600,
+          300,
+          0.8
+        ]
+      },
+      "images": {}
+    }
+  },
+  "necro": {
+    "name": "The Barrow Court",
+    "units": [
+      "skeleton",
+      "zombie",
+      "ghost",
+      "vampire",
+      "lich",
+      "deathknight"
+    ],
+    "dwellings": [
+      "Bone yard",
+      "Charnel house",
+      "Haunted belfry",
+      "Blood manor",
+      "Black tower",
+      "Ossuary keep"
+    ],
+    "heraldry": {
+      "field": "#2a2a33",
+      "charge": "skull",
+      "tincture": "#c9e8a0"
+    },
+    "townStyle": "grave",
+    "castleStone": "#6a6670",
+    "castleName": "Gravemoor",
+    "heroTitle": "necromancer",
+    "heroLook": {
+      "skin": "#d8d0dc",
+      "body": "#2a2a33",
+      "mail": true,
+      "helm": "#4a4a55",
+      "helmType": "nasal",
+      "mount": "bonehorse",
+      "mane": "#7cff8a",
+      "caparison": "#2a1a2a",
+      "trim": "#7cff8a",
+      "charge": "skull",
+      "chargeColor": "#c9c2b2",
+      "eyeGlow": "#7cff8a",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "malachar",
+      "ilsabet"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
+  }
+}

@@ -1,0 +1,343 @@
+import { PRIMARY_STATS, type PrimaryStat } from "../../content/types";
+import { sleep } from "../../core/async";
+import { randomInt } from "../../core/random";
+import { campArmy, emptyArmy, transferArmy, troopCount } from "../../model/rules/armies";
+import { isSeen, reveal } from "../../model/rules/fog";
+import { learnableSkills, maxMana, xpForLevel } from "../../model/rules/heroes";
+import { findPaths, routeTo, stepCost } from "../../model/rules/pathfinding";
+import {
+  castles,
+  heroAt,
+  objectAt,
+  removeObject,
+  tileIndex,
+  tileXY,
+} from "../../model/rules/world";
+import type { Castle, Hero, MapObject } from "../../model/state";
+import { type FightResult, fight } from "../battle/runner";
+import type { Context, Intents } from "../context";
+import { playerName, waitingText } from "../text";
+import { persist, share } from "./persist";
+import { checkGameOver } from "./turns";
+
+/** Moving heroes across the map and everything that happens where they arrive. */
+
+const STAT_LABEL: Record<PrimaryStat, string> = {
+  attack: "Attack",
+  defense: "Defense",
+  power: "Spell power",
+  knowledge: "Knowledge",
+};
+
+export async function travel(ctx: Context, { x, y }: Intents["hero/travel"]): Promise<void> {
+  const { content, game, session } = ctx;
+  const state = game.state;
+  if (!session.isMyTurn(state)) return ctx.ui.toast(waitingText(ctx));
+  if (session.busy) return;
+  const hero = state.heroes[session.viewer(state)];
+  if (!hero) return;
+  const route = routeTo(findPaths(content, state, hero), tileIndex(state, x, y));
+  if (route.length) await walk(ctx, hero, route);
+}
+
+/** Walks a hero along a route, stopping when movement runs out or something is in the way. */
+export async function walk(ctx: Context, hero: Hero, route: number[]): Promise<void> {
+  const { content, game, session } = ctx;
+  const state = game.state;
+  const local = session.isLocal(state, hero.owner);
+  const wasBusy = session.busy;
+  session.update({ busy: true, walking: hero });
+  try {
+    let from = tileIndex(state, hero.x, hero.y);
+    for (const step of route) {
+      const cost = stepCost(content, state, from, step);
+      if (hero.movement < cost) {
+        if (local) ctx.ui.toast("Out of movement for today");
+        break;
+      }
+      const { x, y } = tileXY(state, step);
+      hero.movement -= cost;
+      if (objectAt(state, x, y) || heroAt(state, x, y, hero)) {
+        await enterTile(ctx, hero, x, y);
+        break;
+      }
+      hero.x = x;
+      hero.y = y;
+      from = step;
+      if (local) {
+        reveal(content, state, hero.owner);
+        game.commit();
+        share(ctx);
+        await sleep(75);
+      } else if (isSeen(state, session.viewer(state), x, y)) {
+        game.commit();
+        await sleep(60);
+      }
+    }
+  } finally {
+    session.update({ busy: wasBusy, walking: null });
+  }
+  game.commit();
+  checkGameOver(ctx);
+  if (local) persist(ctx);
+}
+
+/** A hero steps onto an occupied tile: fight what is there, then take or visit it. */
+async function enterTile(ctx: Context, hero: Hero, x: number, y: number): Promise<boolean> {
+  const { content, game } = ctx;
+  const state = game.state;
+  const bonus = content.rules.heroBattleXpBonus;
+
+  const rival = heroAt(state, x, y, hero);
+  if (rival) {
+    const r = await fight(
+      ctx,
+      { owner: hero.owner, hero, army: hero.army, kind: "hero" },
+      { owner: rival.owner, hero: rival, army: rival.army, kind: "hero" },
+    );
+    if (!r.attackerWon) {
+      rival.army = r.defenderArmy;
+      heroFalls(ctx, hero, r);
+      await gainExperience(ctx, rival, r.defenderXp + bonus);
+      return false;
+    }
+    hero.army = r.attackerArmy;
+    heroFalls(ctx, rival, r);
+    await gainExperience(ctx, hero, r.attackerXp + bonus);
+  }
+
+  const object = objectAt(state, x, y);
+  if (object?.kind === "monster") {
+    const r = await fight(
+      ctx,
+      { owner: hero.owner, hero, army: hero.army, kind: "hero" },
+      { owner: null, hero: null, army: campArmy(object), kind: "creatures" },
+    );
+    if (!r.attackerWon) {
+      object.count = troopCount(r.defenderArmy) || object.count;
+      heroFalls(ctx, hero, r);
+      return false;
+    }
+    hero.army = r.attackerArmy;
+    removeObject(state, object);
+    chronicle(
+      ctx,
+      hero,
+      `${hero.name} defeats the ${content.units[object.unit]?.name.toLowerCase() ?? "creatures"}.`,
+    );
+    await gainExperience(ctx, hero, r.attackerXp);
+  }
+
+  if (object?.kind === "castle" && object.owner !== hero.owner) {
+    if (object.garrison.some(Boolean)) {
+      const r = await fight(
+        ctx,
+        { owner: hero.owner, hero, army: hero.army, kind: "hero" },
+        { owner: object.owner, hero: null, army: object.garrison, kind: "garrison" },
+      );
+      if (!r.attackerWon) {
+        object.garrison = r.defenderArmy;
+        heroFalls(ctx, hero, r);
+        return false;
+      }
+      hero.army = r.attackerArmy;
+      await gainExperience(ctx, hero, r.attackerXp);
+    }
+    object.garrison = emptyArmy();
+    object.owner = hero.owner;
+    chronicle(ctx, hero, `${object.name} falls to ${hero.name}!`);
+  }
+
+  hero.x = x;
+  hero.y = y;
+  if (object && state.objects.includes(object)) await visit(ctx, hero, object);
+  reveal(content, state, hero.owner);
+  return true;
+}
+
+/** A beaten hero dies, or after a retreat rides home without an army. */
+function heroFalls(ctx: Context, hero: Hero, result: FightResult): void {
+  const state = ctx.game.state;
+  const home = castles(state, hero.owner)[0];
+  const attackerRetreated = result.retreated && !result.attackerWon;
+  if (attackerRetreated && home && !heroAt(state, home.x, home.y, hero)) {
+    hero.army = emptyArmy();
+    hero.movement = 0;
+    hero.x = home.x;
+    hero.y = home.y;
+    ctx.game.log(`${hero.name} retreats to ${home.name} without an army.`);
+    return;
+  }
+  state.heroes[hero.owner] = null;
+  if (hero.owner === 1 && state.mode === "ai")
+    state.aiRespawnDay = state.day + ctx.content.rules.ai.respawnDays;
+  ctx.game.log(
+    state.mode === "ai"
+      ? hero.owner === 0
+        ? `${hero.name} has fallen.`
+        : `The enemy hero ${hero.name} is slain!`
+      : `${hero.name} of ${playerName(ctx, hero.owner)} has fallen.`,
+  );
+}
+
+/** Logs an event if the player here could see it. */
+function chronicle(ctx: Context, hero: Hero, text: string): void {
+  const state = ctx.game.state;
+  const viewer = ctx.session.viewer(state);
+  if (hero.owner === viewer || isSeen(state, viewer, hero.x, hero.y)) ctx.game.log(text);
+}
+
+const bonusText = (ctx: Context, artifact: string): string =>
+  Object.entries(ctx.content.artifacts[artifact]?.bonus ?? {})
+    .map(([k, v]) => `+${v} ${k === "power" ? "spell power" : k}`)
+    .join(", ");
+
+async function visit(ctx: Context, hero: Hero, object: MapObject): Promise<void> {
+  const { content, game, session } = ctx;
+  const state = game.state;
+  const local = session.isLocal(state, hero.owner);
+  const purse = state.resources[hero.owner];
+  switch (object.kind) {
+    case "pile":
+      purse[object.resource] += object.amount;
+      removeObject(state, object);
+      if (local) ctx.ui.toast(`+${object.amount} ${object.resource}`);
+      return;
+    case "chest": {
+      removeObject(state, object);
+      const gold = randomInt(Math.random, 5, 15) * 100;
+      const xp = gold - 500;
+      const choice = local
+        ? await ctx.ui.choose({
+            title: "Treasure chest",
+            body: [
+              `You pry open an old chest holding ${gold} gold. Keep it, or give it to the villagers for ${xp} experience?`,
+            ],
+            choices: [
+              { label: `Take ${gold} gold`, tone: "primary" },
+              { label: `Gain ${xp} experience` },
+            ],
+          })
+        : 0;
+      if (choice === 0) purse.gold += gold;
+      else await gainExperience(ctx, hero, xp);
+      return;
+    }
+    case "artifact": {
+      const def = content.artifacts[object.artifact];
+      hero.artifacts.push(object.artifact);
+      removeObject(state, object);
+      chronicle(
+        ctx,
+        hero,
+        `${hero.name} finds the ${def?.name ?? "artifact"} (${bonusText(ctx, object.artifact)}).`,
+      );
+      if (local)
+        await ctx.ui.choose({
+          title: def?.name ?? "Artifact",
+          body: [`An artifact of old. It grants ${bonusText(ctx, object.artifact)}.`],
+          choices: [{ label: "Take it", tone: "primary" }],
+          image: def?.icon ?? null,
+        });
+      return;
+    }
+    case "mine":
+      if (object.owner !== hero.owner) {
+        object.owner = hero.owner;
+        const name =
+          object.resource === "gold"
+            ? "gold mine"
+            : object.resource === "wood"
+              ? "sawmill"
+              : "ore pit";
+        chronicle(ctx, hero, `${hero.name} claims a ${name}.`);
+      }
+      return;
+    case "well":
+      if (hero.mana < maxMana(content, hero)) {
+        hero.mana = maxMana(content, hero);
+        if (local) ctx.ui.toast("Spell points restored");
+      }
+      return;
+    case "shrine": {
+      const spell = content.spells[object.spell];
+      if (!hero.spells.includes(object.spell)) {
+        hero.spells.push(object.spell);
+        chronicle(ctx, hero, `${hero.name} learns ${spell?.name ?? object.spell}.`);
+      } else if (local) ctx.ui.toast(`You already know ${spell?.name ?? object.spell}`);
+      return;
+    }
+    case "castle":
+      if (object.owner === hero.owner) {
+        transferArmy(object.garrison, hero.army);
+        learnFromTown(ctx, hero, object);
+        if (local) ctx.ui.openTown(object);
+      }
+      return;
+    case "monster":
+      return;
+  }
+}
+
+/** A hero in its own town learns the guild's spells and takes the buildings' bonuses. */
+export function learnFromTown(ctx: Context, hero: Hero, castle: Castle): void {
+  const { content, game, session } = ctx;
+  for (const b of content.buildings) {
+    if (!castle.built[b.id]) continue;
+    for (const s of b.teaches)
+      if (content.spells[s] && !hero.spells.includes(s)) hero.spells.push(s);
+    if (b.restoreMana) hero.mana = Math.max(hero.mana, maxMana(content, hero));
+    const key = `${castle.x},${castle.y}:${b.id}`;
+    if (b.visitBonus && !hero.visited[key]) {
+      hero.visited[key] = true;
+      for (const [stat, value] of Object.entries(b.visitBonus))
+        hero[stat as PrimaryStat] += value ?? 0;
+      if (session.isLocal(game.state, hero.owner)) ctx.ui.toast(`${hero.name}: ${b.description}`);
+    }
+  }
+}
+
+/** Adds experience; each level raises a primary stat and grants skill points. */
+export async function gainExperience(ctx: Context, hero: Hero, xp: number): Promise<void> {
+  const { content, game, session } = ctx;
+  const state = game.state;
+  if (state.heroes[hero.owner] !== hero) return;
+  hero.xp += Math.round(xp);
+  while (hero.xp >= xpForLevel(content, hero.level)) {
+    hero.level++;
+    hero.skillPoints += content.skills.pointsPerLevel;
+    const stats = [...PRIMARY_STATS];
+    const first = stats.splice(randomInt(Math.random, 0, 3), 1)[0] as PrimaryStat;
+    const second = stats[randomInt(Math.random, 0, 2)] as PrimaryStat;
+    if (session.isLocal(state, hero.owner)) {
+      const pick = await ctx.ui.choose({
+        title: `${hero.name} reaches level ${hero.level}`,
+        body: [
+          "Battle has taught your hero something. Raise a primary skill, then spend your skill points in the skill tree.",
+        ],
+        choices: [
+          { label: `+1 ${STAT_LABEL[first]}`, tone: "primary" },
+          { label: `+1 ${STAT_LABEL[second]}`, tone: "primary" },
+        ],
+        image: content.heroes[hero.id]?.icon ?? null,
+      });
+      hero[pick === 0 ? first : second]++;
+      await ctx.ui.openSkills(hero);
+    } else {
+      hero[Math.random() < 0.5 ? first : second]++;
+      learnRandomSkills(ctx, hero);
+    }
+    hero.mana = Math.min(maxMana(content, hero), hero.mana + 5);
+  }
+  game.commit();
+}
+
+export function learnRandomSkills(ctx: Context, hero: Hero): void {
+  while (hero.skillPoints > 0) {
+    const options = learnableSkills(ctx.content, hero);
+    const pick = options[randomInt(Math.random, 0, options.length - 1)];
+    if (!pick) return;
+    hero.skills.push(pick.id);
+    hero.skillPoints--;
+  }
+}

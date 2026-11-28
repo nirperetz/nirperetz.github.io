@@ -1,0 +1,94 @@
+{
+  "title": "Banners of the Vale",
+  "tileSize": 40,
+  "movementPerDay": 1500,
+  "manaRegenPerDay": 2,
+  "xpPerLevel": 500,
+  "heroHireCost": 2500,
+  "heroBattleXpBonus": 500,
+  "income": {
+    "castle": 1000,
+    "goldMine": 1000,
+    "woodMine": 2,
+    "oreMine": 2
+  },
+  "market": {
+    "sell5For": 250,
+    "buy5For": 1000
+  },
+  "battle": {
+    "columns": 11,
+    "rows": 9,
+    "obstaclesMin": 3,
+    "obstaclesMax": 6,
+    "defendBonus": 0.3,
+    "retaliationsPerRound": 1
+  },
+  "players": [
+    {
+      "faction": "vale",
+      "hero": "aldric",
+      "spareHero": "elowen",
+      "resources": {
+        "gold": 7500,
+        "wood": 20,
+        "ore": 20
+      }
+    },
+    {
+      "faction": "clan",
+      "hero": "morgrath",
+      "spareHero": "vashka",
+      "resources": {
+        "gold": 8000,
+        "wood": 20,
+        "ore": 20
+      }
+    }
+  ],
+  "ai": {
+    "buildOrder": [
+      "d2",
+      "hall",
+      "d3",
+      "guild",
+      "d4",
+      "d5",
+      "market",
+      "guild2"
+    ],
+    "attackRatio": 1.5,
+    "monsterRatio": 1.7,
+    "respawnDays": 2,
+    "graceDays": 5
+  },
+  "map": {
+    "file": null,
+    "width": 36,
+    "height": 28,
+    "seed": null,
+    "counts": {
+      "chests": 9,
+      "piles": 22,
+      "wells": 3,
+      "monsters": 18,
+      "roadGuards": 3,
+      "middleGoldMines": 2
+    },
+    "shrineSpells": [
+      "haste",
+      "bolt",
+      "cure"
+    ],
+    "monsterGrowth": {
+      "min": 1.1,
+      "max": 2.5,
+      "perDistance": 0.045
+    }
+  },
+  "resourceIcons": {
+    "gold": "assets/icons/resources/gold.png",
+    "wood": "assets/icons/resources/wood.png",
+    "ore": "assets/icons/resources/ore.png"
+  }
+}

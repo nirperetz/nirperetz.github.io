@@ -1,0 +1,368 @@
+import type { Content, UnitDef } from "../../content/types";
+import { type Random, randomInt } from "../../core/random";
+import { emptyArmy } from "../rules/armies";
+import { heroStat, skillBonus, spellPower } from "../rules/heroes";
+import type { Army } from "../state";
+import { type Hex, hexFromKey, hexKey, hexNeighbors } from "./hex";
+import type {
+  BattleStack,
+  BattleState,
+  BattleSummary,
+  Combatant,
+  Side,
+  SpellResult,
+  StrikeResult,
+} from "./state";
+
+/** The rules of a hex battle. Every function is pure apart from mutating the state it is given. */
+
+export const MAX_ROUNDS = 80;
+
+export function unitOf(content: Content, stack: BattleStack): UnitDef {
+  const unit = content.units[stack.unit];
+  if (!unit) throw new Error(`Unknown unit "${stack.unit}"`);
+  return unit;
+}
+
+export const liveStacks = (state: BattleState): BattleStack[] =>
+  state.stacks.filter((s) => s.count > 0);
+
+export const stackById = (state: BattleState, id: number): BattleStack | undefined =>
+  state.stacks[id];
+
+export const currentStack = (state: BattleState): BattleStack | undefined =>
+  state.current === null ? undefined : state.stacks[state.current];
+
+export const stackAt = (state: BattleState, col: number, row: number): BattleStack | undefined =>
+  state.stacks.find((s) => s.count > 0 && s.col === col && s.row === row);
+
+export const isObstacle = (state: BattleState, col: number, row: number): boolean =>
+  state.obstacles.includes(hexKey(state.columns, col, row));
+
+/** Rows that spread n stacks evenly down the field. */
+const formationRows = (rows: number, n: number): number[] =>
+  Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) * rows) / n - 0.5));
+
+export function createBattle(
+  content: Content,
+  left: Combatant,
+  right: Combatant,
+  rng: Random,
+): BattleState {
+  const { columns, rows, obstaclesMin, obstaclesMax } = content.rules.battle;
+  const state: BattleState = {
+    columns,
+    rows,
+    seed: randomInt(rng, 1, 1e6),
+    sides: [
+      { owner: left.owner, hero: left.hero, kind: left.kind },
+      { owner: right.owner, hero: right.hero, kind: right.kind },
+    ],
+    stacks: [],
+    obstacles: [],
+    round: 0,
+    queue: [],
+    current: null,
+    spellCast: [false, false],
+    outcome: null,
+  };
+  [left.army, right.army].forEach((army, sideIndex) => {
+    const side = sideIndex as Side;
+    const deployed = army.flatMap((s, slot) => (s && s.count > 0 ? [{ ...s, slot }] : []));
+    const rowsUsed = formationRows(rows, deployed.length);
+    deployed.forEach((s, i) => {
+      const unit = content.units[s.unit];
+      state.stacks.push({
+        id: state.stacks.length,
+        side,
+        slot: s.slot,
+        unit: s.unit,
+        count: s.count,
+        initialCount: s.count,
+        hp: unit?.hp ?? 1,
+        col: side === 0 ? 0 : columns - 1,
+        row: rowsUsed[i] ?? 0,
+        shots: unit?.shots ?? 0,
+        retaliations: 1,
+        defending: false,
+        waited: false,
+        speedBonus: 0,
+      });
+    });
+  });
+  const obstacleCount = randomInt(rng, obstaclesMin, obstaclesMax);
+  for (let i = 0; i < obstacleCount; i++) {
+    const col = randomInt(rng, 2, columns - 3);
+    const row = randomInt(rng, 0, rows - 1);
+    const key = hexKey(columns, col, row);
+    if (!stackAt(state, col, row) && !state.obstacles.includes(key)) state.obstacles.push(key);
+  }
+  updateOutcome(state);
+  return state;
+}
+
+export const speedOf = (content: Content, state: BattleState, stack: BattleStack): number =>
+  unitOf(content, stack).speed +
+  stack.speedBonus +
+  skillBonus(content, state.sides[stack.side].hero, "speed");
+
+/** Starts a round: refreshes retaliations, heals regenerators and orders the queue by speed. */
+export function beginRound(content: Content, state: BattleState): void {
+  state.round++;
+  state.spellCast = [false, false];
+  for (const s of liveStacks(state)) {
+    s.retaliations = content.rules.battle.retaliationsPerRound;
+    s.waited = false;
+    const unit = unitOf(content, s);
+    if (unit.regenerates) s.hp = unit.hp;
+  }
+  state.queue = liveStacks(state)
+    .sort((a, b) => speedOf(content, state, b) - speedOf(content, state, a) || a.side - b.side)
+    .map((s) => s.id);
+}
+
+/** Pops the next living stack from the queue and makes it current. */
+export function takeNextStack(state: BattleState): BattleStack | undefined {
+  while (state.queue.length) {
+    const stack = state.stacks[state.queue.shift() as number];
+    if (stack && stack.count > 0) {
+      state.current = stack.id;
+      stack.defending = false;
+      return stack;
+    }
+  }
+  state.current = null;
+  return undefined;
+}
+
+/** Reachable hexes for a stack this turn, with the hex each was reached from. */
+export type Reach = Map<number, { distance: number; from: number | null }>;
+
+export function reachableHexes(content: Content, state: BattleState, stack: BattleStack): Reach {
+  const speed = speedOf(content, state, stack);
+  const start = hexKey(state.columns, stack.col, stack.row);
+  const reach: Reach = new Map([[start, { distance: 0, from: null }]]);
+  const frontier: Hex[] = [{ col: stack.col, row: stack.row }];
+  for (let hex = frontier.shift(); hex; hex = frontier.shift()) {
+    const key = hexKey(state.columns, hex.col, hex.row);
+    const distance = reach.get(key)?.distance ?? 0;
+    if (distance >= speed) continue;
+    for (const n of hexNeighbors(state.columns, state.rows, hex.col, hex.row)) {
+      const k = hexKey(state.columns, n.col, n.row);
+      if (reach.has(k) || isObstacle(state, n.col, n.row) || stackAt(state, n.col, n.row)) continue;
+      reach.set(k, { distance: distance + 1, from: key });
+      frontier.push(n);
+    }
+  }
+  return reach;
+}
+
+/** Hexes from the step after the stack's position up to `target`. */
+export function pathWithin(state: BattleState, reach: Reach, target: number): Hex[] {
+  const path: Hex[] = [];
+  for (
+    let k: number | null = target;
+    k !== null && reach.get(k)?.from !== null;
+    k = reach.get(k)?.from ?? null
+  )
+    path.unshift(hexFromKey(state.columns, k));
+  return reach.has(target) ? path : [];
+}
+
+export const isAdjacentToEnemy = (state: BattleState, stack: BattleStack): boolean =>
+  hexNeighbors(state.columns, state.rows, stack.col, stack.row).some((n) => {
+    const other = stackAt(state, n.col, n.row);
+    return !!other && other.side !== stack.side;
+  });
+
+export const canShoot = (content: Content, state: BattleState, stack: BattleStack): boolean =>
+  unitOf(content, stack).shots > 0 && stack.shots > 0 && !isAdjacentToEnemy(state, stack);
+
+/** Hexes next to `target` from which `stack` can strike it this turn. */
+export function attackHexes(
+  state: BattleState,
+  reach: Reach,
+  stack: BattleStack,
+  target: BattleStack,
+): number[] {
+  const here = hexKey(state.columns, stack.col, stack.row);
+  return hexNeighbors(state.columns, state.rows, target.col, target.row)
+    .map((n) => hexKey(state.columns, n.col, n.row))
+    .filter((k) => k === here || reach.has(k));
+}
+
+const heroStatOf = (
+  content: Content,
+  state: BattleState,
+  side: Side,
+  stat: "attack" | "defense",
+) => {
+  const hero = state.sides[side].hero;
+  return hero ? heroStat(content, hero, stat) : 0;
+};
+
+/** The damage multiplier and the range of total damage one stack deals to another. */
+export function damageRange(
+  content: Content,
+  state: BattleState,
+  attacker: BattleStack,
+  target: BattleStack,
+  ranged: boolean,
+): { min: number; max: number; multiplier: number } {
+  const a = unitOf(content, attacker);
+  const t = unitOf(content, target);
+  const attack = a.attack + heroStatOf(content, state, attacker.side, "attack");
+  const defenseBonus = target.defending
+    ? Math.ceil(t.defense * content.rules.battle.defendBonus) + 1
+    : 0;
+  const defense = t.defense + heroStatOf(content, state, target.side, "defense") + defenseBonus;
+  let multiplier =
+    attack >= defense
+      ? Math.min(3, 1 + 0.1 * (attack - defense))
+      : Math.max(0.3, 1 - 0.05 * (defense - attack));
+  if (a.shots > 0 && !ranged) multiplier *= 0.5;
+  multiplier *=
+    1 + skillBonus(content, state.sides[attacker.side].hero, ranged ? "archery" : "offense") / 100;
+  multiplier *= Math.max(
+    0.2,
+    1 - skillBonus(content, state.sides[target.side].hero, "armor") / 100,
+  );
+  return {
+    min: Math.max(1, Math.round(attacker.count * a.minDamage * multiplier)),
+    max: Math.max(1, Math.round(attacker.count * a.maxDamage * multiplier)),
+    multiplier,
+  };
+}
+
+/** Takes damage off the top creatures of a stack; returns how many died. */
+export function applyDamage(content: Content, stack: BattleStack, damage: number): number {
+  const maxHp = unitOf(content, stack).hp;
+  const before = stack.count;
+  const pool = (stack.count - 1) * maxHp + stack.hp - damage;
+  if (pool <= 0) stack.count = 0;
+  else {
+    stack.count = Math.ceil(pool / maxHp);
+    stack.hp = pool - (stack.count - 1) * maxHp;
+  }
+  return before - stack.count;
+}
+
+export function strike(
+  content: Content,
+  state: BattleState,
+  attacker: BattleStack,
+  target: BattleStack,
+  ranged: boolean,
+  rng: Random,
+): StrikeResult {
+  const unit = unitOf(content, attacker);
+  const { multiplier } = damageRange(content, state, attacker, target, ranged);
+  // Roll up to 20 creatures and scale, so huge stacks stay fast but still vary.
+  const rolls = Math.min(attacker.count, 20);
+  let base = 0;
+  for (let i = 0; i < rolls; i++) base += randomInt(rng, unit.minDamage, unit.maxDamage);
+  base *= attacker.count / rolls;
+  const damage = Math.max(1, Math.round(base * multiplier));
+  if (ranged) attacker.shots--;
+  const killed = applyDamage(content, target, damage);
+  updateOutcome(state);
+  return { attacker: attacker.id, target: target.id, ranged, damage, killed };
+}
+
+export function castableSpells(content: Content, state: BattleState, side: Side): string[] {
+  const hero = state.sides[side].hero;
+  if (!hero || state.spellCast[side]) return [];
+  return hero.spells.filter((id) => {
+    const spell = content.spells[id];
+    return !!spell && hero.mana >= spell.manaCost;
+  });
+}
+
+export function isValidSpellTarget(
+  content: Content,
+  side: Side,
+  spellId: string,
+  target: BattleStack,
+): boolean {
+  const spell = content.spells[spellId];
+  if (!spell || target.count <= 0) return false;
+  return spell.target === "enemy" ? target.side !== side : target.side === side;
+}
+
+/** How strong a spell is for a hero: damage, health restored or speed gained. */
+export function spellAmount(
+  content: Content,
+  state: BattleState,
+  side: Side,
+  spellId: string,
+): number {
+  const hero = state.sides[side].hero;
+  const spell = content.spells[spellId];
+  if (!hero || !spell) return 0;
+  const raw = spellPower(content, spellId, heroStat(content, hero, "power"));
+  const boost = spell.effect === "damage" ? 1 + skillBonus(content, hero, "spellDamage") / 100 : 1;
+  return Math.round(raw * boost);
+}
+
+export function castSpell(
+  content: Content,
+  state: BattleState,
+  side: Side,
+  spellId: string,
+  target: BattleStack,
+): SpellResult {
+  const hero = state.sides[side].hero;
+  const spell = content.spells[spellId];
+  const result: SpellResult = { side, spell: spellId, target: target.id, amount: 0, killed: 0 };
+  if (!hero || !spell) return result;
+  hero.mana -= spell.manaCost;
+  state.spellCast[side] = true;
+  const amount = spellAmount(content, state, side, spellId);
+  if (spell.effect === "damage") {
+    result.amount = amount;
+    result.killed = applyDamage(content, target, amount);
+  } else if (spell.effect === "heal") {
+    const healed = Math.min(unitOf(content, target).hp - target.hp, amount);
+    target.hp += healed;
+    result.amount = healed;
+  } else {
+    target.speedBonus = Math.max(target.speedBonus, amount);
+    result.amount = amount;
+  }
+  updateOutcome(state);
+  return result;
+}
+
+/** Sets the outcome once one side has no creatures left. */
+export function updateOutcome(state: BattleState): void {
+  if (state.outcome) return;
+  const alive = [0, 1].map((side) => state.stacks.some((s) => s.side === side && s.count > 0));
+  if (!alive[0]) state.outcome = { winner: 1, retreated: null };
+  else if (!alive[1]) state.outcome = { winner: 0, retreated: null };
+}
+
+export function retreat(state: BattleState, side: Side): void {
+  state.outcome = { winner: side === 0 ? 1 : 0, retreated: side };
+}
+
+/** Survivors, losses and experience once the battle is over. */
+export function summarize(content: Content, state: BattleState): BattleSummary {
+  const outcome = state.outcome ?? { winner: 1, retreated: null };
+  const survivors: [Army, Army] = [emptyArmy(), emptyArmy()];
+  const slain: [number, number] = [0, 0];
+  const xp: [number, number] = [0, 0];
+  const lostByUnit: [Map<string, number>, Map<string, number>] = [new Map(), new Map()];
+  for (const s of state.stacks) {
+    const lost = s.initialCount - s.count;
+    const unit = unitOf(content, s);
+    slain[s.side] += lost;
+    xp[s.side === 0 ? 1 : 0] += lost * unit.hp;
+    if (lost > 0)
+      lostByUnit[s.side].set(unit.name, (lostByUnit[s.side].get(unit.name) ?? 0) + lost);
+    if (s.count > 0 && outcome.retreated !== s.side)
+      survivors[s.side][s.slot] = { unit: s.unit, count: s.count };
+  }
+  const lines = (m: Map<string, number>) => [...m].map(([name, n]) => `${n} ${name.toLowerCase()}`);
+  const losses: [string[], string[]] = [lines(lostByUnit[0]), lines(lostByUnit[1])];
+  return { outcome, survivors, slain, xp, losses };
+}

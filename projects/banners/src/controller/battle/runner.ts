@@ -1,0 +1,447 @@
+import { type Deferred, deferred } from "../../core/async";
+import { chooseAction, chooseSpell } from "../../model/battle/ai";
+import { hexKey } from "../../model/battle/hex";
+import {
+  attackHexes,
+  beginRound,
+  canShoot,
+  castSpell,
+  createBattle,
+  currentStack,
+  isValidSpellTarget,
+  MAX_ROUNDS,
+  pathWithin,
+  reachableHexes,
+  retreat,
+  stackById,
+  strike,
+  summarize,
+  takeNextStack,
+  unitOf,
+} from "../../model/battle/rules";
+import type {
+  BattleAction,
+  BattleStack,
+  BattleState,
+  BattleSummary,
+  Combatant,
+  Side,
+} from "../../model/battle/state";
+import { addTroops } from "../../model/rules/armies";
+import { castles } from "../../model/rules/world";
+import type { Army, PlayerId } from "../../model/state";
+import type { BattleFx } from "../../services/net/messages";
+import type { Context } from "../context";
+import { type BattlePresenter, instantPresenter } from "../ports";
+import { sideName } from "../text";
+
+/** Who decides for a side: a person at this screen, the computer, or the other online player. */
+type Seat = "local" | "ai" | "remote";
+
+/** The result of a fight, seen from the attacker. */
+export interface FightResult {
+  attackerWon: boolean;
+  retreated: boolean;
+  attackerArmy: Army;
+  defenderArmy: Army;
+  attackerXp: number;
+  defenderXp: number;
+}
+
+interface Run {
+  ctx: Context;
+  battle: BattleState;
+  seats: [Seat, Seat];
+  /** Remote sides the other player handed to the computer, or that dropped out. */
+  remoteAuto: [boolean, boolean];
+  fx: BattlePresenter;
+  shown: boolean;
+}
+
+let remoteAction: Deferred<BattleAction | null> | null = null;
+
+/** Online: the other player's choice for their stack arrives here. */
+export function deliverRemoteAction(action: BattleAction | null): void {
+  const pending = remoteAction;
+  remoteAction = null;
+  pending?.resolve(action);
+}
+
+const lower = (s: string) => s.toLowerCase();
+
+/** Fights a battle between two armies and reports the outcome from the attacker's side. */
+export async function fight(
+  ctx: Context,
+  attacker: Combatant,
+  defender: Combatant,
+): Promise<FightResult> {
+  const { content, game, session } = ctx;
+  const state = game.state;
+  const viewer: PlayerId = session.isHuman(state, state.turn) ? state.turn : 0;
+  const shown = session.isHuman(state, attacker.owner) || session.isHuman(state, defender.owner);
+  // The player at the screen always fights from the left.
+  const swap = defender.owner === viewer && attacker.owner !== viewer;
+  const [left, right] = swap ? [defender, attacker] : [attacker, defender];
+
+  const battle = createBattle(content, left, right, Math.random);
+  const seatOf = (c: Combatant): Seat =>
+    c.owner === null || !session.isHuman(state, c.owner)
+      ? "ai"
+      : state.mode === "online" && c.owner !== session.viewer(state)
+        ? "remote"
+        : "local";
+  const seats: [Seat, Seat] = [seatOf(left), seatOf(right)];
+  const summary = await runBattle(ctx, battle, seats, shown, swap);
+
+  const attackerSide: Side = swap ? 1 : 0;
+  const defenderSide: Side = swap ? 0 : 1;
+  const result: FightResult = {
+    attackerWon: summary.outcome.winner === attackerSide,
+    retreated: summary.outcome.retreated !== null,
+    attackerArmy: summary.survivors[attackerSide],
+    defenderArmy: summary.survivors[defenderSide],
+    attackerXp: summary.xp[attackerSide],
+    defenderXp: summary.xp[defenderSide],
+  };
+  raiseDead(
+    ctx,
+    result.attackerWon ? attacker : defender,
+    summary.slain[result.attackerWon ? defenderSide : attackerSide],
+    summary,
+  );
+  return result;
+}
+
+/** Charnel pit: a winning hero raises tier-1 troops from the slain. */
+function raiseDead(ctx: Context, winner: Combatant, slain: number, summary: BattleSummary): void {
+  const { content, game } = ctx;
+  if (!winner.hero || winner.owner === null || summary.outcome.retreated !== null) return;
+  const owned = castles(game.state, winner.owner);
+  const raising = owned.flatMap((c) =>
+    content.buildings
+      .filter((b) => b.raiseDead && c.built[b.id])
+      .map((b) => ({ c, pct: b.raiseDead })),
+  );
+  const best = raising.sort((a, b) => b.pct - a.pct)[0];
+  if (!best) return;
+  const raised = Math.floor((slain * best.pct) / 100);
+  const unitId = content.factions[best.c.faction]?.units[0];
+  const unit = unitId ? content.units[unitId] : undefined;
+  if (!unit || raised <= 0) return;
+  const army = summary.outcome.winner === 0 ? summary.survivors[0] : summary.survivors[1];
+  if (!addTroops(army, unit.id, raised)) return;
+  game.log(`${winner.hero.name} raises ${raised} ${lower(unit.name)} from the fallen.`);
+  if (ctx.session.isLocal(game.state, winner.owner))
+    ctx.ui.toast(`${raised} ${lower(unit.name)} rise to join you`);
+}
+
+async function runBattle(
+  ctx: Context,
+  battle: BattleState,
+  seats: [Seat, Seat],
+  shown: boolean,
+  defending: boolean,
+): Promise<BattleSummary> {
+  const remote = seats.includes("remote");
+  const fx = shown
+    ? remote
+      ? broadcastPresenter(ctx, ctx.battleView)
+      : ctx.battleView
+    : instantPresenter;
+  const run: Run = { ctx, battle, seats, remoteAuto: [false, false], fx, shown };
+
+  if (shown) {
+    ctx.battle.open(battle, "local");
+    ctx.battle.say(
+      defending
+        ? "You are attacked! Defend your army."
+        : "Battle begins. Click a hex to move, an enemy to attack.",
+    );
+  }
+  if (remote) ctx.net.send({ t: "battle-open", battle });
+
+  while (!battle.outcome) {
+    beginRound(ctx.content, battle);
+    for (
+      let stack = takeNextStack(battle);
+      stack && !battle.outcome;
+      stack = takeNextStack(battle)
+    ) {
+      publish(run);
+      await stackTurn(run, stack);
+    }
+    if (battle.round > MAX_ROUNDS && !battle.outcome)
+      battle.outcome = { winner: 1, retreated: null };
+  }
+  battle.current = null;
+  publish(run);
+
+  const summary = summarize(ctx.content, battle);
+  if (shown) {
+    ctx.battle.summary = summary;
+    const localSides = ([0, 1] as const).filter((s) => seats[s] === "local");
+    const report = resultReport(
+      ctx,
+      battle,
+      summary,
+      localSides.length === 2 ? null : (localSides[0] ?? 0),
+    );
+    if (remote) {
+      const remoteSide = seats.indexOf("remote") as Side;
+      const theirs = resultReport(ctx, battle, summary, remoteSide);
+      ctx.net.send({ t: "battle-close", title: theirs.title, lines: theirs.lines });
+    }
+    await ctx.ui.choose({
+      title: report.title,
+      body: report.lines,
+      choices: [{ label: "Continue", tone: "primary" }],
+    });
+    ctx.battle.close();
+  }
+  return summary;
+}
+
+/** Keeps the local view and, online, the other player's mirror up to date. */
+function publish(run: Run): void {
+  if (run.shown) run.ctx.battle.commit();
+  if (run.seats.includes("remote"))
+    run.ctx.net.send({ t: "battle-state", battle: run.battle, message: run.ctx.battle.message });
+}
+
+function say(run: Run, text: string): void {
+  if (!run.shown) return;
+  run.ctx.battle.say(text);
+}
+
+async function stackTurn(run: Run, stack: BattleStack): Promise<void> {
+  const { ctx, battle } = run;
+  for (;;) {
+    let action = await decide(run, stack);
+    if (action.type === "cast") {
+      await performCast(run, stack.side, action.spell, action.target);
+      if (battle.outcome) return;
+      publish(run);
+      continue; // casting is the hero's act; the stack still takes its turn
+    }
+    if (action.type === "auto") {
+      if (run.seats[stack.side] === "local") ctx.battle.auto = true;
+      else run.remoteAuto[stack.side] = true;
+      action = chooseAction(ctx.content, battle, stack);
+    }
+    await perform(run, stack, action);
+    return;
+  }
+}
+
+async function decide(run: Run, stack: BattleStack): Promise<BattleAction> {
+  const { ctx, battle } = run;
+  const seat = run.seats[stack.side];
+  if (seat === "local" && !ctx.battle.auto) {
+    const unit = unitOf(ctx.content, stack);
+    say(run, `${unit.name} (${stack.count}) — your move.`);
+    return ctx.battle.requestInput(stack.id);
+  }
+  if (seat === "remote" && !run.remoteAuto[stack.side] && ctx.net.open) {
+    remoteAction = deferred();
+    const pending = remoteAction.promise;
+    ctx.net.send({ t: "battle-turn", stack: stack.id });
+    say(
+      run,
+      `Waiting for ${sideName(ctx, battle.sides[stack.side])} to command the ${lower(unitOf(ctx.content, stack).name)}…`,
+    );
+    const action = await pending;
+    if (action) return action;
+    run.remoteAuto[stack.side] = true;
+  }
+  if (run.shown) await run.fx.pause(220);
+  return (
+    chooseSpell(ctx.content, battle, stack.side, Math.random) ??
+    chooseAction(ctx.content, battle, stack)
+  );
+}
+
+async function perform(run: Run, stack: BattleStack, action: BattleAction): Promise<void> {
+  const { ctx, battle } = run;
+  switch (action.type) {
+    case "move":
+      await moveStack(run, stack, hexKey(battle.columns, action.col, action.row));
+      return;
+    case "melee": {
+      const target = stackById(battle, action.target);
+      if (!target || target.count <= 0) return;
+      const reach = reachableHexes(ctx.content, battle, stack);
+      if (!attackHexes(battle, reach, stack, target).includes(action.from)) return;
+      await moveStack(run, stack, action.from);
+      await exchange(run, stack, target, false);
+      if (target.count > 0 && target.retaliations > 0 && stack.count > 0 && !battle.outcome) {
+        target.retaliations--;
+        await exchange(run, target, stack, false);
+      }
+      return;
+    }
+    case "shoot": {
+      const target = stackById(battle, action.target);
+      if (target && target.count > 0 && canShoot(ctx.content, battle, stack))
+        await exchange(run, stack, target, true);
+      return;
+    }
+    case "wait":
+      if (!stack.waited) {
+        stack.waited = true;
+        battle.queue.push(stack.id);
+      }
+      return;
+    case "defend":
+      stack.defending = true;
+      say(run, `${unitOf(ctx.content, stack).name} take a defensive stance.`);
+      return;
+    case "retreat":
+      retreat(battle, stack.side);
+      return;
+    case "cast":
+    case "auto":
+      return;
+  }
+}
+
+async function moveStack(run: Run, stack: BattleStack, target: number): Promise<void> {
+  const { battle } = run;
+  if (target === hexKey(battle.columns, stack.col, stack.row)) return;
+  const path = pathWithin(battle, reachableHexes(run.ctx.content, battle, stack), target);
+  if (!path.length) return;
+  await run.fx.move(stack, path);
+  const end = path[path.length - 1];
+  if (end) Object.assign(stack, { col: end.col, row: end.row });
+}
+
+async function exchange(
+  run: Run,
+  attacker: BattleStack,
+  target: BattleStack,
+  ranged: boolean,
+): Promise<void> {
+  const { ctx, battle } = run;
+  await run.fx.attack(attacker, target, ranged);
+  const result = strike(ctx.content, battle, attacker, target, ranged, Math.random);
+  const a = unitOf(ctx.content, attacker);
+  const t = unitOf(ctx.content, target);
+  say(
+    run,
+    `${a.name} ${ranged ? "shoot" : "strike"} for ${result.damage} damage${result.killed ? `; ${result.killed} ${lower(t.name)} perish` : ""}.`,
+  );
+  publish(run);
+  await run.fx.impact(result);
+}
+
+async function performCast(run: Run, side: Side, spellId: string, targetId: number): Promise<void> {
+  const { ctx, battle } = run;
+  const target = stackById(battle, targetId);
+  const hero = battle.sides[side].hero;
+  const spell = ctx.content.spells[spellId];
+  if (!target || !hero || !spell || battle.spellCast[side] || hero.mana < spell.manaCost) return;
+  if (!isValidSpellTarget(ctx.content, side, spellId, target)) return;
+  const result = castSpell(ctx.content, battle, side, spellId, target);
+  const t = lower(unitOf(ctx.content, target).name);
+  say(
+    run,
+    spell.effect === "damage"
+      ? `${hero.name} casts ${spell.name}: ${result.amount} damage${result.killed ? `; ${result.killed} perish` : ""}.`
+      : spell.effect === "heal"
+        ? `${hero.name} casts ${spell.name} on the ${t} (+${result.amount} health).`
+        : `${hero.name} casts ${spell.name} on the ${t}.`,
+  );
+  publish(run);
+  await run.fx.spell(result);
+}
+
+/** Plays animations here and sends them to the other player's mirror. */
+function broadcastPresenter(ctx: Context, local: BattlePresenter): BattlePresenter {
+  const send = (fx: BattleFx) => ctx.net.send({ t: "battle-fx", fx });
+  return {
+    move: (stack, path) => {
+      send({ kind: "move", stack: stack.id, path });
+      return local.move(stack, path);
+    },
+    attack: (attacker, target, ranged) => {
+      send({ kind: "attack", attacker: attacker.id, target: target.id, ranged });
+      return local.attack(attacker, target, ranged);
+    },
+    impact: (result) => {
+      send({ kind: "impact", result });
+      return local.impact(result);
+    },
+    spell: (result) => {
+      send({ kind: "spell", result });
+      return local.spell(result);
+    },
+    pause: (ms) => local.pause(ms),
+  };
+}
+
+/** Title and lines of the result screen; `side` is the player reading it, null for both. */
+function resultReport(
+  ctx: Context,
+  battle: BattleState,
+  summary: BattleSummary,
+  side: Side | null,
+): { title: string; lines: string[] } {
+  const losses = (s: Side) => summary.losses[s].join(", ") || "none";
+  if (side === null) {
+    const w = summary.outcome.winner;
+    const who = (s: Side) => sideName(ctx, battle.sides[s]);
+    return {
+      title: `${who(w)} win${battle.sides[w].kind === "creatures" ? "" : "s"}`,
+      lines: [`${who(0)} lose ${losses(0)}.`, `${who(1)} lose ${losses(1)}.`],
+    };
+  }
+  const won = summary.outcome.winner === side;
+  const enemy: Side = side === 0 ? 1 : 0;
+  const xp =
+    summary.xp[side] + (battle.sides[enemy].hero ? ctx.content.rules.heroBattleXpBonus : 0);
+  return {
+    title: summary.outcome.retreated === side ? "Retreat" : won ? "Victory" : "Defeat",
+    lines: [
+      `Your losses: ${losses(side)}.`,
+      `Enemy losses: ${losses(enemy)}.`,
+      ...(won ? [`Experience gained: ${xp}.`] : []),
+    ],
+  };
+}
+
+/** For the battle screen: the action a click on a hex would trigger for the current stack. */
+export function planAt(
+  ctx: Context,
+  col: number,
+  row: number,
+  pointer: { x: number; y: number },
+  hexCenter: (col: number, row: number) => { x: number; y: number },
+  pendingSpell: string | null,
+): BattleAction | null {
+  const battle = ctx.battle.state;
+  const stack = battle ? currentStack(battle) : undefined;
+  if (!battle || !stack || ctx.battle.awaiting !== stack.id) return null;
+  const target = battle.stacks.find((s) => s.count > 0 && s.col === col && s.row === row);
+  if (pendingSpell) {
+    return target && isValidSpellTarget(ctx.content, stack.side, pendingSpell, target)
+      ? { type: "cast", spell: pendingSpell, target: target.id }
+      : null;
+  }
+  const reach = reachableHexes(ctx.content, battle, stack);
+  if (target && target.side !== stack.side) {
+    if (canShoot(ctx.content, battle, stack)) return { type: "shoot", target: target.id };
+    // Strike from the free neighbouring hex closest to the pointer.
+    let best: number | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const k of attackHexes(battle, reach, stack, target)) {
+      const c = hexCenter(k % battle.columns, Math.floor(k / battle.columns));
+      const d = Math.hypot(c.x - pointer.x, c.y - pointer.y);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = k;
+      }
+    }
+    return best === null ? null : { type: "melee", target: target.id, from: best };
+  }
+  if (!target && reach.has(hexKey(battle.columns, col, row))) return { type: "move", col, row };
+  return null;
+}

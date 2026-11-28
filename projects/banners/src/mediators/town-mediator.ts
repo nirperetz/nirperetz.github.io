@@ -1,0 +1,194 @@
+import type { Context } from "../controller/context";
+import {
+  affordableRecruits,
+  buildBlocker,
+  buildingById,
+  buildingName,
+  canTrade,
+  dailyIncome,
+  dwellingUnit,
+  type Trade,
+  townBuildings,
+} from "../model/rules/economy";
+import { isHeroInCastle } from "../model/rules/world";
+import type { Castle } from "../model/state";
+import { paintTown } from "../view/art/town";
+import type { AssetStore } from "../view/assets";
+import { unitStats } from "../view/format";
+import type { BuildingOption, BuildingStatus, TownView } from "../view/screens/town-view";
+import { crestOf, frameScheduler, isTyping, slotsOf } from "./present";
+
+/** Opens a town, renders it from the model and turns its buttons into intents. */
+export class TownMediator {
+  readonly #ctx: Context;
+  readonly #view: TownView;
+  readonly #host: HTMLElement;
+  readonly #assets: AssetStore;
+  #castle: Castle | null = null;
+  #panorama: { key: string; canvas: HTMLCanvasElement } | null = null;
+
+  constructor(ctx: Context, view: TownView, host: HTMLElement, assets: AssetStore) {
+    this.#ctx = ctx;
+    this.#view = view;
+    this.#host = host;
+    this.#assets = assets;
+    const render = frameScheduler(() => this.#render());
+    ctx.game.changed.add(() => {
+      if (this.#castle) render();
+    });
+    ctx.game.loaded.add(() => this.close());
+    const castle = () => this.#castle as Castle;
+    view.close.add(() => this.close());
+    view.recruit.add(
+      ({ tier, count }) => void ctx.bus.dispatch("town/recruit", { castle: castle(), tier, count }),
+    );
+    view.build.add(
+      (building) => void ctx.bus.dispatch("town/build", { castle: castle(), building }),
+    );
+    view.trade.add((trade) => void ctx.bus.dispatch("town/trade", { castle: castle(), trade }));
+    view.hire.add(() => void ctx.bus.dispatch("town/hire", { castle: castle() }));
+    view.garrisonToHero.add(
+      () => void ctx.bus.dispatch("town/garrison-to-hero", { castle: castle() }),
+    );
+    view.heroToGarrison.add(
+      () => void ctx.bus.dispatch("town/hero-to-garrison", { castle: castle() }),
+    );
+    document.addEventListener("keydown", (e) => {
+      if (this.#castle && e.key === "Escape" && !isTyping(e) && !document.querySelector(".scrim"))
+        this.close();
+    });
+  }
+
+  get isOpen(): boolean {
+    return this.#castle !== null;
+  }
+
+  open(castle: Castle): void {
+    this.#castle = castle;
+    this.#render();
+    if (!this.#view.el.isConnected) this.#host.appendChild(this.#view.el);
+  }
+
+  close(): void {
+    if (!this.#castle) return;
+    this.#castle = null;
+    this.#view.el.remove();
+    this.#ctx.game.commit();
+  }
+
+  #panoramaFor(castle: Castle): HTMLCanvasElement {
+    const { content } = this.#ctx;
+    const key = `${castle.faction}:${Object.keys(castle.built).sort().join(",")}`;
+    if (this.#panorama?.key === key) return this.#panorama.canvas;
+    const faction = content.factions[castle.faction];
+    const look = faction?.town ?? {
+      background: null,
+      showWall: true,
+      showKeep: true,
+      slots: {},
+      images: {},
+    };
+    const canvas = paintTown({
+      built: castle.built,
+      style: faction?.townStyle ?? "stone",
+      look,
+      uniques: townBuildings(content, castle).filter((b) => b.faction),
+      backdrop: this.#assets.image(look.background),
+      images: Object.fromEntries(
+        Object.entries(look.images).map(([id, src]) => [id, this.#assets.image(src)]),
+      ),
+    });
+    this.#panorama = { key, canvas };
+    return canvas;
+  }
+
+  #render(): void {
+    const castle = this.#castle;
+    const state = this.#ctx.game.maybeState;
+    if (!castle || !state || castle.owner === null) return;
+    const { content, session } = this.#ctx;
+    const owner = castle.owner;
+    const purse = state.resources[owner];
+    const hero = state.heroes[owner];
+    const visiting = isHeroInCastle(hero, castle) ? hero : null;
+    const faction = content.factions[castle.faction];
+    const market = townBuildings(content, castle).some((b) => b.market && castle.built[b.id]);
+    const { sell5For, buy5For } = content.rules.market;
+    const trades: { trade: Trade; label: string }[] = [
+      { trade: "sellWood", label: `Sell 5 wood → ${sell5For} gold` },
+      { trade: "sellOre", label: `Sell 5 ore → ${sell5For} gold` },
+      { trade: "buyWood", label: `Buy 5 wood ← ${buy5For} gold` },
+      { trade: "buyOre", label: `Buy 5 ore ← ${buy5For} gold` },
+    ];
+
+    this.#view.render({
+      name: castle.name,
+      faction: faction?.name ?? "",
+      crest: crestOf(content, castle.faction),
+      panorama: this.#panoramaFor(castle),
+      visitor: visiting?.name ?? null,
+      income: dailyIncome(content, state, owner).gold,
+      builtToday: castle.builtToday,
+      purse,
+      icons: content.rules.resourceIcons,
+      recruits: (faction?.units ?? []).flatMap((_, tier) => {
+        const unit = content.units[dwellingUnit(content, castle, tier)];
+        if (!unit || !castle.built[`d${tier}`]) return [];
+        return [
+          {
+            tier,
+            name: unit.name,
+            dwelling: faction?.dwellings[tier] ?? "",
+            icon: unit.icon,
+            stats: unitStats(unit),
+            price: unit.cost,
+            available: castle.available[tier] ?? 0,
+            affordable: affordableRecruits(content, state, castle, tier),
+            traits: [unit.shots ? "Ranged" : null, unit.regenerates ? "Regenerates" : null].filter(
+              (t): t is string => t !== null,
+            ),
+          },
+        ];
+      }),
+      buildings: townBuildings(content, castle).map((b): BuildingOption => {
+        const blocker = buildBlocker(state, castle, b);
+        const requirement = b.requires ? buildingById(content, b.requires) : undefined;
+        const status: BuildingStatus =
+          blocker === "built"
+            ? "built"
+            : blocker === "builtToday"
+              ? "builtToday"
+              : blocker === "requires"
+                ? "requires"
+                : blocker === "cost"
+                  ? "cost"
+                  : "available";
+        const tierUnit =
+          b.tier !== null ? content.units[dwellingUnit(content, castle, b.tier)] : undefined;
+        return {
+          id: b.id,
+          name: buildingName(content, castle, b),
+          description: tierUnit
+            ? `Houses ${tierUnit.name.toLowerCase()} · +${tierUnit.growth} a week`
+            : b.description,
+          icon: b.icon,
+          price: b.cost,
+          status,
+          requirement: requirement ? buildingName(content, castle, requirement) : null,
+          unique: !!b.faction,
+        };
+      }),
+      market: market
+        ? trades.map((t) => ({ ...t, enabled: canTrade(content, purse, t.trade) }))
+        : null,
+      garrison: slotsOf(content, castle.garrison),
+      heroArmy: visiting ? slotsOf(content, visiting.army) : null,
+      hire: hero
+        ? null
+        : { price: content.rules.heroHireCost, enabled: purse.gold >= content.rules.heroHireCost },
+      canTakeGarrison: !!visiting && castle.garrison.some(Boolean),
+      canLeaveArmy: !!visiting && visiting.army.some(Boolean),
+      interactive: session.isLocal(state, owner) && session.isMyTurn(state),
+    });
+  }
+}

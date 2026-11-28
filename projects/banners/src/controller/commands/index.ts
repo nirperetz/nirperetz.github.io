@@ -1,0 +1,37 @@
+import type { CommandBus } from "../command-bus";
+import { travel } from "./adventure";
+import { act, toggleAuto } from "./battle";
+import { resumeGame, startGame } from "./game";
+import { hostGame, joinGame } from "./online";
+import {
+  build,
+  dismissStack,
+  garrisonToHero,
+  heroToGarrison,
+  hireHero,
+  learnSkill,
+  recruit,
+  trade,
+} from "./town";
+import { endTurn } from "./turns";
+
+/** The command map: one place that says which code answers which intent. */
+export function mapCommands(bus: CommandBus): void {
+  bus
+    .map("game/start", startGame)
+    .map("game/resume", resumeGame)
+    .map("online/host", hostGame)
+    .map("online/join", joinGame)
+    .map("hero/travel", travel)
+    .map("hero/learn", learnSkill)
+    .map("hero/dismiss", dismissStack)
+    .map("turn/end", endTurn)
+    .map("town/recruit", recruit)
+    .map("town/build", build)
+    .map("town/trade", trade)
+    .map("town/hire", hireHero)
+    .map("town/garrison-to-hero", garrisonToHero)
+    .map("town/hero-to-garrison", heroToGarrison)
+    .map("battle/act", act)
+    .map("battle/auto", toggleAuto);
+}

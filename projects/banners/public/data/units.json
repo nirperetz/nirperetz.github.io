@@ -1,0 +1,1694 @@
+{
+  "militia": {
+    "name": "Militia",
+    "attack": 2,
+    "defense": 1,
+    "minDamage": 1,
+    "maxDamage": 2,
+    "hp": 4,
+    "speed": 4,
+    "shots": 0,
+    "cost": 30,
+    "growth": 12,
+    "sprite": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#8a6a3a",
+      "hose": "#5a4630",
+      "weapon": "fork",
+      "scale": 0.82,
+      "cap": "#c9a45a"
+    },
+    "animation": {
+      "sheet": "assets/units/militia.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/militia.png"
+  },
+  "bowman": {
+    "name": "Bowmen",
+    "attack": 5,
+    "defense": 3,
+    "minDamage": 2,
+    "maxDamage": 3,
+    "hp": 10,
+    "speed": 4,
+    "shots": 12,
+    "cost": 150,
+    "growth": 8,
+    "sprite": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#3f7a3a",
+      "hose": "#4a3a28",
+      "hood": "#3f7a3a",
+      "quiver": true,
+      "weapon": "bow",
+      "scale": 0.86
+    },
+    "animation": {
+      "sheet": "assets/units/bowman.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/bowman.png"
+  },
+  "pikeman": {
+    "name": "Pikemen",
+    "attack": 5,
+    "defense": 9,
+    "minDamage": 3,
+    "maxDamage": 4,
+    "hp": 15,
+    "speed": 4,
+    "shots": 0,
+    "cost": 200,
+    "growth": 6,
+    "sprite": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6f7d8c",
+      "mail": true,
+      "tabard": "#2f5fa8",
+      "charge": "fleur",
+      "chargeColor": "#e2bd57",
+      "helm": "#c9d0d8",
+      "helmType": "kettle",
+      "weapon": "pike",
+      "scale": 0.9
+    },
+    "animation": {
+      "sheet": "assets/units/pikeman.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/pikeman.png"
+  },
+  "sword": {
+    "name": "Swordsmen",
+    "attack": 7,
+    "defense": 9,
+    "minDamage": 4,
+    "maxDamage": 6,
+    "hp": 25,
+    "speed": 5,
+    "shots": 0,
+    "cost": 250,
+    "growth": 4,
+    "sprite": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#2f5fa8",
+      "mail": true,
+      "tabard": "#2f5fa8",
+      "charge": "fleur",
+      "chargeColor": "#e2bd57",
+      "helm": "#c9d0d8",
+      "helmType": "nasal",
+      "shield": "#2f5fa8",
+      "shieldCharge": "cross",
+      "beard": "#6b4a2a",
+      "weapon": "sword",
+      "scale": 0.95
+    },
+    "animation": {
+      "sheet": "assets/units/sword.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/sword.png"
+  },
+  "lancer": {
+    "name": "Lancers",
+    "attack": 10,
+    "defense": 9,
+    "minDamage": 5,
+    "maxDamage": 10,
+    "hp": 40,
+    "speed": 7,
+    "shots": 0,
+    "cost": 300,
+    "growth": 3,
+    "sprite": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#2f5fa8",
+      "mail": true,
+      "tabard": "#2f5fa8",
+      "helm": "#c9d0d8",
+      "helmType": "great",
+      "crest": "#c23a2e",
+      "mount": "horse",
+      "mountColor": "#8a5a32",
+      "caparison": "#2f5fa8",
+      "trim": "#e2bd57",
+      "charge": "fleur",
+      "chargeColor": "#e2bd57",
+      "weapon": "lance",
+      "scale": 1
+    },
+    "animation": {
+      "sheet": "assets/units/lancer.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2563,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/lancer.png"
+  },
+  "templar": {
+    "name": "Templars",
+    "attack": 11,
+    "defense": 12,
+    "minDamage": 10,
+    "maxDamage": 20,
+    "hp": 50,
+    "speed": 6,
+    "shots": 0,
+    "cost": 600,
+    "growth": 2,
+    "sprite": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#efe9dc",
+      "mail": true,
+      "tabard": "#efe9dc",
+      "charge": "cross",
+      "chargeColor": "#b8262b",
+      "helm": "#d9d9d9",
+      "helmType": "great",
+      "trim": "#e3c25a",
+      "crest": "#b8262b",
+      "shield": "#efe9dc",
+      "shieldCharge": "cross",
+      "cape": "#b8262b",
+      "weapon": "sword",
+      "scale": 1.12
+    },
+    "animation": {
+      "sheet": "assets/units/templar.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2499,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/templar.png"
+  },
+  "goblin": {
+    "name": "Goblins",
+    "attack": 3,
+    "defense": 1,
+    "minDamage": 1,
+    "maxDamage": 2,
+    "hp": 3,
+    "speed": 6,
+    "shots": 0,
+    "cost": 40,
+    "growth": 10,
+    "sprite": null,
+    "look": {
+      "skin": "#7fb04a",
+      "body": "#6b4a2a",
+      "fur": "#8a6a4a",
+      "ears": true,
+      "weapon": "spear",
+      "scale": 0.72
+    },
+    "animation": {
+      "sheet": "assets/units/goblin.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/goblin.png"
+  },
+  "slinger": {
+    "name": "Slingers",
+    "attack": 4,
+    "defense": 2,
+    "minDamage": 2,
+    "maxDamage": 3,
+    "hp": 8,
+    "speed": 4,
+    "shots": 8,
+    "cost": 130,
+    "growth": 8,
+    "sprite": null,
+    "look": {
+      "skin": "#8fa45a",
+      "body": "#5b4636",
+      "hose": "#3f3226",
+      "hood": "#5b4636",
+      "ears": true,
+      "weapon": "sling",
+      "scale": 0.86
+    },
+    "animation": {
+      "sheet": "assets/units/slinger.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/slinger.png"
+  },
+  "wolfrider": {
+    "name": "Wolf riders",
+    "attack": 6,
+    "defense": 2,
+    "minDamage": 2,
+    "maxDamage": 5,
+    "hp": 20,
+    "speed": 8,
+    "shots": 0,
+    "cost": 200,
+    "growth": 5,
+    "sprite": null,
+    "look": {
+      "skin": "#7fb04a",
+      "body": "#6b4a2a",
+      "fur": "#5a4a3a",
+      "ears": true,
+      "mount": "wolf",
+      "mountColor": "#7d7f86",
+      "weapon": "spear",
+      "scale": 0.86
+    },
+    "animation": {
+      "sheet": "assets/units/wolfrider.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.0804,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/wolfrider.png"
+  },
+  "ogre": {
+    "name": "Ogres",
+    "attack": 9,
+    "defense": 5,
+    "minDamage": 4,
+    "maxDamage": 6,
+    "hp": 40,
+    "speed": 4,
+    "shots": 0,
+    "cost": 300,
+    "growth": 4,
+    "sprite": null,
+    "look": {
+      "skin": "#c9a36a",
+      "body": "#7a5a3a",
+      "fur": "#a08060",
+      "beard": "#4a3020",
+      "bulky": true,
+      "weapon": "club",
+      "scale": 1.22
+    },
+    "animation": {
+      "sheet": "assets/units/ogre.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.3615,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/ogre.png"
+  },
+  "troll": {
+    "name": "Trolls",
+    "attack": 10,
+    "defense": 5,
+    "minDamage": 5,
+    "maxDamage": 7,
+    "hp": 40,
+    "speed": 5,
+    "shots": 8,
+    "cost": 500,
+    "growth": 3,
+    "regenerates": true,
+    "sprite": null,
+    "look": {
+      "skin": "#7f9a86",
+      "body": "#4d5d50",
+      "beard": "#3d4d40",
+      "bulky": true,
+      "weapon": "rock",
+      "scale": 1.22
+    },
+    "animation": {
+      "sheet": "assets/units/troll.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.3615,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/troll.png"
+  },
+  "cyclops": {
+    "name": "Cyclopes",
+    "attack": 12,
+    "defense": 9,
+    "minDamage": 12,
+    "maxDamage": 24,
+    "hp": 80,
+    "speed": 5,
+    "shots": 0,
+    "cost": 750,
+    "growth": 2,
+    "sprite": null,
+    "look": {
+      "skin": "#b89470",
+      "body": "#5a4030",
+      "fur": "#6a5040",
+      "oneEye": true,
+      "bulky": true,
+      "weapon": "club",
+      "scale": 1.45
+    },
+    "animation": {
+      "sheet": "assets/units/cyclops.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.6182,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/cyclops.png"
+  },
+  "levy": {
+    "name": "Levy",
+    "attack": 2,
+    "defense": 2,
+    "minDamage": 1,
+    "maxDamage": 3,
+    "hp": 5,
+    "speed": 4,
+    "shots": 0,
+    "cost": 35,
+    "growth": 12,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/levy.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#8a6a3a",
+      "weapon": "spear",
+      "scale": 0.84
+    },
+    "icon": "assets/icons/units/levy.png"
+  },
+  "ranger": {
+    "name": "Rangers",
+    "attack": 6,
+    "defense": 3,
+    "minDamage": 2,
+    "maxDamage": 4,
+    "hp": 10,
+    "speed": 5,
+    "shots": 10,
+    "cost": 160,
+    "growth": 8,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/ranger.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#3f6b2a",
+      "weapon": "bow",
+      "scale": 0.86,
+      "hood": "#2f5a24"
+    },
+    "icon": "assets/icons/units/ranger.png"
+  },
+  "huscarl": {
+    "name": "Huscarls",
+    "attack": 7,
+    "defense": 6,
+    "minDamage": 3,
+    "maxDamage": 5,
+    "hp": 18,
+    "speed": 5,
+    "shots": 0,
+    "cost": 220,
+    "growth": 6,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/huscarl.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6f7d8c",
+      "weapon": "club",
+      "helm": "#c9d0d8",
+      "scale": 0.92
+    },
+    "icon": "assets/icons/units/huscarl.png"
+  },
+  "manatarms": {
+    "name": "Men-at-arms",
+    "attack": 8,
+    "defense": 10,
+    "minDamage": 4,
+    "maxDamage": 6,
+    "hp": 28,
+    "speed": 5,
+    "shots": 0,
+    "cost": 280,
+    "growth": 4,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/manatarms.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.0714,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6f7d8c",
+      "mail": true,
+      "helm": "#c9d0d8",
+      "helmType": "great",
+      "weapon": "sword",
+      "shield": "#3f6b2a",
+      "scale": 0.96
+    },
+    "icon": "assets/icons/units/manatarms.png"
+  },
+  "hammerguard": {
+    "name": "Hammerguard",
+    "attack": 10,
+    "defense": 10,
+    "minDamage": 6,
+    "maxDamage": 10,
+    "hp": 40,
+    "speed": 4,
+    "shots": 0,
+    "cost": 380,
+    "growth": 3,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/hammerguard.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.116,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#7a5a3a",
+      "beard": "#6b4a2a",
+      "weapon": "club",
+      "bulky": true,
+      "scale": 1
+    },
+    "icon": "assets/icons/units/hammerguard.png"
+  },
+  "hedgewizard": {
+    "name": "Hedge wizards",
+    "attack": 12,
+    "defense": 8,
+    "minDamage": 10,
+    "maxDamage": 16,
+    "hp": 40,
+    "speed": 6,
+    "shots": 6,
+    "cost": 650,
+    "growth": 2,
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/hedgewizard.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.1718,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "cast": {
+          "row": 4,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 5,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 7,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#6a3a8a",
+      "beard": "#ddd",
+      "weapon": "staff",
+      "scale": 1.05,
+      "wizardHat": "#5a2a7a",
+      "robe": "#6a3a8a",
+      "trim": "#e8d48a"
+    },
+    "icon": "assets/icons/units/hedgewizard.png"
+  },
+  "skeleton": {
+    "name": "Skeletons",
+    "attack": 4,
+    "defense": 3,
+    "minDamage": 1,
+    "maxDamage": 3,
+    "hp": 4,
+    "speed": 4,
+    "shots": 0,
+    "cost": 50,
+    "growth": 10,
+    "look": {
+      "skull": true,
+      "ribs": true,
+      "skin": "#e8e2cc",
+      "eyeGlow": "#7cff8a",
+      "weapon": "sword",
+      "shield": "#4a4652",
+      "shieldCharge": "skull",
+      "chargeColor": "#e8e2cc",
+      "scale": 0.86
+    },
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/skeleton.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/skeleton.png"
+  },
+  "zombie": {
+    "name": "Zombies",
+    "attack": 5,
+    "defense": 2,
+    "minDamage": 2,
+    "maxDamage": 3,
+    "hp": 15,
+    "speed": 3,
+    "shots": 0,
+    "cost": 100,
+    "growth": 7,
+    "look": {
+      "skin": "#93a87c",
+      "body": "#5a5848",
+      "hose": "#3e3c30",
+      "rags": true,
+      "shamble": true,
+      "hair": "#3a3a2a",
+      "eyeGlow": "#e8e070",
+      "weapon": "claws",
+      "scale": 0.92
+    },
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/zombie.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/zombie.png"
+  },
+  "ghost": {
+    "name": "Ghosts",
+    "attack": 6,
+    "defense": 6,
+    "minDamage": 3,
+    "maxDamage": 5,
+    "hp": 18,
+    "speed": 7,
+    "shots": 0,
+    "cost": 200,
+    "growth": 5,
+    "look": {
+      "ghost": true,
+      "skin": "#dff2f2",
+      "body": "#bfe0e6",
+      "hood": "#a9d0d8",
+      "eyeGlow": "#7cff8a",
+      "weapon": "claws",
+      "scale": 0.95
+    },
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/ghost.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.069,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/ghost.png"
+  },
+  "vampire": {
+    "name": "Vampires",
+    "attack": 9,
+    "defense": 7,
+    "minDamage": 5,
+    "maxDamage": 8,
+    "hp": 30,
+    "speed": 7,
+    "shots": 0,
+    "cost": 400,
+    "growth": 4,
+    "regenerates": true,
+    "look": {
+      "skin": "#e6dde6",
+      "body": "#2a1a2a",
+      "hose": "#1a121a",
+      "cape": "#7a1020",
+      "collar": "#7a1020",
+      "hair": "#1a1018",
+      "eyeGlow": "#ff3030",
+      "weapon": "sword",
+      "scale": 1
+    },
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/vampire.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.116,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/vampire.png"
+  },
+  "lich": {
+    "name": "Liches",
+    "attack": 10,
+    "defense": 8,
+    "minDamage": 8,
+    "maxDamage": 12,
+    "hp": 35,
+    "speed": 6,
+    "shots": 10,
+    "cost": 650,
+    "growth": 3,
+    "look": {
+      "skull": true,
+      "skin": "#dcd4bc",
+      "body": "#3a2a4a",
+      "robe": "#3a2a4a",
+      "trim": "#c9a23a",
+      "hood": "#2a1a3a",
+      "eyeGlow": "#7cff8a",
+      "weapon": "staff",
+      "scale": 1.05
+    },
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/lich.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.1718,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "cast": {
+          "row": 4,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 5,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 7,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/lich.png"
+  },
+  "deathknight": {
+    "name": "Death knights",
+    "attack": 14,
+    "defense": 12,
+    "minDamage": 15,
+    "maxDamage": 25,
+    "hp": 90,
+    "speed": 8,
+    "shots": 0,
+    "cost": 1000,
+    "growth": 2,
+    "look": {
+      "skin": "#d8d0dc",
+      "body": "#2a2a33",
+      "mail": true,
+      "tabard": "#1a1a22",
+      "charge": "skull",
+      "chargeColor": "#c9c2b2",
+      "helm": "#4a4a55",
+      "helmType": "great",
+      "crest": "#5aff7a",
+      "mount": "bonehorse",
+      "mane": "#7cff8a",
+      "eyeGlow": "#7cff8a",
+      "caparison": "#1a1a22",
+      "trim": "#7cff8a",
+      "weapon": "scythe",
+      "scale": 1.05
+    },
+    "sprite": null,
+    "animation": {
+      "sheet": "assets/units/deathknight.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.3191,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/deathknight.png"
+  }
+}
