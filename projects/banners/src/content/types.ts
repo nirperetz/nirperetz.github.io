@@ -80,7 +80,8 @@ export interface Heraldry {
   tincture: string;
 }
 
-export type TownStyle = "stone" | "rough" | "grave";
+export const TOWN_STYLES = ["stone", "rough", "grave", "frost"] as const;
+export type TownStyle = (typeof TOWN_STYLES)[number];
 
 /** [x, y, scale] in the 720 × 300 town panorama. */
 export type TownSlot = [number, number, number];

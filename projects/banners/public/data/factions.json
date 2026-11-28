@@ -115,7 +115,7 @@
     }
   },
   "free": {
-    "name": "Free Company (test art)",
+    "name": "Free Company",
     "units": [
       "levy",
       "ranger",
@@ -162,26 +162,10 @@
     ],
     "skillTree": "default",
     "town": {
-      "background": "assets/test/town.jpg",
-      "showWall": false,
-      "showKeep": false,
-      "slots": {
-        "guild": [
-          118,
-          300,
-          0.8
-        ],
-        "guild2": [
-          118,
-          300,
-          0.8
-        ],
-        "hall": [
-          600,
-          300,
-          0.8
-        ]
-      },
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
       "images": {}
     }
   },
@@ -232,6 +216,62 @@
     "heroes": [
       "malachar",
       "ilsabet"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
+  },
+  "frost": {
+    "name": "Frostmark",
+    "units": [
+      "thrall",
+      "huntress",
+      "shieldmaiden",
+      "bearrider",
+      "berserker",
+      "frostgiant"
+    ],
+    "dwellings": [
+      "Thrall longhouse",
+      "Hunting lodge",
+      "Shield hall",
+      "Bear den",
+      "Berserker pit",
+      "Giants' cairn"
+    ],
+    "heraldry": {
+      "field": "#3a5a7a",
+      "charge": "axes",
+      "tincture": "#e8eef2"
+    },
+    "townStyle": "frost",
+    "castleStone": "#a9b4bb",
+    "castleName": "Jarlsholm",
+    "heroTitle": "jarl",
+    "heroLook": {
+      "skin": "#e8c09a",
+      "body": "#3a5a7a",
+      "fur": "#d8d0c0",
+      "helm": "#aab4bc",
+      "helmType": "horned",
+      "trim": "#efe6cf",
+      "mount": "bear",
+      "mountColor": "#6b4a2e",
+      "caparison": "#3a5a7a",
+      "charge": "axes",
+      "chargeColor": "#e8eef2",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "sigrun",
+      "hakon"
     ],
     "skillTree": "default",
     "town": {

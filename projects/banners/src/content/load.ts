@@ -14,8 +14,10 @@ import type {
   SkillTree,
   SpellDef,
   TerrainDef,
+  TownStyle,
   UnitDef,
 } from "./types";
+import { TOWN_STYLES } from "./types";
 
 /**
  * Loads public/data/*.json, fills in defaults and checks every cross-reference, so a typo in a
@@ -106,7 +108,9 @@ function faction(id: string, f: Raw): FactionDef {
       charge: (strOrNull(heraldry.charge) as FactionDef["heraldry"]["charge"]) ?? null,
       tincture: str(heraldry.tincture, "#e2bd57"),
     },
-    townStyle: f.townStyle === "rough" || f.townStyle === "grave" ? f.townStyle : "stone",
+    townStyle: (TOWN_STYLES as readonly unknown[]).includes(f.townStyle)
+      ? (f.townStyle as TownStyle)
+      : "stone",
     castleStone: str(f.castleStone, "#b9b3a6"),
     castleName: str(f.castleName, "Castle"),
     heroTitle: str(f.heroTitle, "hero"),

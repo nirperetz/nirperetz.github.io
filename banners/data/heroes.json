@@ -105,14 +105,32 @@
         4
       ]
     ],
-    "look": null,
+    "look": {
+      "skin": "#efc9a4",
+      "body": "#2f5fa8",
+      "hair": "#9a4a2a",
+      "braids": true,
+      "helm": "#e2bd57",
+      "helmType": "crown",
+      "crest": "#2f5fa8",
+      "cape": "#efe9dc",
+      "mount": "horse",
+      "mountColor": "#8f8a86",
+      "mane": "#3a3634",
+      "caparison": "#2f5fa8",
+      "charge": "fleur",
+      "chargeColor": "#e2bd57",
+      "trim": "#e2bd57",
+      "weapon": "banner",
+      "scale": 1
+    },
     "animation": {
       "sheet": "assets/heroes/elowen.png",
       "mask": "assets/heroes/elowen.flag.png",
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 1.2553,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -265,14 +283,32 @@
         4
       ]
     ],
-    "look": null,
+    "look": {
+      "skin": "#8fb05a",
+      "body": "#5a3a2a",
+      "fur": "#3a2a20",
+      "ears": true,
+      "hair": "#2a1a10",
+      "braids": true,
+      "eyeGlow": "#f0d060",
+      "helm": "#c9b89a",
+      "helmType": "horned",
+      "trim": "#efe6cf",
+      "mount": "wolf",
+      "mountColor": "#5d5f66",
+      "caparison": "#7a1e1e",
+      "charge": "skull",
+      "chargeColor": "#e8e0cc",
+      "weapon": "banner",
+      "scale": 1
+    },
     "animation": {
       "sheet": "assets/heroes/vashka.png",
       "mask": "assets/heroes/vashka.flag.png",
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 1.2553,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -323,8 +359,8 @@
     "name": "Konrad the Falconer",
     "faction": "free",
     "class": "Captain",
-    "portrait": "assets/test/portrait.jpg",
-    "bio": "A wandering lord whose falcon finds the enemy first. Portrait from the Codex Manesse (c. 1300).",
+    "portrait": null,
+    "bio": "A wandering captain whose falcon finds the enemy first.",
     "attack": 2,
     "defense": 2,
     "power": 1,
@@ -349,14 +385,32 @@
         4
       ]
     ],
-    "look": null,
+    "look": {
+      "skin": "#e5b58c",
+      "body": "#3f6b2a",
+      "beard": "#6b4a2a",
+      "cap": "#2f5a24",
+      "plume": "#e8dcb8",
+      "cape": "#7a5a3a",
+      "falcon": "#8a6a4a",
+      "mount": "horse",
+      "mountColor": "#6a4428",
+      "caparison": "#3f6b2a",
+      "charge": "star",
+      "chargeColor": "#e8d48a",
+      "weapon": "banner",
+      "scale": 1,
+      "helm": null,
+      "helmType": null,
+      "mail": false
+    },
     "animation": {
       "sheet": "assets/heroes/konrad.png",
       "mask": "assets/heroes/konrad.flag.png",
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 1.2553,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -427,14 +481,33 @@
         4
       ]
     ],
-    "look": null,
+    "look": {
+      "skin": "#efc9a4",
+      "body": "#3f6b2a",
+      "mail": true,
+      "tabard": "#3f6b2a",
+      "charge": "star",
+      "chargeColor": "#e8d48a",
+      "hair": "#e6c46a",
+      "braids": true,
+      "helm": "#c9d0d8",
+      "helmType": "kettle",
+      "cape": "#c9b48a",
+      "mount": "horse",
+      "mountColor": "#b9a48a",
+      "mane": "#efe6cf",
+      "caparison": "#3f6b2a",
+      "trim": "#e8d48a",
+      "weapon": "banner",
+      "scale": 1
+    },
     "animation": {
       "sheet": "assets/heroes/ysolde.png",
       "mask": "assets/heroes/ysolde.flag.png",
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 1.2553,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -663,5 +736,178 @@
       }
     },
     "icon": "assets/icons/heroes/ilsabet.png"
+  },
+  "sigrun": {
+    "name": "Sigrun Ironbraid",
+    "faction": "frost",
+    "class": "Jarl",
+    "portrait": null,
+    "bio": "A shield-breaker who took her father’s hall and kept it.",
+    "attack": 2,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "thrall",
+        28
+      ],
+      [
+        "huntress",
+        7
+      ],
+      [
+        "shieldmaiden",
+        3
+      ]
+    ],
+    "look": {
+      "hair": "#e2b65a",
+      "braids": true,
+      "helmType": "horned",
+      "helm": "#c9d0d8"
+    },
+    "animation": {
+      "sheet": "assets/heroes/sigrun.png",
+      "mask": "assets/heroes/sigrun.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2553,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/sigrun.png"
+  },
+  "hakon": {
+    "name": "Hakon the Grey",
+    "faction": "frost",
+    "class": "Seer",
+    "portrait": null,
+    "bio": "An old seer who reads the frost on the rune stones.",
+    "attack": 1,
+    "defense": 1,
+    "power": 2,
+    "knowledge": 2,
+    "spells": [
+      "bolt"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "thrall",
+        20
+      ],
+      [
+        "huntress",
+        8
+      ]
+    ],
+    "look": {
+      "helm": null,
+      "helmType": null,
+      "hood": "#6a7a86",
+      "beard": "#e8e8e8",
+      "fur": "#e8e2d8",
+      "mountColor": "#e6e2d8",
+      "body": "#4a5a68"
+    },
+    "animation": {
+      "sheet": "assets/heroes/hakon.png",
+      "mask": "assets/heroes/hakon.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2553,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/hakon.png"
   }
 }

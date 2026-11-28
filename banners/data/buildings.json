@@ -293,5 +293,48 @@
     ],
     "description": "A visiting hero gains +1 spell power, once",
     "icon": "assets/icons/buildings/shrine.png"
+  },
+  {
+    "id": "meadhall",
+    "faction": "frost",
+    "name": "Mead hall",
+    "cost": {
+      "gold": 1500,
+      "wood": 10,
+      "ore": 0
+    },
+    "requires": null,
+    "visitBonus": {
+      "defense": 1
+    },
+    "slot": [
+      262,
+      206,
+      0.75
+    ],
+    "description": "A visiting hero gains +1 defense, once",
+    "icon": "assets/icons/buildings/meadhall.png"
+  },
+  {
+    "id": "bearpens",
+    "faction": "frost",
+    "name": "Bear pens",
+    "cost": {
+      "gold": 1500,
+      "wood": 10,
+      "ore": 0
+    },
+    "requires": "d3",
+    "growth": {
+      "tier": 3,
+      "amount": 2
+    },
+    "slot": [
+      462,
+      206,
+      0.75
+    ],
+    "description": "+2 Bear riders a week",
+    "icon": "assets/icons/buildings/bearpens.png"
   }
 ]

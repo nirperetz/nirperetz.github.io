@@ -87,9 +87,21 @@ Everything you balance or rename is in `public/data/`:
 | `terrain.json` | movement cost (`null` is impassable), colour, map character, optional tile image |
 | `game.json` | start resources, income, market, AI, battle grid, map size and generation |
 
+Each faction also names a `townStyle` (`stone`, `rough`, `grave`, `frost`) for its town panorama,
+and its two unique buildings are painted in `view/art/town.ts`.
+
 Set `game.json → map.file` to a hand-made map (`width`, `height`, `layout` rows of terrain
 characters, `objects`) to replace the random map. `docs/ASSET-SPEC.md` describes the sprite
 sheets and icons in `public/assets/`.
+
+## Art: the forge
+
+Characters are painted from a `look` (colours, helmet, weapon, shield, mount) by the forge, a
+dev-only page at `http://localhost:5188/forge.html`. It previews every clip next to the current
+sheet and saves the sheet, banner mask, icon and data entry in one click. It lives in `forge/`
+(figure painter, animation clips, sheet layout, palette PNG encoder) and never ships in the build;
+`forge/vite-plugin.ts` adds the dev-server endpoints that write into `public/`. Details are in
+`docs/ASSET-SPEC.md`.
 
 Saves are kept per browser. Changing the save format bumps `SAVE_VERSION` in `model/state.ts`,
 which starts players on a fresh campaign instead of loading a save that no longer fits.

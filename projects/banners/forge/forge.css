@@ -1,0 +1,121 @@
+@import "../src/styles/tokens.css";
+
+body {
+  margin: 0;
+  background: var(--ink-900);
+  color: var(--bone-100);
+  font:
+    14px / 1.45 Inter,
+    system-ui,
+    sans-serif;
+}
+
+#forge {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+
+aside {
+  padding: 20px 16px;
+  border-right: 1px solid var(--ink-600);
+  background: var(--ink-850);
+  overflow-y: auto;
+}
+
+h1,
+h2 {
+  font-family: Cinzel, Georgia, serif;
+  color: var(--gold-200);
+  margin: 0;
+}
+
+h3 {
+  margin: 18px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone-400);
+}
+
+nav button {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--bone-100);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+nav button:hover {
+  background: var(--ink-700);
+}
+
+main {
+  padding: 24px 28px;
+}
+
+.detail header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.detail header button {
+  margin-left: auto;
+}
+
+.icon {
+  width: 72px;
+  height: 72px;
+}
+
+.primary {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(var(--gold-300), #c99a45);
+  color: var(--ink-900);
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.clip {
+  margin: 0;
+  padding: 6px;
+  border-radius: 10px;
+  background: #6f8f50;
+}
+
+.clip figcaption {
+  font-size: 11px;
+  text-align: center;
+  color: #f4f1e8;
+}
+
+.muted,
+.status {
+  color: var(--bone-400);
+  margin: 4px 0;
+}
+
+pre {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--ink-800);
+  font-size: 12px;
+}

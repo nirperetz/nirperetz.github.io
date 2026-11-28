@@ -4,7 +4,8 @@ This is the brief for anyone (a person or an image generator) who paints art for
 All art lives in `assets/` as PNG files and is linked from the files in `data/`. Replacing a PNG with
 one of the same size and layout is all it takes; no code changes.
 
-The current files are placeholders drawn by code (`tools/forge.html`). They are there to be painted over.
+The current files are drawn by code with the forge (`forge.html`, see the last section). Paint over
+any of them freely.
 
 ## Characters: sprite sheets
 
@@ -29,7 +30,7 @@ The current files are placeholders drawn by code (`tools/forge.html`). They are 
 | | death | 10 | falls; the last frame stays on the field as the body |
 
 The exact row of each clip, its frame count and speed are written in the unit's `animation.clips`, so a
-sheet with different counts works if those numbers are updated (the editor's Units tab does this).
+sheet with different counts works if those numbers are updated.
 `animation.scale` sets how large a frame is drawn relative to the other units; keep the figure's
 height roughly in proportion (a goblin is small, a cyclops is huge).
 
@@ -53,30 +54,27 @@ player's colour and draws it on top. Paint the banner in the main sheet in a neu
 
 Icons are shown at 24–46 px, so they must read at a glance: one bold silhouette, strong value contrast.
 
-## Menu frames (9-patch and 3-patch)
-
-| File | Used for | Size | Slice lines (image px: top, right, bottom, left) |
-|---|---|---|---|
-| `assets/ui/panel.png` | every dialog | 192 × 192 | 44 44 44 44 |
-| `assets/ui/button.png` | buttons | 120 × 84 | 0 26 0 26 (3-patch) |
-| `assets/ui/buttonPrimary.png` | main action (red) | 120 × 84 | 0 26 0 26 |
-| `assets/ui/buttonGold.png` | highlighted action | 120 × 84 | 0 26 0 26 |
-| `assets/ui/slot.png` | army slots | 64 × 64 | 16 16 16 16 |
-| `assets/ui/ribbon.png` | dialog titles | 220 × 76 | 0 48 0 48 (3-patch) |
-
-Images are drawn at twice the size they appear. Keep corners and end caps inside the slice lines; the
-parts between the lines stretch. Slices, borders and where each frame applies are in `data/ui.json`
-and can be changed (with live preview and draggable slice lines) in the editor's **Menu frames** tab.
-
 ## Towns
 
 Each faction's town is a 720 × 300 panorama. In `data/factions.json` → `town`:
 `background` replaces the drawn sky and ground; `images` gives one PNG per building id (drawn 110 px
 tall at its slot, feet on the slot point); `slots` moves buildings. Every building, including the
-faction's unique ones, can be repositioned by dragging in the editor's **Towns** tab.
+faction's unique ones, can be repositioned with `slots`. `townStyle` picks the painted set:
+`stone`, `rough`, `grave` or `frost`.
 
-## Regenerating the placeholders
+## The forge: painting characters from a look
 
-`npm run dev`, then open `http://localhost:5173/tools/forge.html`. Leave "Overwrite" off to keep files
-you have repainted. Afterwards, `python3 tools/compress_pngs.py` shrinks the PNGs to 256-colour palettes
-(about 6× smaller). Single units and heroes can also be forged from the editor ("Forge sheet from look").
+Every unit and hero has a `look` in the data (`units.json → look`; for heroes,
+`factions.json → heroLook` merged with `heroes.json → look`): colours, helmet, weapon, shield, mount
+and so on. The field list is in `forge/look.ts`. The forge paints a look into a full sheet, a banner
+mask for heroes and an icon, in the house style.
+
+1. `pnpm dev`, then open `http://localhost:5188/forge.html` (it only exists in development).
+2. Pick a character: the page shows its current sheet beside every forged clip, animating.
+3. Edit its `look` in `public/data`, reload, compare.
+4. **Save sheet, icon and data** writes the PNGs (256-colour palettes) into `public/assets` and
+   the `animation` and `icon` entries into the data file.
+
+From the console: `forge.save("lancer")`, `forge.saveMany([...])`, `forge.saveAll()`, and
+`forge.saveBuildingIcons()` for the symbols in `forge/building-icons.ts`. Hand-painted sheets are
+never touched unless you save that character.

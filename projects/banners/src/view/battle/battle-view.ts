@@ -32,6 +32,8 @@ interface StackOverride {
   y: number;
   clip: ClipName;
   since: number;
+  /** Which way the stack looks while overridden; its side's home facing otherwise. */
+  facing?: Facing;
   /** Kept until the model shows the stack at this hex (mirrors get the position later). */
   until?: number;
 }
@@ -42,6 +44,14 @@ interface Floater {
   color: string;
   since: number;
 }
+
+type Facing = 1 | -1;
+
+/** Faces right unless the target lies to the left; keeps `fallback` when straight up or down. */
+const faceToward = (fromX: number, toX: number, fallback: Facing): Facing =>
+  toX < fromX - 0.5 ? -1 : toX > fromX + 0.5 ? 1 : fallback;
+
+const homeFacing = (stack: BattleStack): Facing => (stack.side ? -1 : 1);
 
 const HEX_KINDS = ["grid", "reach", "hover", "current", "strike"] as const;
 type HexKind = (typeof HEX_KINDS)[number];
@@ -157,15 +167,19 @@ export class BattleFieldView implements BattlePresenter {
 
   async move(stack: BattleStack, path: Hex[]): Promise<void> {
     let from = this.hexCenter(stack.col, stack.row);
+    let facing = homeFacing(stack);
     for (const hex of path) {
       const to = this.hexCenter(hex.col, hex.row);
       const start = from;
+      facing = faceToward(start.x, to.x, facing);
+      const stepFacing = facing;
       await tween(110, (t) =>
         this.#overrides.set(stack.id, {
           x: start.x + (to.x - start.x) * t,
           y: start.y + (to.y - start.y) * t,
           clip: "walk",
           since: 0,
+          facing: stepFacing,
         }),
       );
       from = to;
@@ -182,9 +196,10 @@ export class BattleFieldView implements BattlePresenter {
 
   async attack(attacker: BattleStack, target: BattleStack, ranged: boolean): Promise<void> {
     const at = this.hexCenter(attacker.col, attacker.row);
+    const facing = faceToward(at.x, this.hexCenter(target.col, target.row).x, homeFacing(attacker));
     const now = performance.now();
     if (ranged) {
-      this.#overrides.set(attacker.id, { ...at, clip: "shoot", since: now });
+      this.#overrides.set(attacker.id, { ...at, clip: "shoot", since: now, facing });
       await sleep(380);
       this.#projectile = { from: attacker, to: target, since: performance.now() };
       await sleep(260);
@@ -192,9 +207,14 @@ export class BattleFieldView implements BattlePresenter {
       this.#overrides.delete(attacker.id);
       return;
     }
-    const facing = target.col >= attacker.col ? 1 : -1;
     const lunge = this.#geometry.radius * 0.25 * facing;
-    this.#overrides.set(attacker.id, { x: at.x + lunge, y: at.y, clip: "attack", since: now });
+    this.#overrides.set(attacker.id, {
+      x: at.x + lunge,
+      y: at.y,
+      clip: "attack",
+      since: now,
+      facing,
+    });
     await sleep(240);
   }
 
@@ -360,7 +380,7 @@ export class BattleFieldView implements BattlePresenter {
           x: p.x,
           footY: p.y + R * 0.55,
           size: R * 1.85,
-          facing: s.side ? -1 : 1,
+          facing: homeFacing(s),
           clip: "death",
           time: (now - (this.#deaths.get(s.id) ?? now)) / 1000,
           alpha: 0.9,
@@ -374,12 +394,19 @@ export class BattleFieldView implements BattlePresenter {
       const o = this.#overrides.get(s.id);
       if (o?.until !== undefined && o.until === hexKey(state.columns, s.col, s.row))
         this.#overrides.delete(s.id);
-      return this.#overrides.get(s.id) ?? { ...this.hexCenter(s.col, s.row), clip: null, since: 0 };
+      return (
+        this.#overrides.get(s.id) ?? {
+          ...this.hexCenter(s.col, s.row),
+          clip: null,
+          since: 0,
+          facing: undefined,
+        }
+      );
     };
     const placed = living.map((s) => ({ s, p: positionOf(s) })).sort((a, b) => a.p.y - b.p.y);
     for (const { s, p } of placed) {
       if (s.id === current) this.#drawHex("current", s.col, s.row);
-      const facing = s.side ? -1 : 1;
+      const facing = p.facing ?? homeFacing(s);
       const hurtAt = this.#hurt.get(s.id);
       const clip: ClipName =
         p.clip ?? (hurtAt && now - hurtAt < 420 ? "hurt" : s.defending ? "defend" : "idle");

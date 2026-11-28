@@ -1,4 +1,4 @@
-import type { Charge, Heraldry, ResourceId } from "../../content/types";
+import type { Charge, Heraldry, ResourceId, TownStyle } from "../../content/types";
 import type { MapObject } from "../../model/state";
 import { drawCharge, drawShield } from "./heraldry";
 import {
@@ -27,7 +27,7 @@ export interface ObjectStyle {
   /** Castle stone and coat of arms. */
   stone?: string;
   arms?: Heraldry;
-  townStyle?: "stone" | "rough" | "grave";
+  townStyle?: TownStyle;
 }
 
 export function flag(
@@ -116,7 +116,8 @@ function castle(g: Ctx, style: ObjectStyle): void {
   const color = style.flag ?? "#888888";
   const stone = style.stone ?? "#b9b3a6";
   const charge = style.arms?.charge ?? null;
-  if (style.townStyle === "rough") {
+  // Clans and northmen build timber holds.
+  if (style.townStyle === "rough" || style.townStyle === "frost") {
     for (let i = 0; i < 13; i++) {
       const x = cx - 30 + i * 5;
       const h = (i % 3) * 2;

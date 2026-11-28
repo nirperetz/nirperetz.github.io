@@ -59,6 +59,8 @@ export class MapView {
   #camera = { x: 0, y: 0, zoom: 1 };
   #drag: { x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
   #running = false;
+  /** Where each hero was last drawn and which way it looks: heroes face the way they last walked. */
+  readonly #heroFacing = new Map<string, { x: number; facing: 1 | -1 }>();
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -382,7 +384,7 @@ export class MapView {
               x: h.x * ts + ts / 2,
               footY: h.y * ts + ts * 0.92,
               size: 40,
-              facing: h.owner ? -1 : 1,
+              facing: this.#facingOf(h),
               clip: walking ? "walk" : "idle",
               time: now + h.owner * 0.37,
             },
@@ -424,6 +426,19 @@ export class MapView {
 
     if (this.#hover) this.#drawHover(r, this.#hover);
     r.end();
+  }
+
+  #facingOf(hero: Hero): 1 | -1 {
+    const key = `${hero.owner}:${hero.id}`;
+    const last = this.#heroFacing.get(key);
+    const facing: 1 | -1 =
+      last && hero.x !== last.x
+        ? hero.x < last.x
+          ? -1
+          : 1
+        : (last?.facing ?? (hero.owner ? -1 : 1));
+    this.#heroFacing.set(key, { x: hero.x, facing });
+    return facing;
   }
 
   #heroRing(r: Renderer, hero: Hero): void {

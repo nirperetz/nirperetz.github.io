@@ -402,6 +402,156 @@ const ROUGH: Style = {
   wall: (g, gy, w) => palisade(g, w / 2, gy, w, 40, "#7a5230"),
 };
 
+/** A northern longhouse: low timber walls, a steep snow-capped roof, crossed gable heads. */
+function longhouse(g: Ctx, x: number, gy: number, w: number, h: number, wall: string): void {
+  g.beginPath();
+  g.rect(x - w / 2, gy - h, w, h);
+  fillInked(g, wall);
+  g.strokeStyle = "rgba(40,20,5,.45)";
+  g.lineWidth = 0.8;
+  for (let yy = gy - h + 4; yy < gy; yy += 4.5) {
+    g.beginPath();
+    g.moveTo(x - w / 2, yy);
+    g.lineTo(x + w / 2, yy);
+    g.stroke();
+  }
+  const rh = h * 1.25;
+  g.beginPath();
+  g.moveTo(x - w / 2 - 6, gy - h + 2);
+  g.quadraticCurveTo(x, gy - h - rh * 1.25, x + w / 2 + 6, gy - h + 2);
+  g.closePath();
+  fillInked(g, "#5a4a3a");
+  hatch(g, x - w / 2, gy - h - rh * 0.55, x + w / 2, gy - h, 14, "rgba(30,18,8,.35)", 0.8);
+  // snow along the ridge
+  g.beginPath();
+  g.moveTo(x - w / 2 + 2, gy - h - rh * 0.25);
+  g.quadraticCurveTo(x, gy - h - rh * 1.3, x + w / 2 - 2, gy - h - rh * 0.25);
+  g.quadraticCurveTo(x, gy - h - rh * 0.75, x - w / 2 + 2, gy - h - rh * 0.25);
+  g.closePath();
+  fillInked(g, "#f4f8fb", 0.7);
+  for (const s of [-1, 1]) {
+    const ex = x + s * (w / 2 - 2);
+    stick(g, ex, gy - h, ex + s * 6, gy - h - rh * 0.7, "#6b4a2a", 1.8);
+    g.beginPath();
+    g.arc(ex + s * 7, gy - h - rh * 0.75, 2.4, 0, Math.PI * 2);
+    fillInked(g, "#6b4a2a", 0.7);
+  }
+  roundRect(g, x - 5, gy - 13, 10, 13, 3);
+  fillInked(g, "#3a2414", 0.8);
+}
+
+function roundShield(g: Ctx, x: number, y: number, r: number, color: string): void {
+  ball(g, x, y, r, color, 0.8);
+  g.fillStyle = shade(color, -35);
+  g.beginPath();
+  g.moveTo(x, y);
+  g.arc(x, y, r, -Math.PI / 2, 0);
+  g.closePath();
+  g.fill();
+  ball(g, x, y, r * 0.28, "#c9ced3", 0.5);
+}
+
+function standingStone(g: Ctx, x: number, gy: number, w: number, h: number, rune: boolean): void {
+  g.beginPath();
+  g.moveTo(x - w / 2, gy);
+  g.lineTo(x - w / 2 + 2, gy - h + 4);
+  g.quadraticCurveTo(x, gy - h - 4, x + w / 2 - 2, gy - h + 4);
+  g.lineTo(x + w / 2, gy);
+  g.closePath();
+  fillInked(g, "#8d969c");
+  hatch(g, x + 2, gy - h, x + w / 2, gy, 4, "rgba(30,30,40,.3)", 0.7);
+  if (rune) {
+    g.strokeStyle = "#8fd0ff";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(x - 2, gy - h * 0.75);
+    g.lineTo(x - 2, gy - h * 0.3);
+    g.moveTo(x - 2, gy - h * 0.65);
+    g.lineTo(x + 3, gy - h * 0.5);
+    g.moveTo(x - 2, gy - h * 0.5);
+    g.lineTo(x + 3, gy - h * 0.38);
+    g.stroke();
+  }
+  g.beginPath();
+  g.ellipse(x, gy - h + 3, w / 2 - 2, 2.4, 0, Math.PI, 0);
+  fillInked(g, "#f4f8fb", 0.6);
+}
+
+/** The northmen's snowbound steading. Anything not listed falls back to the timber hold. */
+const FROST: Style = {
+  ...ROUGH,
+  keep: (g, x, gy) => {
+    longhouse(g, x, gy, 118, 34, "#7a5a3a");
+    for (const dx of [-30, 0, 30]) roundShield(g, x + dx, gy - 20, 7, dx ? "#3a5a7a" : "#e8eef2");
+    flag(g, x, gy - 96, "#3a5a7a", "axes");
+  },
+  d0: (g, x, gy) => longhouse(g, x, gy, 58, 18, "#8a6a48"),
+  d1: (g, x, gy) => {
+    longhouse(g, x, gy, 54, 20, "#7a6248");
+    for (const s of [-1, 1]) {
+      stick(g, x + s * 4, gy - 50, x + s * 12, gy - 60, "#efe6cf", 1.4);
+      stick(g, x + s * 8, gy - 55, x + s * 14, gy - 52, "#efe6cf", 1.2);
+    }
+  },
+  d2: (g, x, gy) => {
+    longhouse(g, x, gy, 74, 24, "#6e5a44");
+    for (const dx of [-26, -9, 9, 26])
+      roundShield(g, x + dx, gy - 14, 6.5, dx % 2 ? "#3a5a7a" : "#b8262b");
+  },
+  d3: (g, x, gy) => {
+    g.beginPath();
+    g.moveTo(x - 42, gy);
+    g.quadraticCurveTo(x - 34, gy - 48, x, gy - 46);
+    g.quadraticCurveTo(x + 36, gy - 42, x + 42, gy);
+    g.closePath();
+    fillInked(g, "#7d868c");
+    hatch(g, x + 6, gy - 42, x + 42, gy, 8, "rgba(30,30,40,.35)", 0.8);
+    g.beginPath();
+    g.moveTo(x - 32, gy - 30);
+    g.quadraticCurveTo(x, gy - 54, x + 30, gy - 32);
+    g.quadraticCurveTo(x, gy - 44, x - 32, gy - 30);
+    fillInked(g, "#f4f8fb", 0.6);
+    g.beginPath();
+    g.ellipse(x - 2, gy, 13, 19, 0, Math.PI, 0);
+    fillInked(g, "#1b120a");
+    g.fillStyle = "#f5e7a0";
+    disc(g, x - 6, gy - 9, 1.5);
+    disc(g, x + 1, gy - 9, 1.5);
+  },
+  d4: (g, x, gy) => {
+    palisade(g, x, gy, 80, 22, "#7a5230");
+    for (const [dx, r] of [
+      [0, 10],
+      [-5, 6],
+      [5, 7],
+    ] as const) {
+      g.beginPath();
+      g.moveTo(x + dx - r * 0.6, gy - 22);
+      g.quadraticCurveTo(x + dx, gy - 22 - r * 3, x + dx + r * 0.6, gy - 22);
+      fillInked(g, dx ? "#f0a030" : "#e85a24", 0.6);
+    }
+  },
+  d5: (g, x, gy) => {
+    standingStone(g, x - 32, gy, 16, 46, false);
+    standingStone(g, x + 32, gy, 16, 50, false);
+    g.beginPath();
+    g.rect(x - 40, gy - 58, 80, 12);
+    fillInked(g, "#8d969c");
+    g.beginPath();
+    g.ellipse(x, gy - 58, 40, 3, 0, Math.PI, 0);
+    fillInked(g, "#f4f8fb", 0.6);
+  },
+  hall: (g, x, gy) => {
+    longhouse(g, x, gy, 100, 30, "#7a5230");
+  },
+  guild: (g, x, gy) => {
+    standingStone(g, x - 18, gy, 13, 40, true);
+    standingStone(g, x + 4, gy, 15, 54, true);
+    standingStone(g, x + 26, gy, 12, 34, true);
+  },
+  wall: (g, gy, w) => palisade(g, w / 2, gy, w, 38, "#6b4a2a"),
+};
+
 /** The barrow court's necropolis. */
 const GRAVE: Style = {
   keep: (g, x, gy) => {
@@ -531,6 +681,27 @@ const GRAVE: Style = {
 
 /** Faction-unique buildings, drawn at their own slot in any town style. */
 const UNIQUE: Record<string, Painter> = {
+  meadhall: (g, x, gy) => {
+    longhouse(g, x, gy, 92, 28, "#8a5a32");
+    stick(g, x - 30, gy, x - 30, gy - 16, "#5a3a22", 1.4);
+    g.beginPath();
+    g.ellipse(x - 30, gy - 18, 7, 5, 0, 0, Math.PI * 2);
+    fillInked(g, "#a8743a", 0.8);
+  },
+  bearpens: (g, x, gy) => {
+    palisade(g, x, gy, 92, 20, "#6b4a2a");
+    for (const [dx, k] of [
+      [-18, 1],
+      [16, 0.85],
+    ] as const) {
+      g.beginPath();
+      g.ellipse(x + dx, gy - 22 * k, 10 * k, 7 * k, 0, Math.PI, 0);
+      fillInked(g, "#5a3e28", 0.8);
+      for (const ex of [-6, 6]) ball(g, x + dx + ex * k, gy - 28 * k, 2.4 * k, "#5a3e28", 0.6);
+      g.fillStyle = INK;
+      disc(g, x + dx + 3 * k, gy - 25 * k, 0.9);
+    }
+  },
   cathedral: (g, x, gy) => {
     g.beginPath();
     g.rect(x - 36, gy - 40, 72, 40);
@@ -673,11 +844,19 @@ const DEFAULT_SLOTS: Record<string, TownSlot> = {
   d5: [662, 278, 1],
 };
 
+const PAINTERS: Record<TownStyle, Style> = {
+  stone: STONE,
+  rough: ROUGH,
+  grave: GRAVE,
+  frost: FROST,
+};
+
 const SKIES: Record<TownStyle, { sky: [string, string]; hills: string; ground: [string, string] }> =
   {
     stone: { sky: ["#8fb6d4", "#f1e2bc"], hills: "#7d9a6a", ground: ["#6f9a4a", "#4b7a35"] },
     rough: { sky: ["#6d4a5a", "#e0a070"], hills: "#6a5a4a", ground: ["#7a6a48", "#5a4a30"] },
     grave: { sky: ["#2a2438", "#8a9a8a"], hills: "#3e4446", ground: ["#4a5048", "#2e3430"] },
+    frost: { sky: ["#2e4258", "#a9bccb"], hills: "#93a6b4", ground: ["#e6edf1", "#b6c5cf"] },
   };
 
 export interface TownScene {
@@ -696,7 +875,7 @@ export function paintTown(scene: TownScene, width = 1440, height = 600): HTMLCan
   const g = context2d(c);
   g.scale(width / 720, height / 300);
   const palette = SKIES[style];
-  const painters = style === "rough" ? ROUGH : style === "grave" ? GRAVE : STONE;
+  const painters = PAINTERS[style];
   const rng = mulberry32(5);
   const slots: Record<string, TownSlot> = { ...DEFAULT_SLOTS, ...look.slots };
   for (const u of uniques) if (!slots[u.id] && u.slot) slots[u.id] = u.slot;
@@ -791,6 +970,11 @@ export function paintTown(scene: TownScene, width = 1440, height = 600): HTMLCan
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(inkOutline(layer, 2.4), 0, 0);
   g.restore();
+  if (style === "frost") {
+    const snow = mulberry32(17);
+    g.fillStyle = "rgba(255,255,255,.85)";
+    for (let i = 0; i < 140; i++) disc(g, snow() * 720, snow() * 300, 0.6 + snow() * 1.4);
+  }
   if (style === "grave") {
     const fog = mulberry32(11);
     for (let i = 0; i < 9; i++) mist(g, fog() * 720, 230 + fog() * 60, 60 + fog() * 50, 0.22);

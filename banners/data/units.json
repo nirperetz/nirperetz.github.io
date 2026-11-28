@@ -1690,5 +1690,432 @@
       }
     },
     "icon": "assets/icons/units/deathknight.png"
+  },
+  "thrall": {
+    "name": "Thralls",
+    "attack": 2,
+    "defense": 2,
+    "minDamage": 1,
+    "maxDamage": 3,
+    "hp": 5,
+    "speed": 4,
+    "shots": 0,
+    "cost": 35,
+    "growth": 12,
+    "sprite": null,
+    "look": {
+      "skin": "#e8c09a",
+      "body": "#7a6a52",
+      "hose": "#4a3e30",
+      "fur": "#a08a6a",
+      "hair": "#b88a4a",
+      "beard": "#b88a4a",
+      "weapon": "axe",
+      "scale": 0.84
+    },
+    "animation": {
+      "sheet": "assets/units/thrall.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 0.9677,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/thrall.png"
+  },
+  "huntress": {
+    "name": "Huntresses",
+    "attack": 5,
+    "defense": 3,
+    "minDamage": 2,
+    "maxDamage": 3,
+    "hp": 10,
+    "speed": 5,
+    "shots": 10,
+    "cost": 150,
+    "growth": 8,
+    "sprite": null,
+    "look": {
+      "skin": "#e8c09a",
+      "body": "#4a6a5a",
+      "hose": "#3a3428",
+      "fur": "#cfc8b8",
+      "hair": "#e0c080",
+      "braids": true,
+      "quiver": true,
+      "weapon": "bow",
+      "scale": 0.86
+    },
+    "animation": {
+      "sheet": "assets/units/huntress.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 0.9677,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/huntress.png"
+  },
+  "shieldmaiden": {
+    "name": "Shieldmaidens",
+    "attack": 5,
+    "defense": 8,
+    "minDamage": 2,
+    "maxDamage": 4,
+    "hp": 16,
+    "speed": 5,
+    "shots": 0,
+    "cost": 200,
+    "growth": 6,
+    "sprite": null,
+    "look": {
+      "skin": "#e8c09a",
+      "body": "#3a5a7a",
+      "mail": true,
+      "hair": "#c9a05a",
+      "braids": true,
+      "helm": "#b8c0c8",
+      "helmType": "nasal",
+      "shield": "#3a5a7a",
+      "shieldShape": "round",
+      "trim": "#efe6cf",
+      "weapon": "spear",
+      "scale": 0.9
+    },
+    "animation": {
+      "sheet": "assets/units/shieldmaiden.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 0.9677,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/shieldmaiden.png"
+  },
+  "bearrider": {
+    "name": "Bear riders",
+    "attack": 8,
+    "defense": 7,
+    "minDamage": 3,
+    "maxDamage": 7,
+    "hp": 30,
+    "speed": 6,
+    "shots": 0,
+    "cost": 300,
+    "growth": 4,
+    "sprite": null,
+    "look": {
+      "skin": "#e8c09a",
+      "body": "#3a5a7a",
+      "fur": "#d8d0c0",
+      "beard": "#8a5a2a",
+      "helm": "#aab4bc",
+      "helmType": "horned",
+      "trim": "#efe6cf",
+      "mount": "bear",
+      "mountColor": "#5a3e28",
+      "weapon": "axe",
+      "scale": 0.95
+    },
+    "animation": {
+      "sheet": "assets/units/bearrider.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2553,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/bearrider.png"
+  },
+  "berserker": {
+    "name": "Berserkers",
+    "attack": 11,
+    "defense": 5,
+    "minDamage": 6,
+    "maxDamage": 9,
+    "hp": 40,
+    "speed": 6,
+    "shots": 0,
+    "cost": 450,
+    "growth": 3,
+    "sprite": null,
+    "look": {
+      "skin": "#d9a57c",
+      "body": "#d9a57c",
+      "hose": "#5a4632",
+      "fur": "#6a5a4a",
+      "hair": "#b8562a",
+      "beard": "#b8562a",
+      "bulky": true,
+      "helm": "#8d949b",
+      "helmType": "horned",
+      "trim": "#efe6cf",
+      "weapon": "axe",
+      "scale": 1.05
+    },
+    "animation": {
+      "sheet": "assets/units/berserker.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.05,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/berserker.png"
+  },
+  "frostgiant": {
+    "name": "Frost giants",
+    "attack": 13,
+    "defense": 10,
+    "minDamage": 14,
+    "maxDamage": 26,
+    "hp": 85,
+    "speed": 5,
+    "shots": 0,
+    "cost": 800,
+    "growth": 2,
+    "sprite": null,
+    "look": {
+      "skin": "#a9c4d6",
+      "body": "#5a7a8e",
+      "hose": "#3e5666",
+      "fur": "#eef3f6",
+      "hair": "#eef6fa",
+      "beard": "#eef6fa",
+      "bulky": true,
+      "weapon": "hammer",
+      "scale": 1.45
+    },
+    "animation": {
+      "sheet": "assets/units/frostgiant.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.45,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/frostgiant.png"
   }
 }
