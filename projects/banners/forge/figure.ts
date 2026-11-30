@@ -11,6 +11,7 @@ import {
   shade,
   stick,
 } from "../src/view/art/ink";
+import { bullHead, lizardHead, paintDragon, paintGriffin, paintHydra, reptileTail } from "./beasts";
 import type { Look } from "./look";
 
 /**
@@ -47,6 +48,10 @@ export interface Pose {
   mountFall: number;
   /** Rider topples off the saddle (death), 0..1. */
   riderFall: number;
+  /** Beasts: wing beat (-1 raised, 1 swept down), mouth open 0..1, neck thrust -1..1. */
+  wing: number;
+  jaw: number;
+  neck: number;
 }
 
 export const FRONT_REST = Math.PI / 4;
@@ -76,6 +81,9 @@ export function restPose(look: Look): Pose {
     mountBob: 0,
     mountFall: 0,
     riderFall: 0,
+    wing: 0,
+    jaw: 0,
+    neck: 0,
   };
 }
 
@@ -84,6 +92,8 @@ export interface Marks {
   hand: { x: number; y: number };
   tip: { x: number; y: number };
   chest: { x: number; y: number };
+  /** A beast's open mouth, where fire comes from. */
+  mouth: { x: number; y: number };
 }
 
 /** "mask" paints only the banner cloth, in greys, for the player-colour tint. */
@@ -104,7 +114,12 @@ class Painter {
   readonly P: Pose;
   readonly mask: boolean;
   readonly fat: number;
-  readonly marks: Marks = { hand: { x: 0, y: 0 }, tip: { x: 0, y: 0 }, chest: { x: 0, y: 0 } };
+  readonly marks: Marks = {
+    hand: { x: 0, y: 0 },
+    tip: { x: 0, y: 0 },
+    chest: { x: 0, y: 0 },
+    mouth: { x: 0, y: 0 },
+  };
 
   constructor(g: Ctx, look: Look, pose: Pose, mode: PaintMode) {
     this.g = g;
@@ -121,7 +136,32 @@ class Painter {
     if (this.mask) g.globalCompositeOperation = "destination-out";
     g.translate(P.dx, -P.lift);
     g.rotate(P.lean);
-    if (L.mount) {
+    if (L.beast) {
+      const pose = {
+        t: P.t,
+        gait: P.gait,
+        wing: P.wing,
+        jaw: P.jaw,
+        neck: P.neck,
+        fall: P.mountFall,
+      };
+      const mark = (x: number, y: number) => this.#mark(x, y);
+      const paint = { dragon: paintDragon, griffin: paintGriffin, hydra: paintHydra }[L.beast];
+      const m = paint(g, L, pose, mark);
+      this.marks.mouth = m.mouth;
+      this.marks.chest = m.chest;
+      this.marks.hand = m.mouth;
+      this.marks.tip = m.mouth;
+      g.restore();
+      return this.marks;
+    }
+    if (L.centaur) {
+      // One body: the man rises from the horse's chest and falls with it.
+      g.translate(0, P.mountFall * 6);
+      g.rotate(-P.mountFall * 0.12);
+      this.mount();
+      g.translate(9, -8 + P.mountBob);
+    } else if (L.mount) {
       g.save();
       g.translate(0, P.mountFall * 6);
       g.rotate(-P.mountFall * 0.12);
@@ -151,6 +191,20 @@ class Painter {
     const kind = L.mount ?? "horse";
     if (kind === "bear") {
       this.bear();
+      return;
+    }
+    if (kind === "drake") {
+      const pose = { t: P.t, gait: P.gait, wing: 0, jaw: 0, neck: -0.2, fall: P.mountFall };
+      paintDragon(
+        g,
+        { ...L, body: L.mountColor ?? "#5a7a3a", trim: L.mane ?? "#d8c48a" },
+        pose,
+        (x, y) => ({ x, y }),
+        {
+          wings: false,
+          scale: 0.6,
+        },
+      );
       return;
     }
     const wolf = kind === "wolf";
@@ -191,6 +245,7 @@ class Painter {
       }
       g.restore();
     }
+    if (L.centaur) return;
     g.beginPath();
     g.moveTo(7, -15);
     g.lineTo(12, -24);
@@ -314,6 +369,7 @@ class Painter {
     const sleeve = L.ribs ? sk : L.mail ? "#8d949b" : shade(bd, -18);
     const flutter = Math.sin(P.t * Math.PI * 2);
 
+    if (L.tail) reptileTail(g, L.tail, P.t);
     if (L.braids && L.hair) {
       g.beginPath();
       g.moveTo(-4, -33);
@@ -362,6 +418,8 @@ class Painter {
       g.quadraticCurveTo(2, -4, 6 + fat, -12);
       g.closePath();
       fillInked(g, L.body ?? "#bfe0e6", 0.8);
+    } else if (L.centaur) {
+      // the horse is the legs
     } else if (!this.L.mount) {
       const xs = [-2.3 - fat / 2, 2.3 + fat / 2];
       xs.forEach((lx, i) => {
@@ -470,6 +528,15 @@ class Painter {
   head(sk: string): void {
     const { g, L, fat } = this;
     const r = 5.6 + fat * 0.25;
+    if (L.head === "bull") {
+      bullHead(g, L, r);
+      return;
+    }
+    if (L.head === "lizard") {
+      lizardHead(g, L, r);
+      this.helmet();
+      return;
+    }
     if (L.hair && !L.skull) {
       g.beginPath();
       g.arc(-0.6, -30.6, r + 0.9, Math.PI * 0.55, Math.PI * 1.9);

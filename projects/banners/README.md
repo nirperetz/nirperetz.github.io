@@ -79,7 +79,7 @@ Everything you balance or rename is in `public/data/`:
 
 | File | Controls |
 |---|---|
-| `units.json` | stats, cost, growth, sprite sheet and icon of every creature |
+| `units.json` | stats, cost, growth, abilities (`flying`, `breath`, `strikesAll`, `regenerates`), sprite sheet and icon of every creature |
 | `factions.json` | the six units per faction, dwelling names, heraldry, town style and layout, heroes, skill tree |
 | `heroes.json` | heroes: faction, class, stats, spells, skills, starting army, sprite sheet |
 | `buildings.json` | costs, requirements, income, spells taught, unique buildings and their effects |
@@ -87,7 +87,7 @@ Everything you balance or rename is in `public/data/`:
 | `terrain.json` | movement cost (`null` is impassable), colour, map character, optional tile image |
 | `game.json` | start resources, income, market, AI, battle grid, map size and generation |
 
-Each faction also names a `townStyle` (`stone`, `rough`, `grave`, `frost`) for its town panorama,
+Each faction also names a `townStyle` (`stone`, `rough`, `grave`, `frost`, `ember`) for its town panorama,
 and its two unique buildings are painted in `view/art/town.ts`.
 
 Set `game.json → map.file` to a hand-made map (`width`, `height`, `layout` rows of terrain
@@ -96,8 +96,9 @@ sheets and icons in `public/assets/`.
 
 ## Art: the forge
 
-Characters are painted from a `look` (colours, helmet, weapon, shield, mount) by the forge, a
-dev-only page at `http://localhost:5188/forge.html`. It previews every clip next to the current
+Characters are painted from a `look` (colours, helmet, weapon, shield, mount, or a whole beast
+body such as a dragon, griffin or hydra) by the forge, a dev-only page at
+`http://localhost:5188/forge.html`. It previews every clip next to the current
 sheet and saves the sheet, banner mask, icon and data entry in one click. It lives in `forge/`
 (figure painter, animation clips, sheet layout, palette PNG encoder) and never ships in the build;
 `forge/vite-plugin.ts` adds the dev-server endpoints that write into `public/`. Details are in

@@ -552,6 +552,173 @@ const FROST: Style = {
   wall: (g, gy, w) => palisade(g, w / 2, gy, w, 38, "#6b4a2a"),
 };
 
+const BASALT = "#4e464a";
+const EMBER_ROOF = "#7a2a1e";
+const LAVA = "#f07a2a";
+
+/** A glowing crack or vent: lava light that the ink outline leaves bright. */
+function lava(g: Ctx, x: number, y: number, r: number): void {
+  ball(g, x, y, r, LAVA, 0.5);
+  mist(g, x, y, r * 3, 0.35);
+}
+
+/** A jagged rock pinnacle. */
+function crag(g: Ctx, x: number, gy: number, w: number, h: number, color = BASALT): void {
+  g.beginPath();
+  g.moveTo(x - w / 2, gy);
+  g.lineTo(x - w * 0.35, gy - h * 0.55);
+  g.lineTo(x - w * 0.15, gy - h * 0.7);
+  g.lineTo(x - w * 0.05, gy - h);
+  g.lineTo(x + w * 0.15, gy - h * 0.82);
+  g.lineTo(x + w * 0.3, gy - h * 0.5);
+  g.lineTo(x + w / 2, gy);
+  g.closePath();
+  fillInked(g, color);
+  hatch(g, x, gy - h * 0.8, x + w / 2, gy, 7, "rgba(10,6,8,.35)", 0.8);
+}
+
+/** The Wyrm Covenant's volcanic stronghold. */
+const EMBER: Style = {
+  ...STONE,
+  keep: (g, x, gy) => {
+    crag(g, x, gy, 150, 92, "#3e3638");
+    for (const sx of [-40, 40]) spire(g, x + sx, gy - 30, 18, 70, BASALT, EMBER_ROOF);
+    tower(g, x, gy - 40, 30, 92, BASALT, EMBER_ROOF);
+    archDoor(g, x, gy - 40, 8, 16, "#1a0c0a");
+    for (const wx of [-8, 8]) lava(g, x + wx, gy - 96, 2.2);
+    flag(g, x, gy - 160, EMBER_ROOF, "dragon");
+  },
+  d0: (g, x, gy) => {
+    g.beginPath();
+    g.moveTo(x - 40, gy);
+    g.quadraticCurveTo(x - 6, gy - 46, x + 40, gy);
+    g.closePath();
+    fillInked(g, "#5a4a3e");
+    hatch(g, x - 24, gy - 28, x + 30, gy, 9, "rgba(20,10,5,.35)", 0.8);
+    for (const [dx, r] of [
+      [-18, 6],
+      [4, 8],
+      [22, 5],
+    ] as const) {
+      g.beginPath();
+      g.ellipse(x + dx, gy, r, r * 1.2, 0, Math.PI, 0);
+      fillInked(g, "#140a06");
+      g.fillStyle = "#f5d34a";
+      disc(g, x + dx - 1.6, gy - r * 0.55, 0.9);
+      disc(g, x + dx + 1.6, gy - r * 0.55, 0.9);
+    }
+  },
+  d1: (g, x, gy) => {
+    for (const [dx, c, k] of [
+      [-18, "#8a5a32", 1],
+      [16, "#a06a3a", 0.85],
+    ] as const) {
+      triangle(g, x + dx - 20 * k, gy, x + dx, gy - 38 * k, x + dx + 20 * k, gy, c);
+      triangle(g, x + dx - 4 * k, gy, x + dx, gy - 14 * k, x + dx + 4 * k, gy, "#2a1a10");
+    }
+    stick(g, x + 36, gy, x + 36, gy - 50, "#5a3a22", 1.6);
+    g.beginPath();
+    g.moveTo(x + 36, gy - 48);
+    g.quadraticCurveTo(x + 30, gy - 36, x + 33, gy - 28);
+    g.quadraticCurveTo(x + 38, gy - 38, x + 36, gy - 48);
+    fillInked(g, "#2a1a10", 0.6);
+  },
+  d2: (g, x, gy) => {
+    crag(g, x, gy, 46, 84);
+    g.beginPath();
+    g.ellipse(x - 2, gy - 84, 16, 5, 0, 0, Math.PI * 2);
+    fillInked(g, "#8a6a3a", 0.8);
+    for (let i = 0; i < 5; i++)
+      line(g, x - 14 + i * 7, gy - 86, x - 10 + i * 7, gy - 81, "#5a3a22", 0.8);
+    g.fillStyle = "#f1ece0";
+    disc(g, x - 4, gy - 88, 2.4);
+    disc(g, x + 2, gy - 88.5, 2.2);
+  },
+  d3: (g, x, gy) => {
+    g.beginPath();
+    g.rect(x - 40, gy - 22, 80, 22);
+    fillInked(g, "#6a5e58");
+    bricks(g, x - 40, gy - 22, 80, 22);
+    crenels(g, x - 40, gy - 22, 80, "#6a5e58", 7);
+    g.beginPath();
+    g.rect(x - 8, gy - 16, 16, 16);
+    fillInked(g, "#140a06");
+    // the bull's horns over the gate
+    for (const d of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(x + d * 4, gy - 26);
+      g.quadraticCurveTo(x + d * 16, gy - 28, x + d * 14, gy - 40);
+      g.quadraticCurveTo(x + d * 11, gy - 31, x + d * 2, gy - 29);
+      g.closePath();
+      fillInked(g, "#efe6cf", 0.7);
+    }
+  },
+  d4: (g, x, gy) => {
+    g.beginPath();
+    g.ellipse(x, gy - 4, 42, 9, 0, 0, Math.PI * 2);
+    fillInked(g, "#2a3a2a");
+    g.beginPath();
+    g.ellipse(x, gy - 4, 34, 6, 0, 0, Math.PI * 2);
+    fillInked(g, "#3e5a3a", 0.6);
+    for (const [dx, h, lean] of [
+      [-16, 30, -0.2],
+      [-4, 40, 0.05],
+      [10, 34, 0.25],
+    ] as const) {
+      g.beginPath();
+      g.moveTo(x + dx - 3, gy - 6);
+      g.quadraticCurveTo(x + dx - 8 + lean * 30, gy - h * 0.6, x + dx + lean * 30, gy - h);
+      g.lineTo(x + dx + 7 + lean * 30, gy - h + 2);
+      g.quadraticCurveTo(x + dx + 2 + lean * 30, gy - h * 0.5, x + dx + 3, gy - 6);
+      g.closePath();
+      fillInked(g, "#4a7a3a", 0.8);
+      g.fillStyle = "#f5e05a";
+      disc(g, x + dx + 3 + lean * 30, gy - h + 0.5, 0.9);
+    }
+    for (const rx of [-36, 30, 38]) line(g, x + rx, gy - 4, x + rx + 2, gy - 22, "#6a7a3a", 1.2);
+  },
+  d5: (g, x, gy) => {
+    crag(g, x, gy, 96, 70, "#3e3638");
+    g.beginPath();
+    g.ellipse(x, gy, 18, 24, 0, Math.PI, 0);
+    fillInked(g, "#140806");
+    lava(g, x, gy - 8, 4);
+    g.fillStyle = "#ffd24a";
+    disc(g, x - 5, gy - 14, 1.3);
+    disc(g, x + 5, gy - 14, 1.3);
+    drawCharge(g, "dragon", "#2a1a16", x + 22, gy - 52, 26);
+  },
+  hall: (g, x, gy) => {
+    house(g, x, gy, 92, 34, BASALT, EMBER_ROOF, { stone: true, door: false });
+    archDoor(g, x, gy, 9, 18, "#1a0c0a");
+    for (const wx of [-30, 30]) lava(g, x + wx, gy - 22, 2.4);
+  },
+  guild: (g, x, gy) => {
+    spire(g, x, gy, 20, 74, BASALT, EMBER_ROOF);
+    g.beginPath();
+    g.ellipse(x, gy - 82, 7, 3, 0, 0, Math.PI * 2);
+    fillInked(g, "#2a1a16", 0.7);
+    lava(g, x, gy - 88, 5);
+  },
+  guild2: (g, x, gy) => {
+    tower(g, x + 26, gy, 22, 96, BASALT, EMBER_ROOF);
+    lava(g, x + 26, gy - 130, 7);
+  },
+  market: (g, x, gy) => {
+    stalls(g, x, gy, [EMBER_ROOF, "#8a5a32", "#3e3638"]);
+    g.fillStyle = "#f0c040";
+    for (const dx of [-36, 0, 36]) disc(g, x + dx, gy - 6, 2);
+  },
+  wall: (g, gy, w) => {
+    g.beginPath();
+    g.rect(0, gy - 30, w, 30);
+    fillInked(g, BASALT);
+    bricks(g, 0, gy - 30, w, 30);
+    crenels(g, 0, gy - 30, w, BASALT, Math.floor(w / 18));
+    for (let x = 40; x < w; x += 110) line(g, x, gy - 26, x + 6, gy - 8, LAVA, 1.2);
+  },
+};
+
 /** The barrow court's necropolis. */
 const GRAVE: Style = {
   keep: (g, x, gy) => {
@@ -681,6 +848,36 @@ const GRAVE: Style = {
 
 /** Faction-unique buildings, drawn at their own slot in any town style. */
 const UNIQUE: Record<string, Painter> = {
+  roost: (g, x, gy) => {
+    crag(g, x, gy, 64, 64, "#3e3638");
+    for (const [dx, dy] of [
+      [-20, -40],
+      [16, -54],
+    ] as const) {
+      g.beginPath();
+      g.ellipse(x + dx, gy + dy, 9, 3, 0, 0, Math.PI * 2);
+      fillInked(g, "#6a4a2a", 0.7);
+      g.fillStyle = "#d8c48a";
+      disc(g, x + dx - 2, gy + dy - 2.4, 2.4);
+      disc(g, x + dx + 3, gy + dy - 2.2, 2);
+    }
+    drawCharge(g, "dragon", "#7a2a1e", x + 4, gy - 84, 36);
+  },
+  hoard: (g, x, gy) => {
+    g.beginPath();
+    g.ellipse(x, gy, 40, 30, 0, Math.PI, 0);
+    fillInked(g, "#3e3638");
+    g.beginPath();
+    g.ellipse(x, gy, 26, 18, 0, Math.PI, 0);
+    fillInked(g, "#140806");
+    g.beginPath();
+    g.ellipse(x, gy, 20, 9, 0, Math.PI, 0);
+    fillInked(g, "#e8b440", 0.7);
+    g.fillStyle = "#fff2b0";
+    for (let i = 0; i < 7; i++) disc(g, x - 14 + i * 4.6, gy - 3 - (i % 3) * 2, 1.1);
+    roundRect(g, x + 10, gy - 9, 9, 6, 1);
+    fillInked(g, "#8a5a32", 0.6);
+  },
   meadhall: (g, x, gy) => {
     longhouse(g, x, gy, 92, 28, "#8a5a32");
     stick(g, x - 30, gy, x - 30, gy - 16, "#5a3a22", 1.4);
@@ -849,6 +1046,7 @@ const PAINTERS: Record<TownStyle, Style> = {
   rough: ROUGH,
   grave: GRAVE,
   frost: FROST,
+  ember: EMBER,
 };
 
 const SKIES: Record<TownStyle, { sky: [string, string]; hills: string; ground: [string, string] }> =
@@ -857,6 +1055,7 @@ const SKIES: Record<TownStyle, { sky: [string, string]; hills: string; ground: [
     rough: { sky: ["#6d4a5a", "#e0a070"], hills: "#6a5a4a", ground: ["#7a6a48", "#5a4a30"] },
     grave: { sky: ["#2a2438", "#8a9a8a"], hills: "#3e4446", ground: ["#4a5048", "#2e3430"] },
     frost: { sky: ["#2e4258", "#a9bccb"], hills: "#93a6b4", ground: ["#e6edf1", "#b6c5cf"] },
+    ember: { sky: ["#2a1418", "#d8683a"], hills: "#3a2e30", ground: ["#4a3a34", "#2a201e"] },
   };
 
 export interface TownScene {
@@ -974,6 +1173,13 @@ export function paintTown(scene: TownScene, width = 1440, height = 600): HTMLCan
     const snow = mulberry32(17);
     g.fillStyle = "rgba(255,255,255,.85)";
     for (let i = 0; i < 140; i++) disc(g, snow() * 720, snow() * 300, 0.6 + snow() * 1.4);
+  }
+  if (style === "ember") {
+    const sparks = mulberry32(23);
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(255,${120 + Math.floor(sparks() * 100)},40,${0.4 + sparks() * 0.5})`;
+      disc(g, sparks() * 720, sparks() * 260, 0.5 + sparks() * 1.2);
+    }
   }
   if (style === "grave") {
     const fog = mulberry32(11);

@@ -3,7 +3,7 @@ import { type Random, randomInt } from "../../core/random";
 import { emptyArmy } from "../rules/armies";
 import { heroStat, skillBonus, spellPower } from "../rules/heroes";
 import type { Army } from "../state";
-import { type Hex, hexFromKey, hexKey, hexNeighbors } from "./hex";
+import { type Hex, hexBeyond, hexDistance, hexFromKey, hexKey, hexNeighbors } from "./hex";
 import type {
   BattleStack,
   BattleState,
@@ -142,6 +142,18 @@ export function reachableHexes(content: Content, state: BattleState, stack: Batt
   const speed = speedOf(content, state, stack);
   const start = hexKey(state.columns, stack.col, stack.row);
   const reach: Reach = new Map([[start, { distance: 0, from: null }]]);
+  if (unitOf(content, stack).flying) {
+    // Flyers go straight to any free hex in range, over rocks and other stacks.
+    for (let row = 0; row < state.rows; row++)
+      for (let col = 0; col < state.columns; col++) {
+        const k = hexKey(state.columns, col, row);
+        const distance = hexDistance(stack, { col, row });
+        if (k === start || distance > speed) continue;
+        if (isObstacle(state, col, row) || stackAt(state, col, row)) continue;
+        reach.set(k, { distance, from: start });
+      }
+    return reach;
+  }
   const frontier: Hex[] = [{ col: stack.col, row: stack.row }];
   for (let hex = frontier.shift(); hex; hex = frontier.shift()) {
     const key = hexKey(state.columns, hex.col, hex.row);
@@ -189,6 +201,32 @@ export function attackHexes(
   return hexNeighbors(state.columns, state.rows, target.col, target.row)
     .map((n) => hexKey(state.columns, n.col, n.row))
     .filter((k) => k === here || reach.has(k));
+}
+
+/**
+ * The other stacks a melee strike also hits: the enemy behind the target for fire breath,
+ * every other adjacent enemy for a many-headed beast. They do not strike back.
+ */
+export function splashTargets(
+  content: Content,
+  state: BattleState,
+  attacker: BattleStack,
+  target: BattleStack,
+): BattleStack[] {
+  const unit = unitOf(content, attacker);
+  const hit: BattleStack[] = [];
+  if (unit.breath) {
+    const beyond = hexBeyond(attacker, target);
+    const victim = stackAt(state, beyond.col, beyond.row);
+    if (victim && victim.side !== attacker.side) hit.push(victim);
+  }
+  if (unit.strikesAll)
+    for (const n of hexNeighbors(state.columns, state.rows, attacker.col, attacker.row)) {
+      const other = stackAt(state, n.col, n.row);
+      if (other && other.side !== attacker.side && other !== target && !hit.includes(other))
+        hit.push(other);
+    }
+  return hit;
 }
 
 const heroStatOf = (

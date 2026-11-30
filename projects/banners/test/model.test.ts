@@ -2,12 +2,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Content } from "../src/content/types";
 import { mulberry32 } from "../src/core/random";
 import { chooseAction } from "../src/model/battle/ai";
+import { hexBeyond, hexKey, hexNeighbors } from "../src/model/battle/hex";
 import {
   applyDamage,
   beginRound,
   createBattle,
   damageRange,
   liveStacks,
+  reachableHexes,
+  splashTargets,
   strike,
   summarize,
   takeNextStack,
@@ -179,5 +182,77 @@ describe("battle rules", () => {
     for (const side of summary.losses)
       expect(new Set(side.map((l) => l.replace(/^\d+ /, ""))).size).toBe(side.length);
     expect(liveStacks(battle).every((s) => s.side === summary.outcome.winner)).toBe(true);
+  });
+
+  /** The same data with one unit's abilities switched on. */
+  const withAbilities = (
+    id: string,
+    flags: { flying?: boolean; breath?: boolean; strikesAll?: boolean },
+  ) => {
+    const copy = structuredClone(content);
+    const unit = copy.units[id];
+    if (!unit) throw new Error(`no ${id}`);
+    Object.assign(unit, flags);
+    return copy;
+  };
+
+  it("finds the hex past a neighbour in every direction", () => {
+    for (const [col, row] of [
+      [4, 4],
+      [5, 3],
+    ] as const)
+      for (const n of hexNeighbors(11, 9, col, row)) {
+        const beyond = hexBeyond({ col, row }, n);
+        expect(hexNeighbors(11, 9, n.col, n.row)).toContainEqual(beyond);
+        expect(beyond).not.toEqual({ col, row });
+      }
+  });
+
+  it("lets flyers land anywhere free in range, over rocks and stacks", () => {
+    const flyers = withAbilities("militia", { flying: true });
+    const battle = fightOf(["militia", 5], ["goblin", 5]);
+    const [a] = battle.stacks;
+    if (!a) throw new Error("no stack");
+    // Wall the flyer in completely: walkers could not move at all.
+    battle.obstacles = hexNeighbors(battle.columns, battle.rows, a.col, a.row).map((n) =>
+      hexKey(battle.columns, n.col, n.row),
+    );
+    expect(reachableHexes(content, battle, a).size).toBe(1);
+    const reach = reachableHexes(flyers, battle, a);
+    expect(reach.size).toBeGreaterThan(1);
+    for (const [k, { distance }] of reach) {
+      expect(battle.obstacles).not.toContain(k);
+      expect(distance).toBeLessThanOrEqual(flyers.units.militia?.speed ?? 0);
+    }
+  });
+
+  it("breathes fire through the target onto the enemy behind it", () => {
+    const dragons = withAbilities("militia", { breath: true });
+    const battle = fightOf(["militia", 5], ["goblin", 5]);
+    const [a, t] = battle.stacks;
+    if (!a || !t) throw new Error("no stacks");
+    Object.assign(a, { col: 3, row: 4 });
+    Object.assign(t, { col: 4, row: 4 });
+    const behind = { ...t, id: battle.stacks.length, col: 5, row: 4 };
+    battle.stacks.push(behind);
+    expect(splashTargets(content, battle, a, t)).toEqual([]);
+    expect(splashTargets(dragons, battle, a, t).map((s) => s.id)).toEqual([behind.id]);
+  });
+
+  it("strikes every adjacent enemy with many heads, never its own side", () => {
+    const hydras = withAbilities("militia", { strikesAll: true });
+    const battle = fightOf(["militia", 5], ["goblin", 5]);
+    const [a, t] = battle.stacks;
+    if (!a || !t) throw new Error("no stacks");
+    Object.assign(a, { col: 4, row: 4 });
+    const around = hexNeighbors(battle.columns, battle.rows, 4, 4);
+    const [n0, n1, n2] = around;
+    if (!n0 || !n1 || !n2) throw new Error("no neighbours");
+    Object.assign(t, n0);
+    const second = { ...t, id: battle.stacks.length, ...n1 };
+    battle.stacks.push(second);
+    const friend = { ...a, id: battle.stacks.length, ...n2 };
+    battle.stacks.push(friend);
+    expect(splashTargets(hydras, battle, a, t).map((s) => s.id)).toEqual([second.id]);
   });
 });

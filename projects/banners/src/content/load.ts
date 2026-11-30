@@ -91,6 +91,9 @@ const unit = (id: string, u: Raw): UnitDef => ({
   cost: num(u.cost),
   growth: num(u.growth),
   regenerates: u.regenerates === true,
+  flying: u.flying === true,
+  breath: u.breath === true,
+  strikesAll: u.strikesAll === true,
   animation: animation(u.animation),
   icon: strOrNull(u.icon),
 });

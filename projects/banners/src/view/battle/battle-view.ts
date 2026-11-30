@@ -3,7 +3,7 @@ import type { BattlePresenter } from "../../controller/ports";
 import { sleep, tween } from "../../core/async";
 import { mulberry32 } from "../../core/random";
 import { Signal } from "../../core/signal";
-import { type Hex, hexFromKey, hexKey } from "../../model/battle/hex";
+import { type Hex, hexDistance, hexFromKey, hexKey } from "../../model/battle/hex";
 import type { BattleStack, BattleState, SpellResult, StrikeResult } from "../../model/battle/state";
 import { bakeBattlefield, bakeObstacle, OBSTACLES } from "../art/battlefield";
 import { context2d, makeCanvas } from "../art/ink";
@@ -168,15 +168,20 @@ export class BattleFieldView implements BattlePresenter {
   async move(stack: BattleStack, path: Hex[]): Promise<void> {
     let from = this.hexCenter(stack.col, stack.row);
     let facing = homeFacing(stack);
+    let at: Hex = stack;
     for (const hex of path) {
       const to = this.hexCenter(hex.col, hex.row);
       const start = from;
       facing = faceToward(start.x, to.x, facing);
       const stepFacing = facing;
-      await tween(110, (t) =>
+      // A flyer's one long hop rises in an arc and takes longer the farther it goes.
+      const hops = hexDistance(at, hex);
+      const rise = hops > 1 ? this.#geometry.radius * (0.6 + hops * 0.25) : 0;
+      at = hex;
+      await tween(110 * Math.max(1, hops * 0.7), (t) =>
         this.#overrides.set(stack.id, {
           x: start.x + (to.x - start.x) * t,
-          y: start.y + (to.y - start.y) * t,
+          y: start.y + (to.y - start.y) * t - Math.sin(t * Math.PI) * rise,
           clip: "walk",
           since: 0,
           facing: stepFacing,

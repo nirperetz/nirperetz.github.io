@@ -58,6 +58,12 @@ export interface UnitDef {
   /** Recruits added to a dwelling each week. */
   growth: number;
   regenerates: boolean;
+  /** Flies over rocks and other stacks, straight to any free hex within its speed. */
+  flying: boolean;
+  /** Fire breath: a melee strike also scorches the enemy stack in the hex behind the target. */
+  breath: boolean;
+  /** Many heads: a melee strike also hits every other enemy stack next to it. */
+  strikesAll: boolean;
   animation: AnimationDef | null;
   icon: string | null;
 }
@@ -71,6 +77,7 @@ export const CHARGES = [
   "star",
   "tower",
   "axes",
+  "dragon",
 ] as const;
 export type Charge = (typeof CHARGES)[number];
 
@@ -80,7 +87,7 @@ export interface Heraldry {
   tincture: string;
 }
 
-export const TOWN_STYLES = ["stone", "rough", "grave", "frost"] as const;
+export const TOWN_STYLES = ["stone", "rough", "grave", "frost", "ember"] as const;
 export type TownStyle = (typeof TOWN_STYLES)[number];
 
 /** [x, y, scale] in the 720 × 300 town panorama. */

@@ -13,6 +13,7 @@ import {
   pathWithin,
   reachableHexes,
   retreat,
+  splashTargets,
   stackById,
   strike,
   summarize,
@@ -272,7 +273,9 @@ async function perform(run: Run, stack: BattleStack, action: BattleAction): Prom
       const reach = reachableHexes(ctx.content, battle, stack);
       if (!attackHexes(battle, reach, stack, target).includes(action.from)) return;
       await moveStack(run, stack, action.from);
+      const splashed = splashTargets(ctx.content, battle, stack, target);
       await exchange(run, stack, target, false);
+      for (const victim of splashed) if (victim.count > 0) await scorch(run, stack, victim);
       if (target.count > 0 && target.retaliations > 0 && stack.count > 0 && !battle.outcome) {
         target.retaliations--;
         await exchange(run, target, stack, false);
@@ -328,6 +331,21 @@ async function exchange(
   say(
     run,
     `${a.name} ${ranged ? "shoot" : "strike"} for ${result.damage} damage${result.killed ? `; ${result.killed} ${lower(t.name)} perish` : ""}.`,
+  );
+  publish(run);
+  await run.fx.impact(result);
+}
+
+/** A breath or extra head reaching a second stack: damage, no swing and no retaliation. */
+async function scorch(run: Run, attacker: BattleStack, victim: BattleStack): Promise<void> {
+  const { ctx, battle } = run;
+  if (battle.outcome) return;
+  const a = unitOf(ctx.content, attacker);
+  const result = strike(ctx.content, battle, attacker, victim, false, Math.random);
+  const t = lower(unitOf(ctx.content, victim).name);
+  say(
+    run,
+    `${a.breath ? "Dragonfire scorches" : `${a.name} also strike`} the ${t} for ${result.damage}${result.killed ? `; ${result.killed} perish` : ""}.`,
   );
   publish(run);
   await run.fx.impact(result);

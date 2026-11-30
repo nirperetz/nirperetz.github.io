@@ -107,6 +107,43 @@ export function drawCharge(
         g.restore();
       }
       break;
+    case "dragon": {
+      // A wyvern rampant: neck and head to the right, one wing raised, a curled tail.
+      g.translate(x, y);
+      g.scale(s / 100, s / 100);
+      g.beginPath();
+      g.moveTo(-8, 30);
+      g.quadraticCurveTo(-30, 30, -36, 12);
+      g.quadraticCurveTo(-40, -2, -26, 2);
+      g.quadraticCurveTo(-34, 8, -28, 18);
+      g.quadraticCurveTo(-20, 24, -6, 18);
+      g.quadraticCurveTo(-14, 2, 2, -8);
+      g.quadraticCurveTo(10, -16, 14, -28);
+      g.lineTo(30, -26);
+      g.lineTo(38, -18);
+      g.lineTo(22, -18);
+      g.quadraticCurveTo(18, -4, 10, 6);
+      g.quadraticCurveTo(16, 18, 12, 32);
+      g.lineTo(4, 26);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(-2, -4);
+      g.lineTo(-40, -42);
+      g.lineTo(-32, -24);
+      g.lineTo(-44, -20);
+      g.lineTo(-30, -10);
+      g.lineTo(-40, -2);
+      g.lineTo(-12, 4);
+      g.closePath();
+      g.fill();
+      g.beginPath();
+      g.moveTo(18, -27);
+      g.lineTo(14, -40);
+      g.lineTo(23, -28);
+      g.fill();
+      break;
+    }
   }
   g.restore();
 }

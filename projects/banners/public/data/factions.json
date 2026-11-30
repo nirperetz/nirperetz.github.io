@@ -281,5 +281,62 @@
       "slots": {},
       "images": {}
     }
+  },
+  "wyrm": {
+    "name": "Wyrm Covenant",
+    "units": [
+      "kobold",
+      "centaur",
+      "griffin",
+      "minotaur",
+      "hydra",
+      "dragon"
+    ],
+    "dwellings": [
+      "Kobold warren",
+      "Centaur glade",
+      "Griffin aerie",
+      "Labyrinth",
+      "Hydra fen",
+      "Dragon cave"
+    ],
+    "heraldry": {
+      "field": "#2e2628",
+      "charge": "dragon",
+      "tincture": "#e89a3a"
+    },
+    "townStyle": "ember",
+    "castleStone": "#5a5054",
+    "castleName": "Emberspire",
+    "heroTitle": "wyrmcaller",
+    "heroLook": {
+      "skin": "#e5b58c",
+      "body": "#2e2628",
+      "mail": true,
+      "tabard": "#7a2a1e",
+      "charge": "dragon",
+      "chargeColor": "#e89a3a",
+      "helm": "#3a3436",
+      "helmType": "horned",
+      "trim": "#e89a3a",
+      "mount": "drake",
+      "mountColor": "#9a2a1e",
+      "mane": "#e0b070",
+      "weapon": "banner",
+      "scale": 1
+    },
+    "heroSprite": null,
+    "heroes": [
+      "kael",
+      "ysmera"
+    ],
+    "skillTree": "default",
+    "town": {
+      "background": null,
+      "showWall": true,
+      "showKeep": true,
+      "slots": {},
+      "images": {}
+    }
   }
 }

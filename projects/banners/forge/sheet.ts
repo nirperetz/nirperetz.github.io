@@ -48,9 +48,15 @@ export interface Forged {
   frames: Record<string, HTMLCanvasElement[]>;
 }
 
+/** Beasts are painted at full size and need a smaller unit to fit the frame. */
+const BEAST_FRAME_UNIT = { dragon: 1.55, griffin: 2.45, hydra: 2.2 } as const;
+
+const mounted = (look: Look) => Boolean(look.mount || look.centaur);
+
 export function frameUnit(look: Look): number {
   const scale = look.scale ?? 1;
-  return look.mount ? MOUNTED_FRAME_UNIT * scale : Math.min(MAX_FRAME_UNIT, 3.1 * scale);
+  if (look.beast) return BEAST_FRAME_UNIT[look.beast];
+  return mounted(look) ? MOUNTED_FRAME_UNIT * scale : Math.min(MAX_FRAME_UNIT, 3.1 * scale);
 }
 
 export function forge(look: Look, options: ForgeOptions): Forged {
@@ -93,7 +99,7 @@ export function forge(look: Look, options: ForgeOptions): Forged {
       footY: FOOT_Y,
       scale:
         Math.round(
-          (((look.mount ? MOUNTED_WORLD_UNIT : WORLD_UNIT) * (look.scale ?? 1)) / unit) * 10000,
+          (((mounted(look) ? MOUNTED_WORLD_UNIT : WORLD_UNIT) * (look.scale ?? 1)) / unit) * 10000,
         ) / 10000,
       pixelArt: false,
       clips: animClips,
@@ -114,8 +120,9 @@ function renderFrame(look: Look, clip: ClipName, i: number, unit: number): HTMLC
   const out = makeCanvas(FRAME, FRAME);
   const g = context2d(out);
   // The shadow stays on the ground whatever the figure does.
-  const lying = clip === "death" ? Math.min(1, i / 6) : 0;
-  const shadowW = (look.mount ? 18 : 10) * unit * (1 + lying * 0.6);
+  const lying = clip === "death" && !look.beast ? Math.min(1, i / 6) : 0;
+  const shadowW =
+    (look.beast ? 24 : mounted(look) ? 18 : 10) * unit * (1 + lying * (look.beast ? 0.2 : 0.6));
   g.fillStyle = "rgba(30,20,10,.32)";
   g.beginPath();
   g.ellipse(FOOT_X + lying * 10 * unit, FOOT_Y, shadowW, 3.6 * unit, 0, 0, Math.PI * 2);
@@ -148,6 +155,7 @@ function tinted(source: HTMLCanvasElement, amount: number): HTMLCanvasElement {
 }
 
 function drawEffects(g: CanvasRenderingContext2D, fx: Effects, marks: Marks, unit: number): void {
+  if (fx.fire !== undefined) fire(g, marks.mouth, fx.fire, unit);
   if (fx.slash !== undefined) {
     const { x, y } = marks.chest;
     const a0 = -1.5 + fx.slash * 0.6;
@@ -197,6 +205,37 @@ function drawEffects(g: CanvasRenderingContext2D, fx: Effects, marks: Marks, uni
     }
     g.restore();
   }
+}
+
+/** A gout of flame rolling out of the mouth and fading, kept inside the frame. */
+function fire(
+  g: CanvasRenderingContext2D,
+  at: { x: number; y: number },
+  k: number,
+  unit: number,
+): void {
+  const grow = Math.min(1, k * 2.2);
+  const fade = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
+  // Flame rolls forward and down toward the enemy, as far as the frame allows.
+  const room = Math.min((FRAME - at.x - 6) / 0.8, (FRAME - 10 - at.y) / 0.6);
+  const reach = Math.min(room, (10 + grow * 22) * unit);
+  if (reach <= 4) return;
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  const puffs = 9;
+  for (let i = 0; i < puffs; i++) {
+    const f = i / (puffs - 1);
+    const x = at.x + f * reach * 0.8;
+    const y = at.y + f * reach * 0.6 + Math.sin(i * 2.1 + k * 9) * unit;
+    const r = (2.6 + f * 9.5) * unit * (0.6 + grow * 0.4);
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, `rgba(255,248,200,${0.9 * fade * (1 - f * 0.5)})`);
+    grad.addColorStop(0.45, `rgba(255,150,40,${0.75 * fade})`);
+    grad.addColorStop(1, "rgba(200,40,10,0)");
+    g.fillStyle = grad;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.restore();
 }
 
 function sparkle(g: CanvasRenderingContext2D, x: number, y: number, s: number): void {

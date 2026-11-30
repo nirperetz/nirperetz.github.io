@@ -144,9 +144,13 @@ export class TownMediator {
             price: unit.cost,
             available: castle.available[tier] ?? 0,
             affordable: affordableRecruits(content, state, castle, tier),
-            traits: [unit.shots ? "Ranged" : null, unit.regenerates ? "Regenerates" : null].filter(
-              (t): t is string => t !== null,
-            ),
+            traits: [
+              unit.shots ? "Ranged" : null,
+              unit.flying ? "Flies" : null,
+              unit.breath ? "Fire breath" : null,
+              unit.strikesAll ? "Strikes all around" : null,
+              unit.regenerates ? "Regenerates" : null,
+            ].filter((t): t is string => t !== null),
           },
         ];
       }),

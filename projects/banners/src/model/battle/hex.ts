@@ -43,3 +43,17 @@ export function hexDistance(a: Hex, b: Hex): number {
   const by = -bx - b.row;
   return Math.max(Math.abs(ax - bx), Math.abs(a.row - b.row), Math.abs(ay - by));
 }
+
+const toCube = (h: Hex) => {
+  const x = h.col - (h.row - (h.row & 1)) / 2;
+  return { x, z: h.row };
+};
+
+const fromCube = (x: number, z: number): Hex => ({ col: x + (z - (z & 1)) / 2, row: z });
+
+/** The hex one step past `to` on the line from `from` through `to` (they must be neighbours). */
+export function hexBeyond(from: Hex, to: Hex): Hex {
+  const a = toCube(from);
+  const b = toCube(to);
+  return fromCube(2 * b.x - a.x, 2 * b.z - a.z);
+}

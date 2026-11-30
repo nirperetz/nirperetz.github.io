@@ -336,5 +336,46 @@
     ],
     "description": "+2 Bear riders a week",
     "icon": "assets/icons/buildings/bearpens.png"
+  },
+  {
+    "id": "roost",
+    "faction": "wyrm",
+    "name": "Dragon roost",
+    "cost": {
+      "gold": 3500,
+      "wood": 5,
+      "ore": 15
+    },
+    "requires": "d5",
+    "growth": {
+      "tier": 5,
+      "amount": 1
+    },
+    "slot": [
+      262,
+      206,
+      0.75
+    ],
+    "description": "+1 Red dragon a week",
+    "icon": "assets/icons/buildings/roost.png"
+  },
+  {
+    "id": "hoard",
+    "faction": "wyrm",
+    "name": "Dragon's hoard",
+    "cost": {
+      "gold": 2000,
+      "wood": 0,
+      "ore": 10
+    },
+    "requires": null,
+    "income": 500,
+    "slot": [
+      462,
+      206,
+      0.75
+    ],
+    "description": "+500 gold a day",
+    "icon": "assets/icons/buildings/hoard.png"
   }
 ]

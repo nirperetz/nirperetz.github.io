@@ -2117,5 +2117,424 @@
       }
     },
     "icon": "assets/icons/units/frostgiant.png"
+  },
+  "kobold": {
+    "name": "Kobold",
+    "attack": 3,
+    "defense": 2,
+    "minDamage": 1,
+    "maxDamage": 3,
+    "hp": 5,
+    "speed": 5,
+    "shots": 0,
+    "cost": 40,
+    "growth": 12,
+    "sprite": null,
+    "look": {
+      "scale": 0.72,
+      "head": "lizard",
+      "skin": "#8a9a4a",
+      "tail": "#8a9a4a",
+      "crest": "#c2502a",
+      "body": "#6a4a2a",
+      "hose": "#4a3420",
+      "boots": "#3a2414",
+      "weapon": "spear",
+      "shield": "#7a2a1e",
+      "shieldShape": "round"
+    },
+    "animation": {
+      "sheet": "assets/units/kobold.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 0.9677,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/kobold.png"
+  },
+  "centaur": {
+    "name": "Centaur",
+    "attack": 5,
+    "defense": 3,
+    "minDamage": 2,
+    "maxDamage": 4,
+    "hp": 14,
+    "speed": 7,
+    "shots": 8,
+    "cost": 180,
+    "growth": 7,
+    "sprite": null,
+    "look": {
+      "scale": 0.95,
+      "centaur": true,
+      "mountColor": "#8a5a32",
+      "mane": "#3a2414",
+      "skin": "#d9a27a",
+      "body": "#d9a27a",
+      "hair": "#3a2414",
+      "beard": "#3a2414",
+      "braids": true,
+      "weapon": "bow",
+      "quiver": true
+    },
+    "animation": {
+      "sheet": "assets/units/centaur.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2553,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "shoot": {
+          "row": 3,
+          "frames": 8,
+          "fps": 14,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/centaur.png"
+  },
+  "griffin": {
+    "name": "Griffin",
+    "attack": 7,
+    "defense": 5,
+    "minDamage": 3,
+    "maxDamage": 6,
+    "hp": 25,
+    "speed": 8,
+    "shots": 0,
+    "cost": 240,
+    "growth": 5,
+    "sprite": null,
+    "look": {
+      "beast": "griffin",
+      "body": "#c08a4a",
+      "wings": "#6a4a2e",
+      "skin": "#f1ece0",
+      "scale": 1
+    },
+    "animation": {
+      "sheet": "assets/units/griffin.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2245,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/griffin.png",
+    "flying": true
+  },
+  "minotaur": {
+    "name": "Minotaur",
+    "attack": 10,
+    "defense": 7,
+    "minDamage": 5,
+    "maxDamage": 9,
+    "hp": 40,
+    "speed": 5,
+    "shots": 0,
+    "cost": 380,
+    "growth": 4,
+    "sprite": null,
+    "look": {
+      "scale": 1.22,
+      "head": "bull",
+      "bulky": true,
+      "skin": "#6a4428",
+      "body": "#6a4428",
+      "hose": "#4a2c16",
+      "fur": "#3a2414",
+      "horns": "#efe6cf",
+      "weapon": "axe",
+      "rags": true
+    },
+    "animation": {
+      "sheet": "assets/units/minotaur.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.22,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/minotaur.png"
+  },
+  "hydra": {
+    "name": "Hydra",
+    "attack": 11,
+    "defense": 9,
+    "minDamage": 6,
+    "maxDamage": 10,
+    "hp": 60,
+    "speed": 5,
+    "shots": 0,
+    "cost": 550,
+    "growth": 3,
+    "sprite": null,
+    "look": {
+      "beast": "hydra",
+      "body": "#4a7a3a",
+      "trim": "#c9c47a",
+      "heads": 5,
+      "scale": 0.9
+    },
+    "animation": {
+      "sheet": "assets/units/hydra.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2273,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/hydra.png",
+    "strikesAll": true
+  },
+  "dragon": {
+    "name": "Red dragon",
+    "attack": 15,
+    "defense": 13,
+    "minDamage": 18,
+    "maxDamage": 30,
+    "hp": 120,
+    "speed": 9,
+    "shots": 0,
+    "cost": 1300,
+    "growth": 1,
+    "sprite": null,
+    "look": {
+      "beast": "dragon",
+      "body": "#9a2a1e",
+      "trim": "#e0b070",
+      "wings": "#b8442e",
+      "horns": "#efe6cf",
+      "eyeGlow": "#ffd24a",
+      "scale": 0.82
+    },
+    "animation": {
+      "sheet": "assets/units/dragon.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.5871,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "defend": {
+          "row": 3,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 5,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/units/dragon.png",
+    "flying": true,
+    "breath": true
   }
 }

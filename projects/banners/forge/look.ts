@@ -61,6 +61,19 @@ export interface Look {
   ghost?: boolean;
   /** Stoops forward, arms reaching. */
   shamble?: boolean;
+  /** A whole mythical body instead of a person: `body` is the hide, `trim` the belly. */
+  beast?: "dragon" | "griffin" | "hydra";
+  /** Wing colour for dragons and griffins. */
+  wings?: string;
+  horns?: string;
+  /** How many heads a hydra has (3 to 7). */
+  heads?: number;
+  /** A beast's head on a man's body: a minotaur's bull or a kobold's lizard. */
+  head?: "bull" | "lizard";
+  /** A reptile tail, in this colour. */
+  tail?: string;
+  /** A man's body on a horse's: `mountColor` is the horse, there is no saddle. */
+  centaur?: boolean;
 
   // ---- arms
   weapon?: Weapon;
@@ -73,7 +86,7 @@ export interface Look {
   falcon?: string;
 
   // ---- mount
-  mount?: "horse" | "wolf" | "bonehorse" | "bear";
+  mount?: "horse" | "wolf" | "bonehorse" | "bear" | "drake";
   mountColor?: string;
   mane?: string;
   caparison?: string;

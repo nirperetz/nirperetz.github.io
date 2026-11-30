@@ -909,5 +909,179 @@
       }
     },
     "icon": "assets/icons/heroes/hakon.png"
+  },
+  "kael": {
+    "name": "Kael Ashborn",
+    "faction": "wyrm",
+    "class": "Drake knight",
+    "portrait": null,
+    "bio": "Rode out of the burning mountain on a drake no one else could tame.",
+    "attack": 2,
+    "defense": 2,
+    "power": 1,
+    "knowledge": 1,
+    "spells": [
+      "arrow"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "kobold",
+        26
+      ],
+      [
+        "centaur",
+        6
+      ],
+      [
+        "griffin",
+        2
+      ]
+    ],
+    "look": {
+      "helmType": "great",
+      "helm": "#3a3436",
+      "crest": "#e89a3a"
+    },
+    "animation": {
+      "sheet": "assets/heroes/kael.png",
+      "mask": "assets/heroes/kael.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2553,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/kael.png"
+  },
+  "ysmera": {
+    "name": "Ysmera Flamecrest",
+    "faction": "wyrm",
+    "class": "Wyrmcaller",
+    "portrait": null,
+    "bio": "Speaks the old tongue of dragons, and sometimes they answer.",
+    "attack": 1,
+    "defense": 1,
+    "power": 2,
+    "knowledge": 2,
+    "spells": [
+      "bolt"
+    ],
+    "skills": [],
+    "army": [
+      [
+        "kobold",
+        22
+      ],
+      [
+        "centaur",
+        7
+      ]
+    ],
+    "look": {
+      "helm": null,
+      "helmType": null,
+      "hair": "#c2502a",
+      "braids": true,
+      "mail": false,
+      "body": "#7a2a1e",
+      "robe": "#2e2628",
+      "mountColor": "#3a6a4a",
+      "mane": "#c9c47a"
+    },
+    "animation": {
+      "sheet": "assets/heroes/ysmera.png",
+      "mask": "assets/heroes/ysmera.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 1.2553,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/ysmera.png"
   }
 }

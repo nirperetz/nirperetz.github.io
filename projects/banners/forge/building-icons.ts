@@ -1,3 +1,4 @@
+import { drawCharge } from "../src/view/art/heraldry";
 import { context2d, disc, fillInked, INK, makeCanvas, roundRect, stick } from "../src/view/art/ink";
 
 /**
@@ -51,6 +52,49 @@ export const BUILDING_GLYPHS: Record<string, Glyph> = {
     g.fillStyle = "rgba(255,255,255,.18)";
     disc(g, 58, 72, 7);
   },
+};
+
+/** Dragon roost: a dragon over its crag. */
+BUILDING_GLYPHS.roost = (g) => {
+  g.beginPath();
+  g.moveTo(28, 104);
+  g.lineTo(44, 74);
+  g.lineTo(56, 80);
+  g.lineTo(70, 62);
+  g.lineTo(84, 78);
+  g.lineTo(100, 104);
+  g.closePath();
+  fillInked(g, "#4e464a", 3);
+  drawCharge(g, "dragon", "#7a2a1e", 66, 46, 70);
+};
+
+/** Dragon's hoard: a heap of gold with a gem. */
+BUILDING_GLYPHS.hoard = (g) => {
+  g.beginPath();
+  g.ellipse(64, 92, 40, 22, 0, Math.PI, 0);
+  g.closePath();
+  fillInked(g, "#e8b440", 3);
+  for (const [x, y] of [
+    [44, 84],
+    [60, 76],
+    [78, 82],
+    [52, 92],
+    [70, 90],
+    [88, 92],
+  ] as const) {
+    g.beginPath();
+    g.ellipse(x, y, 7, 3.5, 0, 0, Math.PI * 2);
+    fillInked(g, "#f6d36a", 2);
+  }
+  g.beginPath();
+  g.moveTo(64, 46);
+  g.lineTo(76, 58);
+  g.lineTo(64, 72);
+  g.lineTo(52, 58);
+  g.closePath();
+  fillInked(g, "#c23a2e", 3);
+  g.fillStyle = "rgba(255,255,255,.6)";
+  disc(g, 60, 56, 3);
 };
 
 export function buildingIcon(glyph: Glyph, size = 128): HTMLCanvasElement {

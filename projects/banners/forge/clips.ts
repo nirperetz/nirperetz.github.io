@@ -37,6 +37,8 @@ export interface Effects {
   tint?: number;
   /** Overall opacity. */
   alpha?: number;
+  /** Dragonfire from the mouth, 0..1 through the breath. */
+  fire?: number;
 }
 
 export interface Frame {
@@ -75,8 +77,12 @@ export function frameOf(look: Look, clip: ClipName, i: number): Frame {
   const t = spec.loop ? i / spec.frames : i / (spec.frames - 1);
   const pose = { ...restPose(look), t };
   const fx: Effects = {};
+  if (look.beast) {
+    beastFrame(look, clip, t, pose, fx);
+    return { pose, fx };
+  }
   const weapon = look.weapon ?? "claws";
-  const mounted = Boolean(look.mount);
+  const mounted = Boolean(look.mount || look.centaur);
   const rest = pose.frontArm;
   const wave = Math.sin(t * Math.PI * 2);
 
@@ -224,7 +230,7 @@ export function frameOf(look: Look, clip: ClipName, i: number): Frame {
       pose.backArm = BACK_REST - stagger * 0.4;
       if (mounted) {
         pose.mountFall = fall;
-        pose.riderFall = fall;
+        pose.riderFall = look.centaur ? 0 : fall;
         pose.gait = [fall * 1.2, fall * 1.1, -fall * 1.2, -fall * 1.1];
         pose.lean = -stagger * 0.1;
       } else {
@@ -409,5 +415,169 @@ function attack(
         color: orb ?? "#9fd4ff",
       };
       break;
+  }
+}
+
+/** Dragons, griffins and hydras: wing beats, a lunging neck and snapping jaws. */
+function beastFrame(look: Look, clip: ClipName, t: number, pose: Pose, fx: Effects): void {
+  const flier = look.beast !== "hydra";
+  const wave = Math.sin(t * Math.PI * 2);
+  const folded = flier ? -0.35 : 0;
+  pose.wing = folded;
+  switch (clip) {
+    case "idle":
+      pose.bob = (wave + 1) * 0.3;
+      pose.neck = wave * 0.08;
+      pose.wing = folded + wave * 0.08;
+      pose.gait = [0, 0, 0.05 * wave, 0];
+      break;
+
+    case "walk": {
+      const phase = t * Math.PI * 2;
+      if (flier) {
+        // Flyers take off: a full wing beat, legs tucked, rising and falling.
+        pose.wing = Math.sin(phase) * 1.05;
+        pose.lift = 5 + Math.sin(phase + 1.2) * 2;
+        pose.gait = [0.9, 0.95, -0.7, -0.6];
+        pose.neck = -0.15 + Math.sin(phase + 0.6) * 0.06;
+        pose.lean = -0.05;
+      } else {
+        const g = (o: number) => Math.sin(phase + o * Math.PI * 2) * 0.45;
+        pose.gait = [g(0), g(0.5), g(0.5), g(0)];
+        pose.bob = Math.sin(phase * 2) * 0.5;
+        pose.neck = Math.sin(phase) * 0.1;
+      }
+      break;
+    }
+
+    case "attack":
+    case "shoot":
+    case "cast":
+      pose.neck = keyed(
+        [
+          [0, 0],
+          [0.3, -0.7],
+          [0.5, 0.9],
+          [0.75, 0.7],
+          [1, 0],
+        ],
+        t,
+      );
+      pose.jaw = keyed(
+        [
+          [0, 0],
+          [0.3, 0.35],
+          [0.45, 1],
+          [0.8, 0.8],
+          [1, 0],
+        ],
+        t,
+      );
+      pose.lean = keyed(
+        [
+          [0, 0],
+          [0.3, -0.06],
+          [0.5, 0.07],
+          [1, 0],
+        ],
+        t,
+      );
+      pose.wing = keyed(
+        [
+          [0, folded],
+          [0.3, flier ? -1 : 0],
+          [0.55, flier ? 0.6 : 0],
+          [1, folded],
+        ],
+        t,
+      );
+      if (look.beast === "dragon") fx.fire = t > 0.42 && t < 0.9 ? (t - 0.42) / 0.48 : undefined;
+      break;
+
+    case "defend": {
+      const k = ease(t);
+      pose.wing = lerp(folded, flier ? -1 : 0, k);
+      pose.neck = -0.6 * k;
+      pose.lean = -0.06 * k;
+      pose.jaw = 0.4 * k;
+      break;
+    }
+
+    case "hurt": {
+      const k = keyed(
+        [
+          [0, 0],
+          [0.2, 1],
+          [1, 0],
+        ],
+        t,
+      );
+      pose.lean = -k * 0.1;
+      pose.dx = -k * 2;
+      pose.neck = -k * 0.6;
+      pose.jaw = k * 0.7;
+      pose.wing = folded - k * 0.4;
+      fx.tint = keyed(
+        [
+          [0, 0.55],
+          [0.4, 0.3],
+          [1, 0],
+        ],
+        t,
+      );
+      break;
+    }
+
+    case "death": {
+      const fall = keyed(
+        [
+          [0, 0],
+          [0.25, 0],
+          [0.8, 1],
+          [1, 1],
+        ],
+        t,
+      );
+      pose.mountFall = fall;
+      pose.gait = [fall * 1.2, fall * 1.1, -fall * 1.2, -fall * 1.1];
+      pose.neck = keyed(
+        [
+          [0, 0],
+          [0.2, -0.8],
+          [0.8, 1],
+          [1, 1],
+        ],
+        t,
+      );
+      pose.jaw = keyed(
+        [
+          [0, 0],
+          [0.2, 1],
+          [0.7, 0.3],
+          [1, 0.2],
+        ],
+        t,
+      );
+      pose.wing = flier
+        ? keyed(
+            [
+              [0, folded],
+              [0.2, -1],
+              [0.85, 1.1],
+              [1, 1.1],
+            ],
+            t,
+          )
+        : 0;
+      fx.tint = keyed(
+        [
+          [0, 0.5],
+          [0.3, 0.15],
+          [1, 0],
+        ],
+        t,
+      );
+      break;
+    }
   }
 }
