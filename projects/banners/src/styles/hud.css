@@ -40,7 +40,8 @@
   /* biome-ignore lint/correctness/noInvalidGridAreas: false positive; every row has three cells */
   grid-template-areas: "top top top" "stage stage side" "log hint dock";
   gap: var(--hud-gap);
-  padding: var(--hud-gap);
+  padding: max(var(--hud-gap), var(--safe-top)) max(var(--hud-gap), var(--safe-right))
+    max(var(--hud-gap), var(--safe-bottom)) max(var(--hud-gap), var(--safe-left));
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--duration-slow) var(--ease-out);
@@ -451,20 +452,171 @@
   }
 }
 
+/* ---------- Phones held upright: one column, the hero card docks above the actions */
 @media (max-width: 760px) {
-  .hud {
-    grid-template-columns: 1fr;
-    /* biome-ignore lint/correctness/noInvalidGridAreas: false positive; one column */
-    grid-template-areas: "top" "stage" "dock";
+  :root {
+    --hud-gap: 10px;
   }
 
-  .hud__right,
+  .hud {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    /* biome-ignore lint/correctness/noInvalidGridAreas: false positive; one column */
+    grid-template-areas: "top" "stage" "hint" "side" "dock";
+    row-gap: var(--space-2);
+  }
+
   .hud__bottom-left,
   .topbar__brand {
     display: none;
   }
 
+  /* Date and buttons on the first line, the treasury on the second */
   .topbar {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: var(--space-2);
+    column-gap: var(--space-2);
+    height: auto;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .topbar__center {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .topbar__end {
+    display: contents;
+  }
+
+  .treasury {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .treasury .chip {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .map-hint {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px var(--space-3);
+    max-width: 100%;
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  .map-hint__detail,
+  .map-hint__route {
+    white-space: normal;
+  }
+
+  .hud__right {
+    max-height: 34dvh;
+  }
+
+  /* The top bar is two lines tall here */
+  .toasts {
+    top: calc(max(var(--hud-gap), var(--safe-top)) + 100px);
+  }
+
+  .hero-panel {
+    padding: var(--space-3);
+  }
+
+  .hero-head {
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .hero-head__portrait {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hero-head__name {
+    font-size: var(--text-lg);
+  }
+
+  .hero-head__subtitle {
+    font-size: var(--text-base);
+  }
+
+  .dock .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 var(--space-3);
+  }
+
+  .dock__end {
+    flex-grow: 1.6;
+  }
+}
+
+/* ---------- Phones on their side: short screens, tighter chrome */
+@media (max-height: 500px) and (min-width: 761px) {
+  :root {
+    --hud-gap: 8px;
+    --topbar-height: 44px;
+    --panel-width: 250px;
+  }
+
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0 var(--space-2) 0 var(--space-3);
+  }
+
+  .topbar__title {
+    font-size: var(--text-md);
+  }
+
+  .topbar__crest {
+    width: 20px;
+    height: 24px;
+  }
+
+  .minimap {
+    padding: var(--space-1);
+  }
+
+  .minimap__canvas {
+    width: 112px;
+  }
+
+  .hero-panel {
+    padding: var(--space-3);
+  }
+
+  .hero-head {
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .hero-head__portrait {
+    width: 48px;
+    height: 48px;
+  }
+
+  .hero-head__name {
+    font-size: var(--text-lg);
+  }
+
+  .hero-head__subtitle {
+    font-size: var(--text-base);
+  }
+
+  .dock .btn {
+    height: 40px;
+  }
+
+  .map-hint {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
   }
 }

@@ -714,3 +714,52 @@ button.slot:hover {
   margin: 0;
   color: var(--bone-300);
 }
+
+/* ---------- Touch screens: no keyboard hints, and inputs big enough that iOS won't zoom */
+@media (hover: none) and (pointer: coarse) {
+  .btn .kbd {
+    display: none;
+  }
+
+  .input,
+  .stepper__input {
+    font-size: 16px;
+  }
+}
+
+/* ---------- Phones */
+@media (max-width: 600px), (max-height: 500px) {
+  .scrim {
+    padding: max(var(--space-3), var(--safe-top)) max(var(--space-3), var(--safe-right))
+      max(var(--space-3), var(--safe-bottom)) max(var(--space-3), var(--safe-left));
+  }
+
+  .dialog {
+    max-height: 100%;
+    padding: var(--space-4);
+  }
+
+  .dialog__actions {
+    margin-top: var(--space-4);
+  }
+
+  .dialog__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .turn-banner {
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .turn-banner__title {
+    font-size: var(--text-2xl);
+  }
+
+  .toasts {
+    width: calc(100% - 32px);
+  }
+
+  .toast {
+    text-align: center;
+  }
+}

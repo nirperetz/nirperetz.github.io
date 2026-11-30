@@ -47,10 +47,12 @@
 .lobby__content {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-10);
   width: min(1120px, 100%);
   margin: 0 auto;
-  padding: clamp(32px, 7vh, 88px) var(--space-6) var(--space-10);
+  padding: max(clamp(32px, 7vh, 88px), var(--safe-top)) max(var(--space-6), var(--safe-right))
+    max(var(--space-10), var(--safe-bottom)) max(var(--space-6), var(--safe-left));
 }
 
 .lobby__hero {
@@ -279,11 +281,36 @@
 @media (max-width: 900px) {
   .lobby__sides,
   .lobby__modes {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lobby__versus {
     justify-self: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .lobby__content {
+    gap: var(--space-6);
+    padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
+  }
+
+  .lobby__tagline {
+    font-size: var(--text-lg);
+  }
+
+  .side-card {
+    padding: var(--space-4);
+  }
+
+  .side-card__portrait {
+    width: 72px;
+    height: 72px;
+  }
+
+  .side-card__label {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
   }
 }
 
@@ -324,8 +351,8 @@
 
 .town__heading {
   position: absolute;
-  top: var(--space-6);
-  left: var(--space-8);
+  top: max(var(--space-6), var(--safe-top));
+  left: max(var(--space-8), var(--safe-left));
   display: flex;
   align-items: flex-start;
   gap: var(--space-4);
@@ -353,8 +380,8 @@
 
 .town__bar {
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
+  top: max(var(--space-4), var(--safe-top));
+  right: max(var(--space-4), var(--safe-right));
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -367,7 +394,8 @@
 
 .town__body {
   overflow: auto;
-  padding: var(--space-4) var(--space-8) var(--space-10);
+  padding: var(--space-4) max(var(--space-8), var(--safe-right))
+    max(var(--space-10), var(--safe-bottom)) max(var(--space-8), var(--safe-left));
 }
 
 .town__grid {
@@ -502,7 +530,7 @@
 
 .build-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: var(--space-3);
 }
 
@@ -605,11 +633,101 @@
   }
 }
 
+/* On phones the whole town scrolls, so the panorama makes way for the lists. */
+@media (max-width: 600px), (max-height: 500px) {
+  .town {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .town__body {
+    overflow: visible;
+    padding-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
+  }
+
+  .town__side {
+    position: static;
+  }
+
+  .town__crest {
+    width: 36px;
+    height: 42px;
+  }
+
+  .town__heading {
+    gap: var(--space-3);
+  }
+
+  .town__name {
+    font-size: var(--text-2xl);
+  }
+
+  .town__build {
+    margin-top: var(--space-6);
+  }
+
+  .building__foot .btn {
+    margin-left: 0;
+  }
+}
+
+/* Upright: the heading on top, the treasury and the way out along the bottom edge */
+@media (max-width: 600px) {
+  .town__hero {
+    height: 236px;
+  }
+
+  .town__heading {
+    top: max(var(--space-4), var(--safe-top));
+    left: var(--space-4);
+    right: var(--space-4);
+  }
+
+  .town__heading > div {
+    min-width: 0;
+  }
+
+  .town__bar {
+    top: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: var(--space-3);
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .town__bar .treasury {
+    margin: 0;
+    gap: var(--space-1);
+  }
+
+  .town__bar .chip {
+    padding-right: var(--space-2);
+  }
+}
+
+/* On its side: a shorter panorama */
+@media (max-height: 500px) and (min-width: 601px) {
+  .town__hero {
+    height: 168px;
+  }
+
+  .town__heading {
+    top: max(var(--space-4), var(--safe-top));
+  }
+
+  .town__sub {
+    max-width: 340px;
+  }
+}
+
 /* ======================================================================= Skill tree */
 .skills {
   display: grid;
   place-items: center;
-  padding: var(--space-6);
+  padding: max(var(--space-6), var(--safe-top)) max(var(--space-6), var(--safe-right))
+    max(var(--space-6), var(--safe-bottom)) max(var(--space-6), var(--safe-left));
   background: rgb(6 5 4 / 72%);
   backdrop-filter: blur(4px);
 }
@@ -617,6 +735,7 @@
 .sheet {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-width: 100%;
   max-height: 100%;
@@ -746,4 +865,38 @@
 
 .skill.is-learnable:hover {
   transform: translateY(-2px);
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .skills {
+    padding: max(var(--space-2), var(--safe-top)) max(var(--space-2), var(--safe-right))
+      max(var(--space-2), var(--safe-bottom)) max(var(--space-2), var(--safe-left));
+  }
+
+  .sheet {
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+
+  .sheet__head {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .sheet__title {
+    font-size: var(--text-xl);
+  }
+
+  .sheet__head-aside {
+    flex: 1;
+    justify-content: space-between;
+  }
+}
+
+@media (max-height: 500px) {
+  .sheet__head > div:first-child .eyebrow {
+    display: none;
+  }
 }
