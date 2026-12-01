@@ -1,14 +1,14 @@
 import { newGameCode } from "../controller/commands/online";
 import type { Context } from "../controller/context";
 import { generateMap } from "../model/mapgen";
-import { setupForHero } from "../model/new-game";
+import { extraSeats, type GameOptions, setupForHero } from "../model/new-game";
 import { dayOfWeek, weekOf } from "../model/rules/world";
 import type { GameState, PlayerSetup } from "../model/state";
 import { SaveStore } from "../services/save-store";
 import { context2d } from "../view/art/ink";
 import { bakeTerrain } from "../view/art/terrain";
 import type { AssetStore } from "../view/assets";
-import type { LobbyView } from "../view/screens/lobby-view";
+import type { LobbyMode, LobbyView } from "../view/screens/lobby-view";
 import { crestOf, portraitOf } from "./present";
 
 const when = (s: GameState) => `week ${weekOf(s.day)}, day ${dayOfWeek(s.day)}`;
@@ -21,6 +21,7 @@ export class LobbyMediator {
   readonly #assets: AssetStore;
   readonly #onlineAvailable: boolean;
   #picks: [string, string];
+  #settings: { difficulty: string; mapSize: string; players: number };
   #backdropPainted = false;
 
   constructor(
@@ -37,15 +38,35 @@ export class LobbyMediator {
     this.#onlineAvailable = onlineAvailable;
     const [a, b] = ctx.content.rules.players;
     const saved = ctx.saves.lobbyPicks;
-    this.#picks = saved?.every((id) => id in ctx.content.heroes) ? saved : [a.hero, b.hero];
+    this.#picks = saved?.every((id) => id in ctx.content.heroes)
+      ? saved
+      : [a?.hero ?? "", b?.hero ?? ""];
 
+    const rules = ctx.content.rules;
+    const kept = ctx.saves.lobbySettings;
+    this.#settings = {
+      difficulty:
+        kept && kept.difficulty in rules.difficulties ? kept.difficulty : rules.defaultDifficulty,
+      mapSize: kept && kept.mapSize in rules.mapSizes ? kept.mapSize : rules.defaultMapSize,
+      players: Math.min(4, Math.max(2, kept?.players ?? 2)),
+    };
+    view.settingsChanged.add((patch) => {
+      this.#settings = { ...this.#settings, ...patch };
+      ctx.saves.lobbySettings = this.#settings;
+      this.#render();
+    });
     view.picked.add(({ side, hero }) => {
       this.#picks[side] = hero;
       ctx.saves.lobbyPicks = this.#picks;
       this.#render();
     });
     view.startNew.add(
-      (mode) => void ctx.bus.dispatch("game/start", { mode, setup: this.#setup() }),
+      (mode) =>
+        void ctx.bus.dispatch("game/start", {
+          mode,
+          setup: this.#setup(mode),
+          options: this.#options(),
+        }),
     );
     view.resume.add((mode) => {
       if (mode === "online") {
@@ -62,7 +83,8 @@ export class LobbyMediator {
       () =>
         void ctx.bus.dispatch("online/host", {
           code: newGameCode(),
-          setup: this.#setup(),
+          setup: this.#setup("online"),
+          options: this.#options(),
           resume: null,
         }),
     );
@@ -77,11 +99,24 @@ export class LobbyMediator {
     return this.#view.help;
   }
 
-  #setup(): [PlayerSetup, PlayerSetup] {
-    return [
-      setupForHero(this.#ctx.content, this.#picks[0]),
-      setupForHero(this.#ctx.content, this.#picks[1]),
+  /**
+   * The seats: the two chosen banners, then random factions for players three and four.
+   * Against the computer every seat but the first is a computer; online is always two people.
+   */
+  #setup(mode: LobbyMode | "online"): PlayerSetup[] {
+    const { content } = this.#ctx;
+    const computer = mode === "ai";
+    const chosen = [
+      setupForHero(content, this.#picks[0]),
+      setupForHero(content, this.#picks[1], computer),
     ];
+    return mode === "online"
+      ? chosen
+      : extraSeats(content, chosen, this.#settings.players, computer);
+  }
+
+  #options(): GameOptions {
+    return { difficulty: this.#settings.difficulty, mapSize: this.#settings.mapSize };
   }
 
   show(): void {
@@ -108,6 +143,19 @@ export class LobbyMediator {
       title: content.rules.title,
       picks: this.#picks,
       onlineAvailable: this.#onlineAvailable,
+      settings: {
+        ...this.#settings,
+        difficulties: Object.entries(content.rules.difficulties).map(([id, d]) => ({
+          id,
+          name: d.name,
+          description: d.description,
+        })),
+        mapSizes: Object.entries(content.rules.mapSizes).map(([id, m]) => ({
+          id,
+          name: m.name,
+          detail: `${m.width} × ${m.height}`,
+        })),
+      },
       saves: {
         ai: ai ? when(ai) : null,
         hotseat: hotseat ? when(hotseat) : null,

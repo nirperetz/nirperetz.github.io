@@ -238,14 +238,27 @@ const artifact = (id: string, a: Raw): ArtifactDef => ({
   icon: strOrNull(a.icon),
 });
 
-const terrain = (t: Raw): TerrainDef => ({
-  id: str(t.id),
-  name: str(t.name),
-  char: str(t.char),
-  cost: typeof t.cost === "number" ? t.cost : Number.POSITIVE_INFINITY,
-  color: str(t.color, "#888888"),
-  tile: strOrNull(t.tile),
-});
+const band = (v: unknown): [number, number] | undefined =>
+  Array.isArray(v) && v.length === 2 ? [num(v[0]), num(v[1], 1)] : undefined;
+
+const terrain = (t: Raw): TerrainDef => {
+  const gen = t.gen ? record<unknown>(t.gen) : null;
+  const scatter = t.scatter ? record<unknown>(t.scatter) : null;
+  return {
+    id: str(t.id),
+    name: str(t.name),
+    char: str(t.char),
+    cost: typeof t.cost === "number" ? t.cost : Number.POSITIVE_INFINITY,
+    color: str(t.color, "#888888"),
+    ground: strOrNull(t.ground),
+    decor: strOrNull(t.decor),
+    tile: strOrNull(t.tile),
+    gen: gen
+      ? { elevation: band(gen.elevation), moisture: band(gen.moisture), heat: band(gen.heat) }
+      : null,
+    scatter: scatter ? { on: list<string>(scatter.on), chance: num(scatter.chance) } : null,
+  };
+};
 
 function skillNode(n: Raw): SkillNode {
   const nodeId = str(n.id);

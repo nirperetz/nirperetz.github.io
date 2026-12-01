@@ -28,7 +28,7 @@ export class SessionModel {
 
   /** A person (not the computer) plays this side. */
   isHuman(state: GameState, player: PlayerId | null): boolean {
-    return player === 0 || (player === 1 && state.mode !== "ai");
+    return player !== null && state.setup[player]?.computer === false;
   }
 
   /** A person at this screen plays this side. */

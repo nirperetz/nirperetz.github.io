@@ -1,16 +1,16 @@
 import type { BattleSide } from "../model/battle/state";
-import type { PlayerId } from "../model/state";
+import { type PlayerId, setupOf } from "../model/state";
 import type { Context } from "./context";
 
 /** Names used in messages, shared by commands and mediators. */
 
 export function playerName(ctx: Context, player: PlayerId): string {
-  const setup = ctx.game.state.setup[player];
+  const setup = setupOf(ctx.game.state, player);
   return ctx.content.factions[setup.faction]?.castleName ?? `Player ${player + 1}`;
 }
 
 export function factionName(ctx: Context, player: PlayerId): string {
-  const setup = ctx.game.state.setup[player];
+  const setup = setupOf(ctx.game.state, player);
   return ctx.content.factions[setup.faction]?.name ?? "";
 }
 

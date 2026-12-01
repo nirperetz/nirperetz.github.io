@@ -15,6 +15,7 @@ import {
 import type { BattleAction, BattleSide, BattleStack, BattleState } from "../model/battle/state";
 import { heroStat, MASTERY_NAMES, maxMana, spellCost, spellMastery } from "../model/rules/heroes";
 import { castles } from "../model/rules/world";
+import { setupOf } from "../model/state";
 import type { BattleScreenView, BattleSideCard } from "../view/battle/battle-screen-view";
 import type { BattleFieldView, HexPointer } from "../view/battle/battle-view";
 import { circleName, spellEffectText, unitTraits } from "../view/format";
@@ -169,7 +170,7 @@ export class BattleMediator {
       portrait: unit?.icon ?? null,
       crest:
         side.owner !== null
-          ? crestOf(content, this.#ctx.game.state.setup[side.owner].faction)
+          ? crestOf(content, setupOf(this.#ctx.game.state, side.owner).faction)
           : null,
       color,
       stats: null,

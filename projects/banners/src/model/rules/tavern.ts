@@ -1,5 +1,13 @@
 import type { Content, HeroDef } from "../../content/types";
-import { type Castle, type GameState, type Hero, PLAYERS, type PlayerId } from "../state";
+import {
+  type Castle,
+  type GameState,
+  type Hero,
+  type PlayerId,
+  playersOf,
+  purseOf,
+  setupOf,
+} from "../state";
 import { transferArmy } from "./armies";
 import { createHero } from "./heroes";
 import { DIRECTIONS_8 } from "./pathfinding";
@@ -16,7 +24,7 @@ export function hireBlocker(
 ): "notYours" | "limit" | "gold" | "crowded" | null {
   if (castle.owner !== player) return "notYours";
   if (heroesOf(state, player).length >= content.rules.maxHeroes) return "limit";
-  if (state.resources[player].gold < content.rules.heroHireCost) return "gold";
+  if (purseOf(state, player).gold < content.rules.heroHireCost) return "gold";
   if (!spawnTile(content, state, castle)) return "crowded";
   return null;
 }
@@ -35,7 +43,7 @@ const hash = (text: string): number => {
 export function tavernHeroes(content: Content, state: GameState, castle: Castle): HeroDef[] {
   const taken = new Set(state.heroes.map((h) => h.id));
   // A player's spare hero waits for them; keep it out of the other player's tavern.
-  for (const p of PLAYERS) if (p !== castle.owner) taken.add(state.setup[p].spareHero);
+  for (const p of playersOf(state)) if (p !== castle.owner) taken.add(setupOf(state, p).spareHero);
   const week = weekOf(state.day);
   const key = (h: HeroDef) => hash(`${h.id}:${week}:${castle.x},${castle.y}`);
   const free = Object.values(content.heroes)
@@ -80,7 +88,7 @@ export function hire(
   if (!tavernHeroes(content, state, castle).some((h) => h.id === heroId)) return null;
   const at = spawnTile(content, state, castle);
   if (!at) return null;
-  state.resources[player].gold -= content.rules.heroHireCost;
+  purseOf(state, player).gold -= content.rules.heroHireCost;
   const hero = createHero(content, heroId, player, at.x, at.y);
   hero.movement = 0;
   state.heroes.push(hero);

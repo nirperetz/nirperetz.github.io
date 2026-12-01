@@ -1,5 +1,19 @@
-import { type BuildingDef, type Content, RESOURCES, type Resources } from "../../content/types";
-import type { Army, Castle, GameState, PlayerId } from "../state";
+import {
+  type BuildingDef,
+  type Content,
+  type Difficulty,
+  RESOURCES,
+  type Resources,
+} from "../../content/types";
+import {
+  type Army,
+  type Castle,
+  type GameState,
+  type PlayerId,
+  playersOf,
+  purseOf,
+  setupOf,
+} from "../state";
 import { addTroops } from "./armies";
 import { skillBonus } from "./heroes";
 import { castles } from "./world";
@@ -101,7 +115,7 @@ export function upgradeTroops(
   const target = content.units[base]?.upgrade;
   const price = upgradePrice(content, base);
   if (!target || price <= 0) return 0;
-  const purse = state.resources[castle.owner];
+  const purse = purseOf(state, castle.owner);
   let done = 0;
   for (const army of armies)
     for (let slot = 0; slot < army.length; slot++) {
@@ -143,7 +157,7 @@ export function buildBlocker(
   if (castle.built[building.id]) return "built";
   if (castle.builtToday) return "builtToday";
   if (building.requires && !castle.built[building.requires]) return "requires";
-  if (castle.owner === null || !canAfford(state.resources[castle.owner], building.cost))
+  if (castle.owner === null || !canAfford(purseOf(state, castle.owner), building.cost))
     return "cost";
   return null;
 }
@@ -155,7 +169,7 @@ export function construct(
   building: BuildingDef,
 ): void {
   if (castle.owner === null) return;
-  pay(state.resources[castle.owner], building.cost);
+  pay(purseOf(state, castle.owner), building.cost);
   castle.built[building.id] = true;
   castle.builtToday = true;
   if (building.tier !== null) {
@@ -173,19 +187,30 @@ export function affordableRecruits(
 ): number {
   const unit = content.units[dwellingUnit(content, castle, tier)];
   if (!unit || castle.owner === null || !castle.built[`d${tier}`]) return 0;
-  const purse = state.resources[castle.owner];
+  const purse = purseOf(state, castle.owner);
   return Math.max(
     0,
     Math.min(castle.available[tier] ?? 0, Math.floor(purse.gold / Math.max(1, unit.cost))),
   );
 }
 
+/** The game's difficulty level (Normal when the save names one that no longer exists). */
+export function difficultyOf(content: Content, state: GameState): Difficulty {
+  const levels = content.rules.difficulties;
+  const level = levels[state.difficulty] ?? levels[content.rules.defaultDifficulty];
+  if (!level) throw new Error("game.json needs at least one difficulty");
+  return level;
+}
+
 /** Advances the calendar: income, movement and mana, and on a new week, recruits. */
 export function advanceDay(content: Content, state: GameState): { newWeek: boolean } {
   state.day++;
-  for (const player of [0, 1] as const) {
+  const level = difficultyOf(content, state);
+  for (const player of playersOf(state)) {
     const income = dailyIncome(content, state, player);
-    for (const r of RESOURCES) state.resources[player][r] += income[r];
+    // On harder levels the computer's treasury fills faster.
+    if (setupOf(state, player).computer) income.gold = Math.round(income.gold * level.aiIncome);
+    for (const r of RESOURCES) purseOf(state, player)[r] += income[r];
   }
   const newWeek = (state.day - 1) % 7 === 0;
   for (const castle of castles(state)) {

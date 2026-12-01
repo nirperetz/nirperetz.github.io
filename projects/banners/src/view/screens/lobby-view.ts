@@ -26,6 +26,19 @@ export interface LobbyProps {
     online: { code: string; label: string } | null;
   };
   onlineAvailable: boolean;
+  settings: {
+    difficulty: string;
+    mapSize: string;
+    players: number;
+    difficulties: { id: string; name: string; description: string }[];
+    mapSizes: { id: string; name: string; detail: string }[];
+  };
+}
+
+export interface LobbySettingsPatch {
+  difficulty?: string;
+  mapSize?: string;
+  players?: number;
 }
 
 export type LobbyMode = "ai" | "hotseat";
@@ -38,6 +51,7 @@ export class LobbyView {
   readonly host = new Signal<void>();
   readonly join = new Signal<string>();
   readonly help = new Signal<void>();
+  readonly settingsChanged = new Signal<LobbySettingsPatch>();
 
   readonly backdrop = h("canvas", { class: "lobby__backdrop", "aria-hidden": "true" });
   readonly el = h("div", { class: "screen lobby" });
@@ -76,12 +90,15 @@ export class LobbyView {
           h("div", { class: "lobby__versus", "aria-hidden": "true" }, "vs"),
           this.#side(1, "Red banner", "The computer, or player two", p),
         ),
+        this.#settings(p),
         h(
           "section",
           { class: "lobby__modes" },
           this.#mode(
             "Against the computer",
-            "A campaign against the AI. Your progress is saved in this browser.",
+            p.settings.players > 2
+              ? `You against ${p.settings.players - 1} computer rivals. Your progress is saved in this browser.`
+              : "A campaign against the AI. Your progress is saved in this browser.",
             [
               p.saves.ai
                 ? button(`Continue · ${p.saves.ai}`, {
@@ -96,7 +113,9 @@ export class LobbyView {
             ],
           ),
           this.#mode(
-            "Two players, one device",
+            p.settings.players > 2
+              ? `${p.settings.players} players, one device`
+              : "Two players, one device",
             "Hot-seat. A curtain hides each side’s map between turns.",
             [
               p.saves.hotseat
@@ -114,7 +133,7 @@ export class LobbyView {
           this.#mode(
             "Online with a friend",
             p.onlineAvailable
-              ? "Host a game and send the link. Peer to peer, no account needed."
+              ? "Host a game and send the link. Peer to peer, no account needed. Always two players."
               : "Online play is unavailable in this browser.",
             [
               p.saves.online
@@ -235,6 +254,69 @@ export class LobbyView {
       h("h3", { class: "mode-card__title" }, title),
       h("p", { class: "mode-card__text" }, text),
       h("div", { class: "mode-card__actions" }, actions),
+    );
+  }
+
+  /** Difficulty, number of players and map size, as rows of choice chips. */
+  #settings(p: LobbyProps): HTMLElement {
+    const s = p.settings;
+    const chips = <T extends string | number>(
+      label: string,
+      options: { value: T; name: string; title?: string }[],
+      chosen: T,
+      pick: (value: T) => void,
+    ) =>
+      h(
+        "div",
+        { class: "setting" },
+        h("span", { class: "setting__label eyebrow" }, label),
+        h(
+          "div",
+          { class: "setting__chips", role: "radiogroup", "aria-label": label },
+          options.map((o) =>
+            h(
+              "button",
+              {
+                type: "button",
+                role: "radio",
+                "aria-checked": String(o.value === chosen),
+                class: cx("chip-choice", o.value === chosen && "is-selected"),
+                title: o.title,
+                onClick: () => pick(o.value),
+              },
+              o.name,
+            ),
+          ),
+        ),
+      );
+    const level = s.difficulties.find((d) => d.id === s.difficulty);
+    const extra = s.players > 3 ? "Players 3 and 4 lead" : "Player 3 leads";
+    return h(
+      "section",
+      { class: "lobby__settings", "aria-label": "Game settings" },
+      chips(
+        "Difficulty",
+        s.difficulties.map((d) => ({ value: d.id, name: d.name, title: d.description })),
+        s.difficulty,
+        (difficulty) => this.settingsChanged.dispatch({ difficulty }),
+      ),
+      chips(
+        "Players",
+        [2, 3, 4].map((n) => ({ value: n, name: String(n) })),
+        s.players,
+        (players) => this.settingsChanged.dispatch({ players }),
+      ),
+      chips(
+        "Map size",
+        s.mapSizes.map((m) => ({ value: m.id, name: m.name, title: m.detail })),
+        s.mapSize,
+        (mapSize) => this.settingsChanged.dispatch({ mapSize }),
+      ),
+      h(
+        "p",
+        { class: "lobby__settings-note muted" },
+        `${level?.description ?? ""}${s.players > 2 ? ` ${extra} a random banner.` : ""}`,
+      ),
     );
   }
 }

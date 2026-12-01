@@ -22,10 +22,15 @@ export function inviteLink(code: string): string {
   return url.toString();
 }
 
-export function hostGame(ctx: Context, { code, setup, resume }: Intents["online/host"]): void {
+export function hostGame(
+  ctx: Context,
+  { code, setup, resume, options }: Intents["online/host"],
+): void {
   ctx.session.update({ netRole: "host", netCode: code, netStatus: "connecting" });
   ctx.net.host(code);
-  const state = resume ?? createGame(ctx.content, "online", setup ?? undefined);
+  const state =
+    resume ??
+    createGame(ctx.content, "online", setup?.slice(0, 2) ?? undefined, undefined, options);
   ctx.game.load(state);
   if (!resume) ctx.game.log(`Day 1. ${playerName(ctx, 0)} and ${playerName(ctx, 1)} march to war.`);
   save(ctx);

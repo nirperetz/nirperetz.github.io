@@ -13,7 +13,7 @@ import {
   heroInCastle,
   weekOf,
 } from "../../model/rules/world";
-import { other, type PlayerId } from "../../model/state";
+import { type PlayerId, playersOf, purseOf, setupOf } from "../../model/state";
 import type { Context } from "../context";
 import { factionName, playerName } from "../text";
 import { learnFromTown, walk } from "./adventure";
@@ -21,14 +21,20 @@ import { persist, saveKey } from "./persist";
 
 /** Ending turns, the computer's turn, the calendar and the end of the game. */
 
+/** Players still in the game, in seat order. */
+const standing = (ctx: Context): PlayerId[] =>
+  playersOf(ctx.game.state).filter((p) => !ctx.game.state.eliminated[p]);
+
 export async function endTurn(ctx: Context): Promise<void> {
   const { game, session } = ctx;
   const state = game.state;
   if (!session.canAct(state)) return;
   if (state.mode === "ai") return endDayAgainstComputer(ctx);
 
-  const next = other(state.turn);
-  if (next === 0) startNewDay(ctx);
+  // The next player still standing; going round past the last seat starts a new day.
+  const alive = standing(ctx);
+  const next = alive.find((p) => p > state.turn) ?? alive[0] ?? 0;
+  if (next <= state.turn) startNewDay(ctx);
   state.turn = next;
   reveal(ctx.content, state, next);
   persist(ctx);
@@ -55,14 +61,19 @@ export async function endTurn(ctx: Context): Promise<void> {
 async function endDayAgainstComputer(ctx: Context): Promise<void> {
   const { game, session } = ctx;
   session.update({ busy: true });
-  ctx.ui.toast("The enemy moves…");
+  ctx.ui.toast(standing(ctx).length > 2 ? "The enemies move…" : "The enemy moves…");
   try {
-    await runComputerTurn(ctx, 1);
+    for (const player of standing(ctx)) {
+      if (!setupOf(game.state, player).computer || game.state.over) continue;
+      await runComputerTurn(ctx, player);
+      checkGameOver(ctx);
+    }
   } catch (error) {
     console.error("The computer's turn failed", error);
   } finally {
     session.update({ busy: false });
   }
+  if (game.state.over) return;
   startNewDay(ctx);
   reveal(ctx.content, game.state, 0);
   persist(ctx);
@@ -96,15 +107,16 @@ async function runComputerTurn(ctx: Context, player: PlayerId): Promise<void> {
     const hero = heroInCastle(state, castle);
     if (hero) learnFromTown(ctx, hero, castle);
   }
-  if (!heroesOf(state, player).length && state.aiRespawnDay && state.day >= state.aiRespawnDay) {
+  const respawn = state.aiRespawnDay[player] ?? 0;
+  if (!heroesOf(state, player).length && respawn && state.day >= respawn) {
     const home = castles(state, player)[0];
-    const spare = state.setup[player].spareHero;
+    const spare = setupOf(state, player).spareHero;
     if (home && !heroAt(state, home.x, home.y) && !state.heroes.some((h) => h.id === spare)) {
       const hero = createHero(content, spare, player, home.x, home.y);
       state.heroes.push(hero);
       transferArmy(home.garrison, hero.army);
       learnFromTown(ctx, hero, home);
-      state.aiRespawnDay = 0;
+      state.aiRespawnDay[player] = 0;
       game.log(`A new enemy hero, ${hero.name}, rides from ${home.name}.`);
     }
   }
@@ -131,7 +143,7 @@ function hireForComputer(ctx: Context, player: PlayerId): void {
   const state = game.state;
   const { ai, heroHireCost } = content.rules;
   if (state.day < 3 || heroesOf(state, player).length >= ai.maxHeroes) return;
-  if (state.resources[player].gold < heroHireCost + 3000) return;
+  if (purseOf(state, player).gold < heroHireCost + 3000) return;
   for (const castle of castles(state, player)) {
     const offer = tavernHeroes(content, state, castle)[0];
     if (!offer) continue;
@@ -149,19 +161,34 @@ export function centerOnPlayer(ctx: Context, player: PlayerId): void {
   if (focus) ctx.ui.centerOn(focus.x, focus.y);
 }
 
-/** Ends the game once a side has lost (against the computer: castle and hero). */
+/**
+ * Knocks out players who have lost their last castle (a person against the computer fights on
+ * while a hero is left), and ends the game when one side remains.
+ */
 export function checkGameOver(ctx: Context): void {
-  const state = ctx.game.state;
+  const { game } = ctx;
+  const state = game.state;
   if (state.over) return;
-  let loser: PlayerId | null = null;
-  if (state.mode === "ai") {
-    if (!castles(state, 1).length) loser = 1;
-    else if (!castles(state, 0).length && !heroesOf(state, 0).length) loser = 0;
-  } else {
-    for (const p of [0, 1] as const) if (!castles(state, p).length) loser = p;
+  for (const p of playersOf(state)) {
+    if (state.eliminated[p] || castles(state, p).length) continue;
+    const fightsOn =
+      state.mode === "ai" && !setupOf(state, p).computer && heroesOf(state, p).length;
+    if (fightsOn) continue;
+    state.eliminated[p] = true;
+    for (const hero of heroesOf(state, p)) state.heroes.splice(state.heroes.indexOf(hero), 1);
+    if (playersOf(state).length > 2) {
+      game.log(`${playerName(ctx, p)} is defeated.`);
+      ctx.ui.toast(`${playerName(ctx, p)} is out of the war`);
+    }
   }
-  if (loser === null) return;
-  state.over = { winner: other(loser), day: state.day };
+  const alive = standing(ctx);
+  let winner: PlayerId | null = null;
+  if (state.mode === "ai") {
+    if (state.eliminated[0]) winner = alive[0] ?? 1;
+    else if (alive.length === 1) winner = 0;
+  } else if (alive.length <= 1) winner = alive[0] ?? 0;
+  if (winner === null) return;
+  state.over = { winner, day: state.day };
   persist(ctx);
   void announceGameOver(ctx);
 }
@@ -190,7 +217,6 @@ export async function announceGameOver(ctx: Context): Promise<void> {
   if (!over) return;
   const viewer = ctx.session.viewer(state);
   const { winner, day } = over;
-  const loser = other(winner);
   const victory = state.mode === "hotseat" || winner === viewer;
   const shown = victory ? winner : viewer;
   const [title, subtitle] =
@@ -200,7 +226,12 @@ export async function announceGameOver(ctx: Context): Promise<void> {
           `${factionName(ctx, winner)} hold the Vale after ${day} days.`,
         ]
       : victory
-        ? ["Victory!", `${playerName(ctx, loser)} has fallen on day ${day}. The Vale is yours.`]
+        ? [
+            "Victory!",
+            playersOf(state).length > 2
+              ? `Every rival has fallen by day ${day}. The Vale is yours.`
+              : `${playerName(ctx, playersOf(state).find((p) => p !== winner) ?? 1)} has fallen on day ${day}. The Vale is yours.`,
+          ]
         : ["Defeat", `${playerName(ctx, winner)} has taken your last stronghold on day ${day}.`];
   const heroes = heroesOf(state, shown).map((h) => h.id);
   const army = (list: (null | { count: number })[]) =>
@@ -215,14 +246,14 @@ export async function announceGameOver(ctx: Context): Promise<void> {
     title,
     subtitle,
     quip: pick(victory ? VICTORY_QUIPS : DEFEAT_QUIPS),
-    heroes: heroes.length ? heroes : [state.setup[shown].hero],
+    heroes: heroes.length ? heroes : [setupOf(state, shown).hero],
     stats: [
       { label: "Days", value: day },
       { label: "Towns", value: castles(state, shown).length },
       { label: "Heroes", value: heroesOf(state, shown).length },
       { label: "Creatures", value: creatures },
       { label: "Mines", value: mines },
-      { label: "Gold", value: state.resources[shown].gold },
+      { label: "Gold", value: purseOf(state, shown).gold },
     ],
   });
   ctx.saves.remove(saveKey(ctx));

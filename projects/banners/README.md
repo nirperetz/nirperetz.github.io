@@ -84,8 +84,8 @@ Everything you balance or rename is in `public/data/`:
 | `heroes.json` | heroes: faction, class, stats, spells, skills, starting army, specialty, portrait, sprite sheet |
 | `buildings.json` | costs, requirements, income, spells taught, unique buildings and their effects |
 | `spells.json`, `artifacts.json`, `skills.json` | magic (circles I–V, effects, targets), treasure, and skill trees (ranks, faction branches, secret combinations) |
-| `terrain.json` | movement cost (`null` is impassable), colour, map character, optional tile image |
-| `game.json` | start resources, income, market, AI, battle grid, map size and generation |
+| `terrain.json` | terrain kinds and obstacles: cost, colour, painted decor, where they grow, optional tile image |
+| `game.json` | start resources, income, market, AI, difficulties, map sizes, battle grid, generation |
 
 **Heroes and guards.** Each player may lead up to `maxHeroes` heroes (`game.json`), hired in a
 town's tavern for `heroHireCost`; the computer hires up to `ai.maxHeroes`. Wandering monsters
@@ -117,6 +117,22 @@ from shots), `retaliations` (per round), `blessed` (always maximum damage) and `
 **Hero specialties** (`heroes.json → specialty`): a `name` and `description`, plus any of `effects`
 (skill effects such as `income` or `scouting`), `unit` (`id` with `attack`, `defense`, `speed` for
 that unit's stacks) and `spell` (`id` with a `percent` boost).
+
+**Game settings.** The lobby offers difficulty, 2–4 players and map size. `game.json →
+difficulties` sets each level's `playerGold` and `aiGold` (start gold multipliers), `aiIncome`,
+the computer's `attackRatio` and `graceDays`, and a `monsters` strength multiplier; `mapSizes`
+sets each size's `width` and `height`. Extra players lead a random unused faction; online games are
+always two players.
+
+**Terrain and obstacles** (`terrain.json`, one entry per kind). `cost` is the movement cost
+(`null` makes it an obstacle nobody can walk through). The map generator picks the first entry
+whose `gen` bands (`elevation`, `moisture`, `heat`, each `[min, max]` from 0 to 1) fit the tile,
+so order matters; an entry without `gen` (the road) is only placed by hand or by the generator's
+roads. `scatter: { on: [ids], chance }` sprinkles an obstacle such as boulders over other ground.
+Until there is art, `view/art/terrain.ts` paints each kind from its `color`, its `ground` (the
+terrain painted underneath) and its `decor` (`water`, `stipple`, `strokes`, `dunes`, `reeds`,
+`cracks`, `lava`, `road`, or standing `trees`, `denseTrees`, `pines`, `peaks`, `snowPeaks`,
+`hills`, `boulders`). Give an entry a `tile` image and it replaces the painted tile.
 
 Each faction also names a `townStyle` (`stone`, `rough`, `grave`, `frost`, `ember`) for its town panorama,
 and its two unique buildings are painted in `view/art/town.ts`.

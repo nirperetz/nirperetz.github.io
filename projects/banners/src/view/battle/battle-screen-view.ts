@@ -16,7 +16,7 @@ export interface QueueEntry {
   icon: string | null;
   name: string;
   count: number;
-  owner: 0 | 1 | null;
+  owner: number | null;
   current: boolean;
 }
 

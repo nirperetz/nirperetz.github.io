@@ -9,7 +9,7 @@ const css = (name: string, fallback: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
 export interface CanvasTheme {
-  players: [string, string];
+  players: string[];
   neutral: string;
   accent: string;
   danger: string;
@@ -22,7 +22,12 @@ let cached: CanvasTheme | null = null;
 
 export function canvasTheme(): CanvasTheme {
   cached ??= {
-    players: [css("--player-0", "#5b9cf0"), css("--player-1", "#ec6352")],
+    players: [
+      css("--player-0", "#5b9cf0"),
+      css("--player-1", "#ec6352"),
+      css("--player-2", "#7fcf7a"),
+      css("--player-3", "#c08af0"),
+    ],
     neutral: css("--neutral", "#a8a29a"),
     accent: css("--accent", "#e2bb68"),
     danger: css("--danger", "#ec6352"),
@@ -34,4 +39,6 @@ export function canvasTheme(): CanvasTheme {
 }
 
 export const playerColor = (player: PlayerId | null): string =>
-  player === null ? canvasTheme().neutral : canvasTheme().players[player];
+  player === null
+    ? canvasTheme().neutral
+    : (canvasTheme().players[player] ?? canvasTheme().neutral);

@@ -2,6 +2,7 @@ import type { Content } from "../content/types";
 import type { BattleAction } from "../model/battle/state";
 import type { BattleModel } from "../model/battle-model";
 import type { GameModel } from "../model/game-model";
+import type { GameOptions } from "../model/new-game";
 import type { Trade } from "../model/rules/economy";
 import type { SessionModel } from "../model/session-model";
 import type { Castle, GameMode, GameState, Hero, PlayerSetup } from "../model/state";
@@ -32,11 +33,12 @@ export interface Context {
  * mapped to exactly one command (see controller/commands/index.ts).
  */
 export interface Intents {
-  "game/start": { mode: Exclude<GameMode, "online">; setup: [PlayerSetup, PlayerSetup] };
+  "game/start": { mode: Exclude<GameMode, "online">; setup: PlayerSetup[]; options: GameOptions };
   "game/resume": { state: GameState };
   "online/host": {
     code: string;
-    setup: [PlayerSetup, PlayerSetup] | null;
+    setup: PlayerSetup[] | null;
+    options?: GameOptions;
     resume: GameState | null;
   };
   "online/join": { code: string };

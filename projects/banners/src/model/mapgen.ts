@@ -1,16 +1,16 @@
-import type { Content, MapFile } from "../content/types";
+import type { Band, Content, MapFile } from "../content/types";
 import { MinHeap } from "../core/min-heap";
 import { mulberry32, type Random } from "../core/random";
 import { DIRECTIONS_8 } from "./rules/pathfinding";
 import type { MapObject } from "./state";
 
-/** A map before players are placed on it: terrain, neutral objects and two castle sites. */
+/** A map before players are placed on it: terrain, neutral objects and one castle site each. */
 export interface WorldMap {
   width: number;
   height: number;
   terrain: number[];
   objects: MapObject[];
-  starts: [Site, Site];
+  starts: Site[];
 }
 
 interface Site {
@@ -19,8 +19,16 @@ interface Site {
   name?: string | undefined;
 }
 
-const chebyshev = (a: Site, b: Site) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/** How big a map, for how many players, and how strong its monsters. */
+export interface MapOptions {
+  players: number;
+  width: number;
+  height: number;
+  /** Multiplies the size of monster camps (difficulty). */
+  monsters: number;
+}
 
+const chebyshev = (a: Site, b: Site) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 /** Smooth value noise on a grid of `scale` tiles. */
 function valueNoise(rng: Random, width: number, height: number, scale: number) {
   const gw = Math.ceil(width / scale) + 2;
@@ -40,55 +48,65 @@ function valueNoise(rng: Random, width: number, height: number, scale: number) {
   };
 }
 
-/** Generates a random map from game.json → map, deterministic for a given seed. */
-export function generateMap(content: Content, seed: number): WorldMap {
+/** True when a value sits inside a band (a missing band always matches). */
+const within = (band: Band | undefined, v: number) => !band || (v >= band[0] && v <= band[1]);
+
+/**
+ * Generates a random map, deterministic for a seed. Terrain comes from terrain.json: each type
+ * declares the elevation, moisture and heat it grows in, and the first type that matches a tile
+ * wins; obstacle types with `scatter` are sprinkled on afterwards. Castles sit in the corners,
+ * joined by roads.
+ */
+export function generateMap(content: Content, seed: number, options?: MapOptions): WorldMap {
   const cfg = content.rules.map;
-  const { width: W, height: H } = cfg;
+  const W = options?.width ?? cfg.width;
+  const H = options?.height ?? cfg.height;
+  const players = Math.max(2, Math.min(4, options?.players ?? 2));
   const rng = mulberry32(seed);
-  const terrainId = (id: string) =>
-    Math.max(
-      0,
-      content.terrain.findIndex((t) => t.id === id),
-    );
-  const [GRASS, DIRT, FOREST, MOUNTAIN, WATER, ROAD, SAND] = [
-    "grass",
-    "dirt",
-    "forest",
-    "mountain",
-    "water",
-    "road",
-    "sand",
-  ].map(terrainId) as [number, number, number, number, number, number, number];
+  const index = (id: string) => content.terrain.findIndex((t) => t.id === id);
+  const GRASS = Math.max(0, index("grass"));
+  const ROAD = Math.max(0, index("road"));
+  const WATER = index("water");
+  const MOUNTAIN = Math.max(0, index("mountain"));
   const moveCost = (t: number) => content.terrain[t]?.cost ?? Number.POSITIVE_INFINITY;
 
-  // Terrain from two octaves of elevation and one of moisture.
+  // Terrain from two octaves of elevation, one of moisture, and heat that rises to the south.
   const elevation1 = valueNoise(rng, W, H, 7);
   const elevation2 = valueNoise(rng, W, H, 3);
   const moisture = valueNoise(rng, W, H, 5);
+  const warmth = valueNoise(rng, W, H, 9);
+  const generated = content.terrain.map((t, i) => ({ t, i })).filter(({ t }) => t.gen !== null);
   const terrain: number[] = new Array(W * H);
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const e = elevation1(x, y) * 0.7 + elevation2(x, y) * 0.3;
       const m = moisture(x, y);
-      let t =
-        e < 0.28
-          ? WATER
-          : e < 0.32
-            ? SAND
-            : e > 0.69
-              ? MOUNTAIN
-              : m > 0.6
-                ? FOREST
-                : m < 0.33
-                  ? DIRT
-                  : GRASS;
+      const heat = Math.min(1, Math.max(0, (y / (H - 1)) * 0.65 + warmth(x, y) * 0.45 - 0.05));
+      const pick = generated.find(
+        ({ t }) =>
+          within(t.gen?.elevation, e) && within(t.gen?.moisture, m) && within(t.gen?.heat, heat),
+      );
+      let t = pick?.i ?? GRASS;
       if (x === 0 || y === 0 || x === W - 1 || y === H - 1) t = t === WATER ? WATER : MOUNTAIN;
       terrain[y * W + x] = t;
     }
+  // Scattered obstacles: boulders and the like.
+  content.terrain.forEach((t, ti) => {
+    if (!t.scatter) return;
+    const on = new Set(t.scatter.on.map(index));
+    for (let i = 0; i < W * H; i++)
+      if (on.has(terrain[i] as number) && rng() < t.scatter.chance) terrain[i] = ti;
+  });
 
-  const home: Site = { x: 3, y: H - 4 };
-  const away: Site = { x: W - 4, y: 3 };
-  for (const p of [home, away])
+  // One castle per player in the corners, the first two facing each other.
+  const corners: Site[] = [
+    { x: 3, y: H - 4 },
+    { x: W - 4, y: 3 },
+    { x: 3, y: 3 },
+    { x: W - 4, y: H - 4 },
+  ];
+  const starts = corners.slice(0, players);
+  for (const p of starts)
     for (let dy = -2; dy <= 2; dy++)
       for (let dx = -2; dx <= 2; dx++) terrain[(p.y + dy) * W + p.x + dx] = GRASS;
 
@@ -124,13 +142,16 @@ export function generateMap(content: Content, seed: number): WorldMap {
     for (let k = end; k !== start && k >= 0; k = previous[k] as number) terrain[k] = ROAD;
   };
   const middle: Site = { x: 8 + Math.floor(rng() * (W - 16)), y: 8 + Math.floor(rng() * (H - 16)) };
-  carveRoad(home, away);
-  carveRoad(home, middle);
-  carveRoad(middle, away);
+  for (const [n, p] of starts.entries()) {
+    carveRoad(p, middle);
+    const next = starts[(n + 1) % starts.length];
+    if (next && (players > 2 || n === 0)) carveRoad(p, next);
+  }
 
-  // Only tiles reachable from home may hold objects.
+  // Only tiles reachable from the first castle may hold objects.
+  const first = starts[0] as Site;
   const reachable = new Uint8Array(W * H);
-  const stack = [home.y * W + home.x];
+  const stack = [first.y * W + first.x];
   reachable[stack[0] as number] = 1;
   for (let i = stack.pop(); i !== undefined; i = stack.pop()) {
     const x = i % W;
@@ -147,13 +168,14 @@ export function generateMap(content: Content, seed: number): WorldMap {
     }
   }
 
+  const nearest = (p: Site) => Math.min(...starts.map((s) => chebyshev(s, p)));
   const objects: MapObject[] = [];
   const isFree = (x: number, y: number, spacing: number, castleGap: number) => {
     if (x < 1 || y < 1 || x > W - 2 || y > H - 2) return false;
     const i = y * W + x;
     if (!reachable[i] || terrain[i] === ROAD) return false;
     if (objects.some((o) => chebyshev(o, { x, y }) < spacing)) return false;
-    return chebyshev(home, { x, y }) >= castleGap && chebyshev(away, { x, y }) >= castleGap;
+    return nearest({ x, y }) >= castleGap;
   };
   const findSpot = (
     spacing: number,
@@ -171,8 +193,9 @@ export function generateMap(content: Content, seed: number): WorldMap {
   // Wandering monsters get stronger with distance from the nearest castle.
   const factionIds = Object.keys(content.factions);
   const growth = cfg.monsterGrowth;
+  const strength = options?.monsters ?? 1;
   const placeMonster = (x: number, y: number) => {
-    const d = Math.min(chebyshev(home, { x, y }), chebyshev(away, { x, y }));
+    const d = nearest({ x, y });
     const tier = Math.max(
       0,
       Math.min(5, Math.floor((d - 3) / 3.5) + (rng() < 0.3 ? 1 : 0) - (rng() < 0.25 ? 1 : 0)),
@@ -183,7 +206,10 @@ export function generateMap(content: Content, seed: number): WorldMap {
     const count = Math.max(
       2,
       Math.round(
-        base * (growth.min + rng() * (growth.max - growth.min)) * (1 + d * growth.perDistance),
+        base *
+          (growth.min + rng() * (growth.max - growth.min)) *
+          (1 + d * growth.perDistance) *
+          strength,
       ),
     );
     objects.push({ kind: "monster", x, y, unit, count });
@@ -197,13 +223,14 @@ export function generateMap(content: Content, seed: number): WorldMap {
         p.y < H - 1 &&
         reachable[p.y * W + p.x] &&
         !objects.some((q) => q.x === p.x && q.y === p.y) &&
-        chebyshev(home, p) >= 3 &&
-        chebyshev(away, p) >= 3,
+        nearest(p) >= 3,
     );
     const p = options[Math.floor(rng() * options.length)];
     if (p) placeMonster(p.x, p.y);
   };
 
+  // Bigger maps get more of everything, in proportion to their area.
+  const scale = (n: number) => Math.max(1, Math.round((n * W * H) / (cfg.width * cfg.height)));
   const MINE_RINGS = [
     ["wood", 4, 7, false],
     ["ore", 4, 7, false],
@@ -211,7 +238,7 @@ export function generateMap(content: Content, seed: number): WorldMap {
     ["wood", 8, 13, true],
     ["ore", 8, 13, true],
   ] as const;
-  for (const castle of [home, away])
+  for (const castle of starts)
     for (const [resource, near, far, guarded] of MINE_RINGS) {
       const p = findSpot(3, 4, (x, y) => {
         const d = chebyshev(castle, { x, y });
@@ -222,12 +249,13 @@ export function generateMap(content: Content, seed: number): WorldMap {
       if (guarded) guard(p);
     }
   const counts = cfg.counts;
-  for (let i = 0; i < counts.middleGoldMines; i++) {
-    const p = findSpot(
-      3,
-      8,
-      (x, y) => Math.abs(chebyshev(home, { x, y }) - chebyshev(away, { x, y })) < 5,
-    );
+  // Contested gold: about as far from the nearest castle as from the next.
+  const contested = (x: number, y: number) => {
+    const d = starts.map((s) => chebyshev(s, { x, y })).sort((a, b) => a - b);
+    return (d[1] ?? 0) - (d[0] ?? 0) < 5;
+  };
+  for (let i = 0; i < scale(counts.middleGoldMines); i++) {
+    const p = findSpot(3, 8, contested);
     if (!p) continue;
     objects.push({ kind: "mine", ...p, resource: "gold", owner: null });
     guard(p);
@@ -244,15 +272,15 @@ export function generateMap(content: Content, seed: number): WorldMap {
     objects.push({ kind: "shrine", ...p, spell });
     guard(p);
   }
-  for (let i = 0; i < counts.wells; i++) {
+  for (let i = 0; i < scale(counts.wells); i++) {
     const p = findSpot(3, 6);
     if (p) objects.push({ kind: "well", ...p });
   }
-  for (let i = 0; i < counts.chests; i++) {
+  for (let i = 0; i < scale(counts.chests); i++) {
     const p = findSpot(2, 3);
     if (p) objects.push({ kind: "chest", ...p });
   }
-  for (let i = 0; i < counts.piles; i++) {
+  for (let i = 0; i < scale(counts.piles); i++) {
     const p = findSpot(2, 3);
     if (!p) continue;
     const resource = (["gold", "gold", "wood", "ore"] as const)[Math.floor(rng() * 4)] ?? "gold";
@@ -260,26 +288,21 @@ export function generateMap(content: Content, seed: number): WorldMap {
       resource === "gold" ? 500 + 100 * Math.floor(rng() * 6) : 4 + Math.floor(rng() * 6);
     objects.push({ kind: "pile", ...p, resource, amount });
   }
-  for (let i = 0; i < counts.monsters; i++) {
+  for (let i = 0; i < scale(counts.monsters); i++) {
     const p = findSpot(2, 5);
     if (p) placeMonster(p.x, p.y);
   }
   const roadTiles: Site[] = [];
   for (let i = 0; i < W * H; i++) {
     const p = { x: i % W, y: Math.floor(i / W) };
-    if (
-      terrain[i] === ROAD &&
-      chebyshev(home, p) > 7 &&
-      chebyshev(away, p) > 7 &&
-      !objects.some((o) => chebyshev(o, p) < 2)
-    )
+    if (terrain[i] === ROAD && nearest(p) > 7 && !objects.some((o) => chebyshev(o, p) < 2))
       roadTiles.push(p);
   }
-  for (let i = 0; i < counts.roadGuards && roadTiles.length; i++) {
+  for (let i = 0; i < scale(counts.roadGuards) && roadTiles.length; i++) {
     const [p] = roadTiles.splice(Math.floor(rng() * roadTiles.length), 1);
     if (p && !objects.some((o) => chebyshev(o, p) < 3)) placeMonster(p.x, p.y);
   }
-  return { width: W, height: H, terrain, objects, starts: [home, away] };
+  return { width: W, height: H, terrain, objects, starts };
 }
 
 /** Reads a hand-made map file (see README → Maps). */
@@ -298,7 +321,7 @@ export function parseMapFile(content: Content, file: MapFile): WorldMap {
     }
   });
   const objects: MapObject[] = [];
-  const starts: Partial<[Site, Site]> = [];
+  const starts: Site[] = [];
   for (const o of file.objects) {
     const { x, y } = o;
     switch (o.type) {
@@ -326,7 +349,6 @@ export function parseMapFile(content: Content, file: MapFile): WorldMap {
         break;
     }
   }
-  const [a, b] = starts;
-  if (!a || !b) throw new Error("A map needs a castle for player 0 and player 1");
-  return { width: W, height: H, terrain, objects, starts: [a, b] };
+  if (!starts[0] || !starts[1]) throw new Error("A map needs a castle for player 0 and player 1");
+  return { width: W, height: H, terrain, objects, starts: starts.filter(Boolean) };
 }

@@ -3,7 +3,7 @@ import { waitingText } from "../controller/text";
 import { maxMovement } from "../model/rules/heroes";
 import { findPaths, type PathField, routeTo, stepCost } from "../model/rules/pathfinding";
 import { activeHero, heroAt, objectAt, tileIndex } from "../model/rules/world";
-import type { GameState } from "../model/state";
+import { fogOf, type GameState } from "../model/state";
 import { describeTile } from "../view/format";
 import type { MinimapView } from "../view/hud/minimap-view";
 import type { MapHint, TooltipView } from "../view/hud/tooltip-view";
@@ -166,7 +166,7 @@ export class MapMediator {
     const paths = this.#pathsFor(state);
     if (!paths || !Number.isFinite(paths.cost[target] ?? Number.POSITIVE_INFINITY)) {
       this.#destination = null;
-      ui.toast(state.fog[viewer][target] ? "No path there" : "Unexplored land");
+      ui.toast(fogOf(state, viewer)[target] ? "No path there" : "Unexplored land");
       this.#updateScene();
       return;
     }

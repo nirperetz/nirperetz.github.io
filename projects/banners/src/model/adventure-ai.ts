@@ -4,6 +4,7 @@ import {
   buildBlocker,
   buildingById,
   construct,
+  difficultyOf,
   dwellingUnit,
   townBuildings,
   upgradeTroops,
@@ -11,7 +12,7 @@ import {
 import { maxMana } from "./rules/heroes";
 import type { PathField } from "./rules/pathfinding";
 import { guardianOf, heroAt, isHeroInCastle, objectAt } from "./rules/world";
-import type { Castle, GameState, Hero, PlayerId } from "./state";
+import { type Castle, type GameState, type Hero, type PlayerId, purseOf } from "./state";
 
 /** The computer player's strategy. Pure decisions; the controller carries them out. */
 
@@ -42,7 +43,7 @@ export function manageTown(
     }
   }
   const army = isHeroInCastle(hero, castle) ? hero.army : castle.garrison;
-  const purse = state.resources[player];
+  const purse = purseOf(state, player);
   // Upgrade what is already here, best troops first, before buying more.
   const armies = isHeroInCastle(hero, castle) ? [hero.army, castle.garrison] : [castle.garrison];
   for (let tier = 5; tier >= 0; tier--) upgradeTroops(content, state, castle, tier, armies);
@@ -67,7 +68,9 @@ export function chooseDestination(
   hero: Hero,
   paths: PathField,
 ): number | null {
-  const { ai } = content.rules;
+  // The difficulty sets how bold the computer is and how long it leaves you in peace.
+  const level = difficultyOf(content, state);
+  const ai = { ...content.rules.ai, attackRatio: level.attackRatio, graceDays: level.graceDays };
   const ours = armyPower(content, hero.army, hero);
   const rivals = state.heroes.filter((h) => h.owner !== hero.owner);
   const powerOf = (r: Hero) => armyPower(content, r.army, r);

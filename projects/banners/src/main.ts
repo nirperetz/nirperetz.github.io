@@ -129,7 +129,7 @@ async function boot(): Promise<void> {
         subtitle: e.subtitle,
         quip: e.quip,
         color: playerColor(e.player),
-        crest: crestOf(content, game.maybeState?.setup[e.player].faction ?? ""),
+        crest: crestOf(content, game.maybeState?.setup[e.player]?.faction ?? ""),
         heroes: e.heroes.map((id) => ({
           name: content.heroes[id]?.name ?? id,
           portrait: portraitOf(content, id),

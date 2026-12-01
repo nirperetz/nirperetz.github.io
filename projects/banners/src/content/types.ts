@@ -243,14 +243,37 @@ export interface ArtifactDef {
   icon: string | null;
 }
 
+/** A band of the map generator's noise, 0..1; missing ends are open. */
+export type Band = [number, number];
+
+/** Where the map generator places a terrain. The first terrain whose bands all match wins. */
+export interface TerrainGen {
+  elevation?: Band;
+  moisture?: Band;
+  /** 0 is the cold north, 1 the hot south. */
+  heat?: Band;
+}
+
 export interface TerrainDef {
   id: string;
   name: string;
+  /** The character for this terrain in hand-made map files. */
   char: string;
-  /** Movement cost; Infinity when impassable. */
+  /** Movement cost; Infinity when impassable (an obstacle). */
   cost: number;
   color: string;
+  /** A terrain whose colour shows under this one's decor (trees stand on grass). */
+  ground: string | null;
+  /**
+   * How the painter decorates the tile: strokes, stipple, water, road, trees, denseTrees, pines,
+   * peaks, snowPeaks, hills, boulders, reeds, cracks, lava, or null for plain colour.
+   */
+  decor: string | null;
+  /** An image that replaces the painted tile entirely, decor included. */
   tile: string | null;
+  gen: TerrainGen | null;
+  /** Sprinkled as small obstacles over other terrains after the land is made. */
+  scatter: { on: string[]; chance: number } | null;
 }
 
 export const SKILL_EFFECTS = [
@@ -341,6 +364,28 @@ export interface PlayerPreset {
   resources: Resources;
 }
 
+/** A difficulty level: multipliers for people and for the computer. */
+export interface Difficulty {
+  name: string;
+  description: string;
+  /** Starting gold for people and for computer players. */
+  playerGold: number;
+  aiGold: number;
+  /** The computer's daily income. */
+  aiIncome: number;
+  /** How much stronger the computer wants to be before attacking, and its days of peace. */
+  attackRatio: number;
+  graceDays: number;
+  /** Size of wandering monster camps. */
+  monsters: number;
+}
+
+export interface MapSize {
+  name: string;
+  width: number;
+  height: number;
+}
+
 /** game.json: balance numbers, start conditions, AI and map generation. */
 export interface GameRules {
   title: string;
@@ -364,7 +409,13 @@ export interface GameRules {
     defendBonus: number;
     retaliationsPerRound: number;
   };
-  players: [PlayerPreset, PlayerPreset];
+  players: PlayerPreset[];
+  /** Difficulty levels the lobby offers, and which is preselected. */
+  difficulties: Record<string, Difficulty>;
+  defaultDifficulty: string;
+  /** Map sizes the lobby offers; object counts scale with the map's area. */
+  mapSizes: Record<string, MapSize>;
+  defaultMapSize: string;
   ai: {
     buildOrder: string[];
     attackRatio: number;

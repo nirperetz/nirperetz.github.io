@@ -54,6 +54,8 @@
 
   --player-0: var(--blue-400);
   --player-1: var(--red-400);
+  --player-2: var(--green-400);
+  --player-3: #c08af0;
   --neutral: #a8a29a;
 
   --map-void: #0d0b0a;

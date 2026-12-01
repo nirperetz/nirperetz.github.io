@@ -1,11 +1,11 @@
 import type { Content } from "../../content/types";
-import type { GameState, PlayerId } from "../state";
+import { fogOf, type GameState, type PlayerId } from "../state";
 import { sightRadius } from "./heroes";
 
 /** Fog of war: each player has their own map of seen tiles. */
 
 export const isSeen = (state: GameState, player: PlayerId, x: number, y: number): boolean =>
-  state.fog[player][y * state.width + x] === 1;
+  fogOf(state, player)[y * state.width + x] === 1;
 
 function revealAround(
   state: GameState,
@@ -14,7 +14,7 @@ function revealAround(
   cy: number,
   radius: number,
 ): void {
-  const fog = state.fog[player];
+  const fog = fogOf(state, player);
   for (let dy = -radius; dy <= radius; dy++)
     for (let dx = -radius; dx <= radius; dx++) {
       const x = cx + dx;

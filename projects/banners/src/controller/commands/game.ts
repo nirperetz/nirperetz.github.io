@@ -9,16 +9,21 @@ import { centerOnPlayer } from "./turns";
 
 export async function startGame(
   ctx: Context,
-  { mode, setup }: Intents["game/start"],
+  { mode, setup, options }: Intents["game/start"],
 ): Promise<void> {
   const { content, game } = ctx;
-  const state = createGame(content, mode, setup);
+  const state = createGame(content, mode, setup, undefined, options);
+  const many = state.setup.length > 2;
   game.load(state);
   const hero = activeHero(state, 0);
   game.log(
     mode === "ai" && hero
-      ? `Day 1. ${hero.name} rides out from ${playerName(ctx, 0)}. Take ${playerName(ctx, 1)} to win.`
-      : `Day 1. ${playerName(ctx, 0)} and ${playerName(ctx, 1)} march to war. Capture the other’s castle to win.`,
+      ? many
+        ? `Day 1. ${hero.name} rides out from ${playerName(ctx, 0)}. ${state.setup.length - 1} rivals stand against you: take every castle to win.`
+        : `Day 1. ${hero.name} rides out from ${playerName(ctx, 0)}. Take ${playerName(ctx, 1)} to win.`
+      : many
+        ? `Day 1. ${state.setup.length} banners march to war. The last one standing wins.`
+        : `Day 1. ${playerName(ctx, 0)} and ${playerName(ctx, 1)} march to war. Capture the other’s castle to win.`,
   );
   persist(ctx);
   ctx.ui.closeOverlays();
@@ -28,7 +33,7 @@ export async function startGame(
     await ctx.ui.choose({
       title: `${playerName(ctx, 0)} begins`,
       body: [
-        `Player one leads ${factionName(ctx, 0)}. Player two leads ${factionName(ctx, 1)}.`,
+        state.setup.map((_, p) => `Player ${p + 1} leads ${factionName(ctx, p)}.`).join(" "),
         "Press End turn to pass the device.",
       ],
       choices: [{ label: "Begin", tone: "primary" }],

@@ -48,6 +48,72 @@
       }
     }
   ],
+  "difficulties": {
+    "easy": {
+      "name": "Easy",
+      "description": "More gold for you, a patient enemy and smaller monster camps.",
+      "playerGold": 1.5,
+      "aiGold": 0.75,
+      "aiIncome": 0.8,
+      "attackRatio": 2.2,
+      "graceDays": 12,
+      "monsters": 0.8
+    },
+    "normal": {
+      "name": "Normal",
+      "description": "A fair fight.",
+      "playerGold": 1,
+      "aiGold": 1,
+      "aiIncome": 1,
+      "attackRatio": 1.5,
+      "graceDays": 5,
+      "monsters": 1
+    },
+    "hard": {
+      "name": "Hard",
+      "description": "A richer, bolder enemy and bigger monster camps.",
+      "playerGold": 1,
+      "aiGold": 1.5,
+      "aiIncome": 1.25,
+      "attackRatio": 1.25,
+      "graceDays": 3,
+      "monsters": 1.2
+    },
+    "impossible": {
+      "name": "Impossible",
+      "description": "You start poor; the enemy starts rich and attacks at once.",
+      "playerGold": 0.7,
+      "aiGold": 2,
+      "aiIncome": 1.6,
+      "attackRatio": 1.05,
+      "graceDays": 1,
+      "monsters": 1.4
+    }
+  },
+  "defaultDifficulty": "normal",
+  "mapSizes": {
+    "small": {
+      "name": "Small",
+      "width": 28,
+      "height": 22
+    },
+    "medium": {
+      "name": "Medium",
+      "width": 36,
+      "height": 28
+    },
+    "large": {
+      "name": "Large",
+      "width": 50,
+      "height": 38
+    },
+    "huge": {
+      "name": "Huge",
+      "width": 66,
+      "height": 50
+    }
+  },
+  "defaultMapSize": "medium",
   "ai": {
     "buildOrder": [
       "d2",

@@ -1,51 +1,19 @@
 [
   {
-    "id": "grass",
-    "name": "Grassland",
-    "char": ".",
-    "cost": 100,
-    "color": "#6a9c42",
-    "tile": null
-  },
-  {
-    "id": "dirt",
-    "name": "Dirt",
-    "char": ",",
-    "cost": 110,
-    "color": "#ab9157",
-    "tile": null
-  },
-  {
-    "id": "forest",
-    "name": "Forest",
-    "char": "T",
-    "cost": 150,
-    "color": "#4e8434",
-    "tile": null
-  },
-  {
-    "id": "mountain",
-    "name": "Mountains",
-    "char": "^",
-    "cost": null,
-    "color": "#7b7268",
-    "tile": null
-  },
-  {
     "id": "water",
     "name": "Water",
     "char": "~",
     "cost": null,
     "color": "#2c6a96",
-    "tile": null
-  },
-  {
-    "id": "road",
-    "name": "Road",
-    "char": "=",
-    "cost": 70,
-    "color": "#b9a27a",
-    "tile": null
+    "ground": null,
+    "decor": "water",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0,
+        0.27
+      ]
+    }
   },
   {
     "id": "sand",
@@ -53,6 +21,273 @@
     "char": ":",
     "cost": 125,
     "color": "#dcc890",
-    "tile": null
+    "ground": null,
+    "decor": "stipple",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0.27,
+        0.31
+      ]
+    }
+  },
+  {
+    "id": "snowpeaks",
+    "name": "Snowy peaks",
+    "char": "A",
+    "cost": null,
+    "color": "#9aa4b0",
+    "ground": "snow",
+    "decor": "snowPeaks",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0.66,
+        1
+      ],
+      "heat": [
+        0,
+        0.3
+      ]
+    }
+  },
+  {
+    "id": "mountain",
+    "name": "Mountains",
+    "char": "^",
+    "cost": null,
+    "color": "#7b7268",
+    "ground": "grass",
+    "decor": "peaks",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0.7,
+        1
+      ]
+    }
+  },
+  {
+    "id": "lava",
+    "name": "Lava",
+    "char": "L",
+    "cost": null,
+    "color": "#3a2a26",
+    "ground": null,
+    "decor": "lava",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0.55,
+        0.7
+      ],
+      "heat": [
+        0.84,
+        1
+      ]
+    }
+  },
+  {
+    "id": "hills",
+    "name": "Hills",
+    "char": "h",
+    "cost": 165,
+    "color": "#8a9a52",
+    "ground": "grass",
+    "decor": "hills",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0.655,
+        0.7
+      ]
+    }
+  },
+  {
+    "id": "pinewoods",
+    "name": "Pine forest",
+    "char": "P",
+    "cost": null,
+    "color": "#2e5a3a",
+    "ground": "snow",
+    "decor": "pines",
+    "tile": null,
+    "gen": {
+      "heat": [
+        0,
+        0.3
+      ],
+      "moisture": [
+        0.6,
+        1
+      ]
+    }
+  },
+  {
+    "id": "snow",
+    "name": "Snowfield",
+    "char": "*",
+    "cost": 140,
+    "color": "#e6edf1",
+    "ground": null,
+    "decor": "stipple",
+    "tile": null,
+    "gen": {
+      "heat": [
+        0,
+        0.22
+      ]
+    }
+  },
+  {
+    "id": "swamp",
+    "name": "Swamp",
+    "char": "s",
+    "cost": 190,
+    "color": "#5a6a3a",
+    "ground": null,
+    "decor": "reeds",
+    "tile": null,
+    "gen": {
+      "elevation": [
+        0.31,
+        0.42
+      ],
+      "moisture": [
+        0.66,
+        1
+      ]
+    }
+  },
+  {
+    "id": "ash",
+    "name": "Ashlands",
+    "char": "x",
+    "cost": 130,
+    "color": "#6a5e58",
+    "ground": null,
+    "decor": "cracks",
+    "tile": null,
+    "gen": {
+      "heat": [
+        0.8,
+        1
+      ],
+      "moisture": [
+        0,
+        0.5
+      ]
+    }
+  },
+  {
+    "id": "desert",
+    "name": "Desert",
+    "char": "d",
+    "cost": 135,
+    "color": "#e0c890",
+    "ground": null,
+    "decor": "dunes",
+    "tile": null,
+    "gen": {
+      "heat": [
+        0.7,
+        1
+      ],
+      "moisture": [
+        0,
+        0.42
+      ]
+    }
+  },
+  {
+    "id": "woods",
+    "name": "Dense forest",
+    "char": "F",
+    "cost": null,
+    "color": "#3e7028",
+    "ground": "grass",
+    "decor": "denseTrees",
+    "tile": null,
+    "gen": {
+      "moisture": [
+        0.67,
+        1
+      ]
+    }
+  },
+  {
+    "id": "forest",
+    "name": "Light woods",
+    "char": "T",
+    "cost": 150,
+    "color": "#4e8434",
+    "ground": "grass",
+    "decor": "trees",
+    "tile": null,
+    "gen": {
+      "moisture": [
+        0.56,
+        0.67
+      ]
+    }
+  },
+  {
+    "id": "dirt",
+    "name": "Dirt",
+    "char": ",",
+    "cost": 110,
+    "color": "#ab9157",
+    "ground": null,
+    "decor": "stipple",
+    "tile": null,
+    "gen": {
+      "moisture": [
+        0,
+        0.33
+      ]
+    }
+  },
+  {
+    "id": "grass",
+    "name": "Grassland",
+    "char": ".",
+    "cost": 100,
+    "color": "#6a9c42",
+    "ground": null,
+    "decor": "strokes",
+    "tile": null,
+    "gen": {}
+  },
+  {
+    "id": "road",
+    "name": "Road",
+    "char": "=",
+    "cost": 70,
+    "color": "#b9a27a",
+    "ground": "grass",
+    "decor": "road",
+    "tile": null,
+    "gen": null
+  },
+  {
+    "id": "boulders",
+    "name": "Boulders",
+    "char": "o",
+    "cost": null,
+    "color": "#6a9c42",
+    "ground": "grass",
+    "decor": "boulders",
+    "tile": null,
+    "gen": null,
+    "scatter": {
+      "on": [
+        "grass",
+        "dirt",
+        "hills",
+        "snow",
+        "desert"
+      ],
+      "chance": 0.03
+    }
   }
 ]

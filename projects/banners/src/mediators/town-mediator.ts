@@ -16,7 +16,7 @@ import {
 } from "../model/rules/economy";
 import { hireBlocker, tavernHeroes } from "../model/rules/tavern";
 import { heroesOf, heroInCastle } from "../model/rules/world";
-import type { Castle } from "../model/state";
+import { type Castle, purseOf } from "../model/state";
 import { paintTown } from "../view/art/town";
 import type { AssetStore } from "../view/assets";
 import { unitStats, unitTraits } from "../view/format";
@@ -114,7 +114,7 @@ export class TownMediator {
     if (!castle || !state || castle.owner === null) return;
     const { content, session } = this.#ctx;
     const owner = castle.owner;
-    const purse = state.resources[owner];
+    const purse = purseOf(state, owner);
     const visiting = heroInCastle(state, castle) ?? null;
     const armies = visiting ? [visiting.army, castle.garrison] : [castle.garrison];
     const blocker = hireBlocker(content, state, owner, castle);

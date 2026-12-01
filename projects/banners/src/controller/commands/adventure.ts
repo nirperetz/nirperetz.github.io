@@ -25,7 +25,14 @@ import {
   tileIndex,
   tileXY,
 } from "../../model/rules/world";
-import type { Castle, Hero, MapObject, MonsterCamp } from "../../model/state";
+import {
+  type Castle,
+  type Hero,
+  type MapObject,
+  type MonsterCamp,
+  purseOf,
+  setupOf,
+} from "../../model/state";
 import { type FightResult, fight } from "../battle/runner";
 import type { Context, Intents } from "../context";
 import { playerName, waitingText } from "../text";
@@ -236,14 +243,15 @@ function heroFalls(ctx: Context, hero: Hero, result: FightResult): void {
     return;
   }
   removeHero(state, hero);
-  if (hero.owner === 1 && state.mode === "ai" && !heroesOf(state, 1).length)
-    state.aiRespawnDay = state.day + ctx.content.rules.ai.respawnDays;
+  if (setupOf(state, hero.owner).computer && !heroesOf(state, hero.owner).length)
+    state.aiRespawnDay[hero.owner] = state.day + ctx.content.rules.ai.respawnDays;
+  const viewer = ctx.session.viewer(state);
   ctx.game.log(
-    state.mode === "ai"
-      ? hero.owner === 0
-        ? `${hero.name} has fallen.`
-        : `The enemy hero ${hero.name} is slain!`
-      : `${hero.name} of ${playerName(ctx, hero.owner)} has fallen.`,
+    hero.owner === viewer
+      ? `${hero.name} has fallen.`
+      : state.mode === "ai"
+        ? `The enemy hero ${hero.name} is slain!`
+        : `${hero.name} of ${playerName(ctx, hero.owner)} has fallen.`,
   );
 }
 
@@ -263,7 +271,7 @@ async function visit(ctx: Context, hero: Hero, object: MapObject): Promise<void>
   const { content, game, session } = ctx;
   const state = game.state;
   const local = session.isLocal(state, hero.owner);
-  const purse = state.resources[hero.owner];
+  const purse = purseOf(state, hero.owner);
   switch (object.kind) {
     case "pile": {
       const plunder = object.resource === "gold" ? skillBonus(content, hero, "plunder") : 0;

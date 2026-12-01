@@ -19,7 +19,7 @@ import {
   takeNextStack,
 } from "../src/model/battle/rules";
 import { generateMap } from "../src/model/mapgen";
-import { createGame, defaultSetup } from "../src/model/new-game";
+import { createGame, defaultSetup, extraSeats } from "../src/model/new-game";
 import { addTroops, campArmy, emptyArmy } from "../src/model/rules/armies";
 import {
   advanceDay,
@@ -51,6 +51,7 @@ import {
   removeHero,
   tileIndex,
 } from "../src/model/rules/world";
+import { purseOf } from "../src/model/state";
 
 let content: Content;
 
@@ -116,10 +117,10 @@ describe("economy", () => {
     const state = createGame(content, "ai");
     const castle = castles(state, 0)[0];
     if (!castle) throw new Error("no castle");
-    const gold = state.resources[0].gold;
+    const gold = purseOf(state, 0).gold;
     const income = dailyIncome(content, state, 0).gold;
     advanceDay(content, state);
-    expect(state.resources[0].gold).toBe(gold + income);
+    expect(purseOf(state, 0).gold).toBe(gold + income);
 
     const before = castle.available[0] ?? 0;
     while ((state.day - 1) % 7 !== 0) advanceDay(content, state);
@@ -421,7 +422,7 @@ describe("several heroes", () => {
     const state = newGame();
     const castle = castles(state, 0)[0];
     if (!castle) throw new Error("no castle");
-    state.resources[0].gold = 1_000_000;
+    purseOf(state, 0).gold = 1_000_000;
     const first = activeHero(state, 0);
     const offer = tavernHeroes(content, state, castle);
     expect(offer.length).toBeGreaterThan(0);
@@ -444,7 +445,7 @@ describe("several heroes", () => {
     const state = newGame();
     const castle = castles(state, 0)[0];
     if (!castle) throw new Error("no castle");
-    state.resources[0].gold = content.rules.heroHireCost - 1;
+    purseOf(state, 0).gold = content.rules.heroHireCost - 1;
     expect(hireBlocker(content, state, 0, castle)).toBe("gold");
     expect(
       hire(content, state, 0, castle, tavernHeroes(content, state, castle)[0]?.id ?? ""),
@@ -455,7 +456,7 @@ describe("several heroes", () => {
     const state = newGame();
     const castle = castles(state, 0)[0];
     if (!castle) throw new Error("no castle");
-    state.resources[0].gold = 1_000_000;
+    purseOf(state, 0).gold = 1_000_000;
     const first = activeHero(state, 0);
     const second = hire(
       content,
@@ -727,16 +728,79 @@ describe("troop upgrades", () => {
     addTroops(castle.garrison, base, 10);
     expect(upgradeTroops(content, state, castle, 0, [castle.garrison])).toBe(0);
     castle.built.u0 = true;
-    state.resources[0].gold = price * 4;
+    purseOf(state, 0).gold = price * 4;
     expect(upgradeTroops(content, state, castle, 0, [castle.garrison])).toBe(4);
-    expect(state.resources[0].gold).toBe(0);
+    expect(purseOf(state, 0).gold).toBe(0);
     const count = (id: string) =>
       castle.garrison.reduce((n, s) => n + (s?.unit === id ? s.count : 0), 0);
     expect(count(base)).toBe(6);
     expect(count(up)).toBe(4);
-    state.resources[0].gold = price * 100;
+    purseOf(state, 0).gold = price * 100;
     expect(upgradeTroops(content, state, castle, 0, [castle.garrison])).toBe(6);
     expect(count(up)).toBe(10);
     expect(castle.garrison.filter((s) => s?.unit === up)).toHaveLength(1);
+  });
+});
+
+describe("game settings", () => {
+  it("sets up three or four players with their own castles, heroes, treasuries and fog", () => {
+    const seats = extraSeats(content, defaultSetup(content), 4, true, mulberry32(2));
+    expect(seats).toHaveLength(4);
+    expect(new Set(seats.map((s) => s.faction)).size).toBe(4);
+    expect(seats.slice(1).every((s) => s.computer)).toBe(true);
+    const state = createGame(content, "ai", seats, 21);
+    expect(castles(state)).toHaveLength(4);
+    for (const p of [0, 1, 2, 3]) {
+      expect(castles(state, p)).toHaveLength(1);
+      expect(heroesOf(state, p)).toHaveLength(1);
+      expect(state.resources[p]).toBeDefined();
+      expect(state.fog[p]?.some(Boolean)).toBe(true);
+    }
+  });
+
+  it("builds maps of every size with every castle reachable from every other", () => {
+    for (const [size, def] of Object.entries(content.rules.mapSizes))
+      for (const players of [2, 4]) {
+        const seats = extraSeats(content, defaultSetup(content), players, true, mulberry32(3));
+        const state = createGame(content, "ai", seats, 31 + players, {
+          difficulty: "normal",
+          mapSize: size,
+        });
+        expect([state.width, state.height]).toEqual([def.width, def.height]);
+        const hero = activeHero(state, 0);
+        if (!hero) throw new Error("no hero");
+        // Monsters can be fought, so only terrain and fixed objects must leave a way through.
+        const open = { ...state, objects: state.objects.filter((o) => o.kind !== "monster") };
+        const field = findPaths(content, { ...open, heroes: [hero] }, hero);
+        for (const c of castles(state).slice(1))
+          expect(
+            routeTo(field, tileIndex(state, c.x, c.y)).length,
+            `${size}/${players}`,
+          ).toBeGreaterThan(0);
+      }
+  });
+
+  it("grows the new terrain, obstacles included", () => {
+    const seen = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const state = createGame(content, "ai", defaultSetup(content), seed, {
+        difficulty: "normal",
+        mapSize: "huge",
+      });
+      for (const t of state.terrain) seen.add(content.terrain[t]?.id ?? "");
+    }
+    for (const id of ["woods", "boulders", "snow", "hills", "swamp", "desert"])
+      expect(seen).toContain(id);
+    for (const id of ["woods", "boulders", "lava", "pinewoods"])
+      expect(content.terrain.find((t) => t.id === id)?.cost).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it("gives the computer more gold on harder levels and the player more on easy", () => {
+    const gold = (difficulty: string, p: number) =>
+      createGame(content, "ai", defaultSetup(content), 4, { difficulty, mapSize: "small" })
+        .resources[p]?.gold ?? 0;
+    expect(gold("hard", 1)).toBeGreaterThan(gold("normal", 1));
+    expect(gold("easy", 0)).toBeGreaterThan(gold("normal", 0));
+    expect(gold("impossible", 0)).toBeLessThan(gold("normal", 0));
   });
 });

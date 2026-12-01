@@ -5,9 +5,32 @@ import type { ResourceId, Resources } from "../content/types";
  * in online play, so it holds ids, never references to content or DOM objects.
  */
 
-export type PlayerId = 0 | 1;
-export const PLAYERS: readonly PlayerId[] = [0, 1];
-export const other = (player: PlayerId): PlayerId => (player === 0 ? 1 : 0);
+/** A player's seat, 0 to 3. Player 0 is always a person. */
+export type PlayerId = number;
+
+/** A player's treasury; throws on a seat the game does not have. */
+export function purseOf(state: { resources: Resources[] }, player: PlayerId): Resources {
+  const purse = state.resources[player];
+  if (!purse) throw new Error(`No player ${player}`);
+  return purse;
+}
+
+/** A player's seat as chosen in the lobby; throws on a seat the game does not have. */
+export function setupOf(state: { setup: PlayerSetup[] }, player: PlayerId): PlayerSetup {
+  const setup = state.setup[player];
+  if (!setup) throw new Error(`No player ${player}`);
+  return setup;
+}
+
+/** A player's map of seen tiles. */
+export function fogOf(state: { fog: number[][] }, player: PlayerId): number[] {
+  const fog = state.fog[player];
+  if (!fog) throw new Error(`No player ${player}`);
+  return fog;
+}
+
+/** Every seat in this game. */
+export const playersOf = (state: { setup: unknown[] }): PlayerId[] => state.setup.map((_, i) => i);
 
 export type GameMode = "ai" | "hotseat" | "online";
 
@@ -104,6 +127,8 @@ export interface PlayerSetup {
   faction: string;
   hero: string;
   spareHero: string;
+  /** The computer plays this seat. */
+  computer: boolean;
 }
 
 export interface GameOver {
@@ -111,12 +136,15 @@ export interface GameOver {
   day: number;
 }
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface GameState {
   version: typeof SAVE_VERSION;
   mode: GameMode;
-  setup: [PlayerSetup, PlayerSetup];
+  /** One per player, 2 to 4. */
+  setup: PlayerSetup[];
+  /** A key of game.json → difficulties. */
+  difficulty: string;
   /** Whose turn it is. Against the computer this stays 0; the AI moves inside "end day". */
   turn: PlayerId;
   /** Bumped on every online sync so stale copies can be recognised. */
@@ -130,12 +158,15 @@ export interface GameState {
   /** Every hero in play, both players'. */
   heroes: Hero[];
   /** The hero each player has selected on the map (a hero id), or null for none. */
-  selected: [string | null, string | null];
-  resources: [Resources, Resources];
+  selected: (string | null)[];
+  resources: Resources[];
   /** 1 where the player has seen the tile, row-major, one array per player. */
-  fog: [number[], number[]];
+  fog: number[][];
   day: number;
   log: string[];
-  aiRespawnDay: number;
+  /** Per player: the day a computer player's next hero rides out after losing its last. */
+  aiRespawnDay: number[];
+  /** Per player: knocked out of the game. */
+  eliminated: boolean[];
   over: GameOver | null;
 }

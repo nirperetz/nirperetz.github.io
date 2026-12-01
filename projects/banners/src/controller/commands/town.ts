@@ -12,7 +12,7 @@ import { reveal } from "../../model/rules/fog";
 import { canLearnSkill, maxMana, skillTreeOf } from "../../model/rules/heroes";
 import { hire } from "../../model/rules/tavern";
 import { heroInCastle } from "../../model/rules/world";
-import type { Castle } from "../../model/state";
+import { type Castle, purseOf } from "../../model/state";
 import type { Context, Intents } from "../context";
 import { playerName } from "../text";
 import { learnFromTown } from "./adventure";
@@ -46,7 +46,7 @@ export function recruit(ctx: Context, { castle, tier, count }: Intents["town/rec
     return;
   }
   castle.available[tier] = (castle.available[tier] ?? 0) - n;
-  state.resources[castle.owner].gold -= n * unit.cost;
+  purseOf(state, castle.owner).gold -= n * unit.cost;
   done(ctx);
 }
 
@@ -77,7 +77,7 @@ export function build(ctx: Context, { castle, building }: Intents["town/build"])
 
 export function trade(ctx: Context, { castle, trade }: Intents["town/trade"]): void {
   if (!ownsTurn(ctx, castle) || castle.owner === null) return;
-  applyTrade(ctx.content, ctx.game.state.resources[castle.owner], trade);
+  applyTrade(ctx.content, purseOf(ctx.game.state, castle.owner), trade);
   done(ctx);
 }
 

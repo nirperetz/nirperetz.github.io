@@ -41,6 +41,14 @@ export class SaveStore {
     this.#write("vale-online-last", value);
   }
 
+  get lobbySettings(): { difficulty: string; mapSize: string; players: number } | null {
+    return this.#read("vale-settings");
+  }
+
+  set lobbySettings(value: { difficulty: string; mapSize: string; players: number } | null) {
+    this.#write("vale-settings", value);
+  }
+
   get lobbyPicks(): [string, string] | null {
     return this.#read("vale-pick");
   }

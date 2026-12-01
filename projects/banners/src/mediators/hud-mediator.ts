@@ -6,6 +6,7 @@ import { Signal } from "../core/signal";
 import { dailyIncome } from "../model/rules/economy";
 import { heroStat, maxMana, maxMovement, xpForLevel } from "../model/rules/heroes";
 import { activeHero, castles, dayOfWeek, heroesOf, weekOf } from "../model/rules/world";
+import { purseOf, setupOf } from "../model/state";
 import { unitAbilities, unitStats } from "../view/format";
 import type { ChronicleView } from "../view/hud/chronicle-view";
 import type { DockView } from "../view/hud/dock-view";
@@ -166,12 +167,12 @@ export class HudMediator {
     if (!state) return;
     const viewer = session.viewer(state);
     const income = dailyIncome(content, state, viewer);
-    const purse = state.resources[viewer];
+    const purse = purseOf(state, viewer);
     const mine = session.isMyTurn(state);
 
     this.#v.topBar.render({
       title: playerName(this.#ctx, viewer),
-      crest: crestOf(content, state.setup[viewer].faction),
+      crest: crestOf(content, setupOf(state, viewer).faction),
       week: weekOf(state.day),
       day: dayOfWeek(state.day),
       turn:
