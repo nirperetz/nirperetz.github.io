@@ -408,8 +408,6 @@
 .town__side {
   display: grid;
   gap: var(--space-4);
-  position: sticky;
-  top: 0;
 }
 
 .town__army-label {
@@ -1466,4 +1464,473 @@ button.troop:hover {
 .side-card__specialty {
   font-size: var(--text-sm);
   color: var(--gold-300);
+}
+
+/* ---------- Tavern */
+.tavern__note {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.tavern__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tavern__hero {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--line-faint);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--ink-750), var(--ink-800));
+}
+
+.tavern__face {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.tavern__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tavern__name {
+  font: 600 var(--text-md) / 1.2 var(--font-display);
+  color: var(--gold-200);
+}
+
+.tavern__title {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.tavern__specialty {
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  color: var(--gold-300);
+}
+
+/* ======================================================================= Ending */
+.ending {
+  --player: var(--player-0);
+  display: grid;
+  place-items: center;
+  overflow: hidden auto;
+  isolation: isolate;
+  padding: max(var(--space-6), var(--safe-top)) max(var(--space-4), var(--safe-right))
+    max(var(--space-6), var(--safe-bottom)) max(var(--space-4), var(--safe-left));
+  animation: ending-in 700ms var(--ease-out);
+}
+
+@keyframes ending-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ending--victory {
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      color-mix(in srgb, var(--gold-400), transparent 70%),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 50% 120%,
+      color-mix(in srgb, var(--player), transparent 55%),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #1f1a2e, #120e0a 70%);
+}
+
+.ending--defeat {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(90 100 130 / 35%), transparent 60%),
+    linear-gradient(180deg, #151a24, #0b0a08 75%);
+}
+
+.ending__sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A slow sunburst behind a victory */
+.ending__rays {
+  position: fixed;
+  top: 38%;
+  left: 50%;
+  z-index: -2;
+  width: 180vmax;
+  height: 180vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(246 226 173 / 10%) 0deg 8deg,
+    transparent 8deg 20deg
+  );
+  border-radius: 50%;
+  mask-image: radial-gradient(circle, #000 15%, transparent 55%);
+  transform: translate(-50%, -50%);
+  animation: rays 40s linear infinite;
+}
+
+.ending--defeat .ending__rays {
+  display: none;
+}
+
+@keyframes rays {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Banners on poles at both sides: waving in victory, drooping in defeat */
+.ending__banners {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ending__banner {
+  position: absolute;
+  top: 6vh;
+  left: max(3vw, var(--safe-left));
+  display: flex;
+  animation: banner-rise 900ms 200ms var(--ease-out) both;
+}
+
+.ending__banner--right {
+  right: max(3vw, var(--safe-right));
+  left: auto;
+  flex-direction: row-reverse;
+}
+
+@keyframes banner-rise {
+  from {
+    transform: translateY(-120%);
+  }
+}
+
+.ending__pole {
+  width: 6px;
+  height: min(62vh, 520px);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8a6a3a, #4a3418);
+  box-shadow: 0 0 0 1px var(--ink-950);
+}
+
+.ending__cloth {
+  display: grid;
+  place-items: start center;
+  width: clamp(70px, 14vw, 150px);
+  height: clamp(120px, 26vh, 240px);
+  padding-top: 18%;
+  background: linear-gradient(90deg, var(--player), color-mix(in srgb, var(--player), #000 30%));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  transform-origin: left top;
+  animation: wave 2.6s var(--ease-in-out) infinite;
+}
+
+.ending__banner--right .ending__cloth {
+  transform-origin: right top;
+  animation-delay: -1.3s;
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+
+  50% {
+    transform: skewY(4deg) scaleX(0.94);
+  }
+}
+
+.ending--defeat .ending__cloth {
+  filter: grayscale(0.6) brightness(0.6);
+  clip-path: polygon(0 0, 100% 0, 92% 62%, 70% 100%, 44% 72%, 20% 96%, 0 70%);
+  animation: droop 4s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes droop {
+  from {
+    transform: rotate(8deg);
+  }
+
+  to {
+    transform: rotate(14deg) scaleY(0.96);
+  }
+}
+
+.ending__banner--right .ending__cloth {
+  animation-name: wave;
+}
+
+.ending--defeat .ending__banner--right .ending__cloth {
+  animation-name: droop-right;
+}
+
+@keyframes droop-right {
+  from {
+    transform: rotate(-8deg);
+  }
+
+  to {
+    transform: rotate(-14deg) scaleY(0.96);
+  }
+}
+
+.ending__crest {
+  width: 52%;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 50%));
+}
+
+/* The words and the heroes */
+.ending__content {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: min(720px, 100%);
+  text-align: center;
+}
+
+.ending__eyebrow {
+  color: var(--gold-400);
+  animation: fade-up 600ms 300ms var(--ease-out) both;
+}
+
+.ending--defeat .ending__eyebrow {
+  color: var(--bone-400);
+}
+
+.ending__title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: clamp(54px, 13vw, 120px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.ending__letter {
+  display: inline-block;
+  background: linear-gradient(180deg, #fff6dc 10%, var(--gold-300) 55%, var(--gold-600));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 22px rgb(0 0 0 / 60%));
+  animation:
+    letter-drop 700ms calc(400ms + var(--i) * 70ms) cubic-bezier(0.3, 1.6, 0.5, 1) both,
+    letter-bob 2.4s calc(1.4s + var(--i) * 120ms) var(--ease-in-out) infinite;
+}
+
+@keyframes letter-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.4) rotate(-8deg);
+  }
+}
+
+@keyframes letter-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ending--defeat .ending__letter {
+  background: linear-gradient(180deg, #e4e8ee 10%, #8a94a4 60%, #4a525e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation:
+    letter-sink 1.2s calc(400ms + var(--i) * 110ms) var(--ease-out) both,
+    letter-sway 5s calc(2s + var(--i) * 200ms) var(--ease-in-out) infinite;
+}
+
+@keyframes letter-sink {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes letter-sway {
+  50% {
+    transform: translateY(4px) rotate(2deg);
+  }
+}
+
+.ending__subtitle {
+  max-width: 560px;
+  font: italic 500 var(--text-xl) / 1.35 var(--font-lore);
+  color: var(--bone-100);
+  animation: fade-up 700ms 1s var(--ease-out) both;
+}
+
+.ending__heroes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.ending__hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: 600 var(--text-sm) / 1.2 var(--font-display);
+  color: var(--gold-200);
+  animation: hero-pop 800ms calc(1.2s + var(--i) * 150ms) cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.ending__face {
+  width: clamp(88px, 22vw, 132px);
+  height: clamp(88px, 22vw, 132px);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--player), transparent 35%),
+    0 0 40px color-mix(in srgb, var(--gold-400), transparent 55%);
+}
+
+.ending--victory .ending__face {
+  animation: cheer 1.6s calc(2s + var(--i) * 200ms) var(--ease-in-out) infinite;
+}
+
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  30% {
+    transform: translateY(-10px) rotate(-3deg);
+  }
+
+  60% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+
+.ending--defeat .ending__face {
+  filter: grayscale(0.85) brightness(0.75);
+  transform: rotate(-6deg);
+  box-shadow: 0 0 0 3px rgb(120 130 150 / 50%);
+}
+
+@keyframes hero-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(40px);
+  }
+}
+
+.ending__quip {
+  max-width: 520px;
+  font: italic 500 var(--text-lg) / 1.35 var(--font-lore);
+  color: var(--gold-300);
+  animation: fade-up 700ms 1.8s var(--ease-out) both;
+}
+
+.ending--defeat .ending__quip {
+  color: var(--bone-300);
+}
+
+.ending__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+}
+
+.ending__stat {
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--line-faint);
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 30%);
+  backdrop-filter: blur(4px);
+  animation: fade-up 600ms calc(2.1s + var(--i) * 90ms) var(--ease-out) both;
+}
+
+.ending__stat dt {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.ending__stat dd {
+  margin: 4px 0 0;
+  font: 600 var(--text-2xl) / 1 var(--font-display);
+  color: var(--gold-200);
+}
+
+.ending .btn--lg {
+  margin-top: var(--space-2);
+  animation: fade-up 600ms 2.7s var(--ease-out) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 600px) {
+  .ending__banner {
+    top: max(2vh, var(--safe-top));
+  }
+
+  .ending__pole {
+    height: 34vh;
+  }
+
+  .ending__cloth {
+    opacity: 0.55;
+  }
+
+  .ending__subtitle {
+    font-size: var(--text-lg);
+  }
+
+  .ending__stat dd {
+    font-size: var(--text-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ending:is(.ending--victory, .ending--defeat)
+    :is(
+      .ending__rays,
+      .ending__banner,
+      .ending__cloth,
+      .ending__eyebrow,
+      .ending__letter,
+      .ending__subtitle,
+      .ending__hero,
+      .ending__face,
+      .ending__quip,
+      .ending__stat,
+      .btn
+    ) {
+    animation: none;
+  }
 }

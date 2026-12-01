@@ -97,6 +97,7 @@ export function createGame(
       createHero(content, setup[0].hero, 0, map.starts[0].x, map.starts[0].y),
       createHero(content, setup[1].hero, 1, map.starts[1].x, map.starts[1].y),
     ],
+    selected: [setup[0].hero, setup[1].hero],
     resources,
     fog: [new Array(map.width * map.height).fill(0), new Array(map.width * map.height).fill(0)],
     day: 1,
@@ -112,8 +113,8 @@ export function createGame(
 export function isCompatibleSave(content: Content, state: unknown): state is GameState {
   const s = state as GameState | null;
   if (!s || s.version !== SAVE_VERSION || !Array.isArray(s.terrain) || s.over) return false;
-  const knownTroops = (hero: Hero | null) =>
-    !hero || hero.army.every((stack) => !stack || stack.unit in content.units);
+  const knownTroops = (hero: Hero) =>
+    hero.army.every((stack) => !stack || stack.unit in content.units) && hero.id in content.heroes;
   return (
     s.objects.every((o) => o.kind !== "monster" || o.unit in content.units) &&
     s.heroes.every(knownTroops)

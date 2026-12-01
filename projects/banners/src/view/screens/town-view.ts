@@ -40,6 +40,14 @@ export interface BuildingOption {
   unique: boolean;
 }
 
+export interface TavernHero {
+  id: string;
+  name: string;
+  title: string;
+  portrait: string | null;
+  specialty: string | null;
+}
+
 export interface TownProps {
   name: string;
   faction: string;
@@ -55,7 +63,13 @@ export interface TownProps {
   market: { trade: Trade; label: string; enabled: boolean }[] | null;
   garrison: (SlotView | null)[];
   heroArmy: (SlotView | null)[] | null;
-  hire: { price: number; enabled: boolean } | null;
+  tavern: {
+    price: number;
+    /** Why no one can be hired right now, or null. */
+    blocker: string | null;
+    count: string;
+    heroes: TavernHero[];
+  };
   canTakeGarrison: boolean;
   canLeaveArmy: boolean;
   /** False when it is not this player's turn: everything is read-only. */
@@ -68,7 +82,7 @@ export class TownView {
   readonly recruit = new Signal<{ tier: number; count: number }>();
   readonly build = new Signal<string>();
   readonly trade = new Signal<Trade>();
-  readonly hire = new Signal<void>();
+  readonly hire = new Signal<string>();
   readonly garrisonToHero = new Signal<void>();
   readonly heroToGarrison = new Signal<void>();
 
@@ -155,13 +169,6 @@ export class TownView {
               h(
                 "div",
                 { class: "card__actions" },
-                p.hire
-                  ? button(`Hire a hero · ${formatNumber(p.hire.price)} gold`, {
-                      tone: "accent",
-                      disabled: !p.hire.enabled || !p.interactive,
-                      onClick: () => this.hire.dispatch(),
-                    })
-                  : null,
                 p.canTakeGarrison
                   ? button("Garrison → hero", {
                       tone: "secondary",
@@ -180,6 +187,7 @@ export class TownView {
                   : null,
               ),
             ),
+            this.#tavern(p),
             p.market
               ? h(
                   "section",
@@ -303,6 +311,48 @@ export class TownView {
             : null,
         ),
       ),
+    );
+  }
+
+  #tavern(p: TownProps): HTMLElement {
+    const t = p.tavern;
+    return h(
+      "section",
+      { class: "card tavern" },
+      sectionTitle("Tavern", tag(t.count, "muted")),
+      h(
+        "p",
+        { class: "muted tavern__note" },
+        t.blocker ?? `Heroes for hire this week · ${formatNumber(t.price)} gold each`,
+      ),
+      t.heroes.length
+        ? h(
+            "ul",
+            { class: "tavern__list" },
+            t.heroes.map((hero) =>
+              h(
+                "li",
+                { class: "tavern__hero" },
+                icon(hero.portrait, hero.name, "tavern__face"),
+                h(
+                  "div",
+                  { class: "tavern__text" },
+                  h("span", { class: "tavern__name" }, hero.name),
+                  h("span", { class: "tavern__title" }, hero.title),
+                  hero.specialty
+                    ? h("span", { class: "tavern__specialty" }, `★ ${hero.specialty}`)
+                    : null,
+                ),
+                button("Hire", {
+                  tone: "accent",
+                  size: "sm",
+                  disabled: !!t.blocker || !p.interactive,
+                  onClick: () => this.hire.dispatch(hero.id),
+                }),
+              ),
+            ),
+          )
+        : h("p", { class: "muted" }, "No heroes are looking for work."),
     );
   }
 }

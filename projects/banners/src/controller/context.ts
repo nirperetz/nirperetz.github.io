@@ -41,13 +41,14 @@ export interface Intents {
   };
   "online/join": { code: string };
   "hero/travel": { x: number; y: number };
+  "hero/select": { hero: string };
   "hero/learn": { hero: Hero; skill: string };
   "hero/dismiss": { hero: Hero; slot: number };
   "turn/end": undefined;
   "town/recruit": { castle: Castle; tier: number; count: number };
   "town/build": { castle: Castle; building: string };
   "town/trade": { castle: Castle; trade: Trade };
-  "town/hire": { castle: Castle };
+  "town/hire": { castle: Castle; hero: string };
   "town/garrison-to-hero": { castle: Castle };
   "town/hero-to-garrison": { castle: Castle };
   "battle/act": BattleAction;

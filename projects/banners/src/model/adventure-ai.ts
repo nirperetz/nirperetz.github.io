@@ -9,7 +9,7 @@ import {
 } from "./rules/economy";
 import { maxMana } from "./rules/heroes";
 import type { PathField } from "./rules/pathfinding";
-import { heroAt, isHeroInCastle, objectAt } from "./rules/world";
+import { guardianOf, heroAt, isHeroInCastle, objectAt } from "./rules/world";
 import type { Castle, GameState, Hero, PlayerId } from "./state";
 
 /** The computer player's strategy. Pure decisions; the controller carries them out. */
@@ -21,7 +21,7 @@ export function manageTown(
   castle: Castle,
   player: PlayerId,
 ): void {
-  const hero = state.heroes[player];
+  const hero = state.heroes.find((h) => h.owner === player && isHeroInCastle(h, castle)) ?? null;
   if (isHeroInCastle(hero, castle)) transferArmy(castle.garrison, hero.army);
   const order = [
     ...content.rules.ai.buildOrder,
@@ -65,8 +65,8 @@ export function chooseDestination(
 ): number | null {
   const { ai } = content.rules;
   const ours = armyPower(content, hero.army, hero);
-  const rival = state.heroes[hero.owner === 0 ? 1 : 0];
-  const rivalPower = rival ? armyPower(content, rival.army, rival) : 0;
+  const rivals = state.heroes.filter((h) => h.owner !== hero.owner);
+  const powerOf = (r: Hero) => armyPower(content, r.army, r);
   const graceOver = state.day > ai.graceDays;
   let best: number | null = null;
   let bestScore = 0;
@@ -122,24 +122,27 @@ export function chooseDestination(
         break;
       }
     }
-    // Do not walk into the rival hero standing on a prize unless we can beat them.
+    // A prize guarded by monsters is only worth it if we can beat them too.
+    const guard = o.kind !== "monster" ? guardianOf(state, o.x, o.y) : undefined;
+    if (value > 0 && guard) {
+      const power = guard.count * (content.units[guard.unit]?.cost ?? 0);
+      if (!(ours > ai.monsterRatio * power)) value = 0;
+    }
+    // Do not walk into a rival hero standing on a prize unless we can beat them.
+    const standing = rivals.find((r) => r.x === o.x && r.y === o.y);
     if (
       value > 0 &&
-      rival &&
-      rival.x === o.x &&
-      rival.y === o.y &&
+      standing &&
       o.kind !== "castle" &&
-      !(ours > ai.attackRatio * rivalPower)
+      !(ours > ai.attackRatio * powerOf(standing))
     )
       value = 0;
     consider(o.x, o.y, value);
   }
-  if (
-    rival &&
-    graceOver &&
-    ours > ai.attackRatio * rivalPower &&
-    !objectAt(state, rival.x, rival.y)
-  )
-    consider(rival.x, rival.y, 4000 + rivalPower * 0.5);
+  for (const rival of rivals) {
+    const power = powerOf(rival);
+    if (graceOver && ours > ai.attackRatio * power && !objectAt(state, rival.x, rival.y))
+      consider(rival.x, rival.y, 4000 + power * 0.5);
+  }
   return best;
 }

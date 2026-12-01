@@ -1,5 +1,5 @@
 import type { CommandBus } from "../command-bus";
-import { travel } from "./adventure";
+import { selectHeroCommand, travel } from "./adventure";
 import { act, toggleAuto } from "./battle";
 import { resumeGame, startGame } from "./game";
 import { hostGame, joinGame } from "./online";
@@ -23,6 +23,7 @@ export function mapCommands(bus: CommandBus): void {
     .map("online/host", hostGame)
     .map("online/join", joinGame)
     .map("hero/travel", travel)
+    .map("hero/select", selectHeroCommand)
     .map("hero/learn", learnSkill)
     .map("hero/dismiss", dismissStack)
     .map("turn/end", endTurn)

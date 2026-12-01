@@ -8,8 +8,9 @@ import {
   dwellingUnit,
 } from "../../model/rules/economy";
 import { reveal } from "../../model/rules/fog";
-import { canLearnSkill, createHero, maxMana, skillTreeOf } from "../../model/rules/heroes";
-import { heroAt, isHeroInCastle } from "../../model/rules/world";
+import { canLearnSkill, maxMana, skillTreeOf } from "../../model/rules/heroes";
+import { hire } from "../../model/rules/tavern";
+import { heroInCastle } from "../../model/rules/world";
 import type { Castle } from "../../model/state";
 import type { Context, Intents } from "../context";
 import { playerName } from "../text";
@@ -37,8 +38,8 @@ export function recruit(ctx: Context, { castle, tier, count }: Intents["town/rec
   const n = Math.min(count, affordableRecruits(content, state, castle, tier));
   const unit = content.units[dwellingUnit(content, castle, tier)];
   if (!unit || n <= 0) return;
-  const hero = state.heroes[castle.owner];
-  const army = isHeroInCastle(hero, castle) ? hero.army : castle.garrison;
+  const hero = heroInCastle(state, castle);
+  const army = hero ? hero.army : castle.garrison;
   if (!addTroops(army, unit.id, n)) {
     ctx.ui.toast("No free army slot");
     return;
@@ -54,8 +55,8 @@ export function build(ctx: Context, { castle, building }: Intents["town/build"])
   const def = buildingById(content, building);
   if (!def || !ownsTurn(ctx, castle) || buildBlocker(state, castle, def)) return;
   construct(content, state, castle, def);
-  const hero = castle.owner === null ? null : state.heroes[castle.owner];
-  if (isHeroInCastle(hero, castle)) learnFromTown(ctx, hero, castle);
+  const hero = heroInCastle(state, castle);
+  if (hero) learnFromTown(ctx, hero, castle);
   done(ctx);
 }
 
@@ -65,25 +66,14 @@ export function trade(ctx: Context, { castle, trade }: Intents["town/trade"]): v
   done(ctx);
 }
 
-export function hireHero(ctx: Context, { castle }: Intents["town/hire"]): void {
+export function hireHero(ctx: Context, { castle, hero: heroId }: Intents["town/hire"]): void {
   const { content, game } = ctx;
   const state = game.state;
   const owner = castle.owner;
-  if (
-    owner === null ||
-    !ownsTurn(ctx, castle) ||
-    state.heroes[owner] ||
-    heroAt(state, castle.x, castle.y)
-  )
-    return;
-  const purse = state.resources[owner];
-  if (purse.gold < content.rules.heroHireCost) return;
-  purse.gold -= content.rules.heroHireCost;
-  const hero = createHero(content, state.setup[owner].spareHero, owner, castle.x, castle.y);
-  hero.movement = 0;
-  state.heroes[owner] = hero;
-  transferArmy(castle.garrison, hero.army);
-  learnFromTown(ctx, hero, castle);
+  if (owner === null || !ownsTurn(ctx, castle)) return;
+  const hero = hire(content, state, owner, castle, heroId);
+  if (!hero) return;
+  if (hero.x === castle.x && hero.y === castle.y) learnFromTown(ctx, hero, castle);
   game.log(
     `${hero.name} takes up ${state.mode === "ai" ? "your" : `${playerName(ctx, owner)}’s`} banner.`,
   );
@@ -92,15 +82,15 @@ export function hireHero(ctx: Context, { castle }: Intents["town/hire"]): void {
 }
 
 export function garrisonToHero(ctx: Context, { castle }: Intents["town/garrison-to-hero"]): void {
-  const hero = castle.owner === null ? null : ctx.game.state.heroes[castle.owner];
-  if (!ownsTurn(ctx, castle) || !isHeroInCastle(hero, castle)) return;
+  const hero = heroInCastle(ctx.game.state, castle);
+  if (!ownsTurn(ctx, castle) || !hero) return;
   transferArmy(castle.garrison, hero.army);
   done(ctx);
 }
 
 export function heroToGarrison(ctx: Context, { castle }: Intents["town/hero-to-garrison"]): void {
-  const hero = castle.owner === null ? null : ctx.game.state.heroes[castle.owner];
-  if (!ownsTurn(ctx, castle) || !isHeroInCastle(hero, castle)) return;
+  const hero = heroInCastle(ctx.game.state, castle);
+  if (!ownsTurn(ctx, castle) || !hero) return;
   transferArmy(hero.army, castle.garrison);
   done(ctx);
 }

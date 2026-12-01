@@ -6,14 +6,19 @@ import { isSeen, reveal } from "../../model/rules/fog";
 import { learnableSkills, maxMana, xpForLevel } from "../../model/rules/heroes";
 import { findPaths, routeTo, stepCost } from "../../model/rules/pathfinding";
 import {
+  activeHero,
   castles,
+  guardianOf,
   heroAt,
+  heroesOf,
   objectAt,
+  removeHero,
   removeObject,
+  selectHero,
   tileIndex,
   tileXY,
 } from "../../model/rules/world";
-import type { Castle, Hero, MapObject } from "../../model/state";
+import type { Castle, Hero, MapObject, MonsterCamp } from "../../model/state";
 import { type FightResult, fight } from "../battle/runner";
 import type { Context, Intents } from "../context";
 import { playerName, waitingText } from "../text";
@@ -34,10 +39,22 @@ export async function travel(ctx: Context, { x, y }: Intents["hero/travel"]): Pr
   const state = game.state;
   if (!session.isMyTurn(state)) return ctx.ui.toast(waitingText(ctx));
   if (session.busy) return;
-  const hero = state.heroes[session.viewer(state)];
+  const hero = activeHero(state, session.viewer(state));
   if (!hero) return;
   const route = routeTo(findPaths(content, state, hero), tileIndex(state, x, y));
   if (route.length) await walk(ctx, hero, route);
+}
+
+/** Makes one of the viewer's heroes the one that moves, and centres on them. */
+export function selectHeroCommand(ctx: Context, { hero: id }: Intents["hero/select"]): void {
+  const { game, session } = ctx;
+  const state = game.state;
+  if (session.busy) return;
+  const hero = state.heroes.find((h) => h.id === id && session.isLocal(state, h.owner));
+  if (!hero || hero.owner !== session.viewer(state)) return;
+  selectHero(state, hero);
+  ctx.ui.centerOn(hero.x, hero.y);
+  game.commit();
 }
 
 /** Walks a hero along a route, stopping when movement runs out or something is in the way. */
@@ -56,8 +73,30 @@ export async function walk(ctx: Context, hero: Hero, route: number[]): Promise<v
         break;
       }
       const { x, y } = tileXY(state, step);
+      const friend = heroAt(state, x, y, hero);
+      if (friend && friend.owner === hero.owner) {
+        if (local) ctx.ui.toast(`${friend.name} is camped there`);
+        break;
+      }
       hero.movement -= cost;
-      if (objectAt(state, x, y) || heroAt(state, x, y, hero)) {
+      const object = objectAt(state, x, y);
+      // A monster next to this tile attacks first, unless that monster is what we walk into.
+      const guard = guardianOf(state, x, y);
+      if (guard && guard !== object) {
+        if (!object && !friend) {
+          hero.x = x;
+          hero.y = y;
+          if (local) {
+            reveal(content, state, hero.owner);
+            game.commit();
+          }
+        }
+        if (local) ctx.ui.toast(`${content.units[guard.unit]?.name ?? "Monsters"} block the way!`);
+        const won = await fightMonster(ctx, hero, guard);
+        if (won && (object || friend)) await enterTile(ctx, hero, x, y);
+        break;
+      }
+      if (object || friend) {
         await enterTile(ctx, hero, x, y);
         break;
       }
@@ -107,26 +146,7 @@ async function enterTile(ctx: Context, hero: Hero, x: number, y: number): Promis
   }
 
   const object = objectAt(state, x, y);
-  if (object?.kind === "monster") {
-    const r = await fight(
-      ctx,
-      { owner: hero.owner, hero, army: hero.army, kind: "hero" },
-      { owner: null, hero: null, army: campArmy(object), kind: "creatures" },
-    );
-    if (!r.attackerWon) {
-      object.count = troopCount(r.defenderArmy) || object.count;
-      heroFalls(ctx, hero, r);
-      return false;
-    }
-    hero.army = r.attackerArmy;
-    removeObject(state, object);
-    chronicle(
-      ctx,
-      hero,
-      `${hero.name} defeats the ${content.units[object.unit]?.name.toLowerCase() ?? "creatures"}.`,
-    );
-    await gainExperience(ctx, hero, r.attackerXp);
-  }
+  if (object?.kind === "monster" && !(await fightMonster(ctx, hero, object))) return false;
 
   if (object?.kind === "castle" && object.owner !== hero.owner) {
     if (object.garrison.some(Boolean)) {
@@ -155,6 +175,31 @@ async function enterTile(ctx: Context, hero: Hero, x: number, y: number): Promis
   return true;
 }
 
+/** A hero fights a camp of monsters; true when the hero wins and the camp is gone. */
+async function fightMonster(ctx: Context, hero: Hero, camp: MonsterCamp): Promise<boolean> {
+  const { content, game } = ctx;
+  const state = game.state;
+  const r = await fight(
+    ctx,
+    { owner: hero.owner, hero, army: hero.army, kind: "hero" },
+    { owner: null, hero: null, army: campArmy(camp), kind: "creatures" },
+  );
+  if (!r.attackerWon) {
+    camp.count = troopCount(r.defenderArmy) || camp.count;
+    heroFalls(ctx, hero, r);
+    return false;
+  }
+  hero.army = r.attackerArmy;
+  removeObject(state, camp);
+  chronicle(
+    ctx,
+    hero,
+    `${hero.name} defeats the ${content.units[camp.unit]?.name.toLowerCase() ?? "creatures"}.`,
+  );
+  await gainExperience(ctx, hero, r.attackerXp);
+  return true;
+}
+
 /** A beaten hero dies, or after a retreat rides home without an army. */
 function heroFalls(ctx: Context, hero: Hero, result: FightResult): void {
   const state = ctx.game.state;
@@ -168,8 +213,8 @@ function heroFalls(ctx: Context, hero: Hero, result: FightResult): void {
     ctx.game.log(`${hero.name} retreats to ${home.name} without an army.`);
     return;
   }
-  state.heroes[hero.owner] = null;
-  if (hero.owner === 1 && state.mode === "ai")
+  removeHero(state, hero);
+  if (hero.owner === 1 && state.mode === "ai" && !heroesOf(state, 1).length)
     state.aiRespawnDay = state.day + ctx.content.rules.ai.respawnDays;
   ctx.game.log(
     state.mode === "ai"
@@ -301,7 +346,7 @@ export function learnFromTown(ctx: Context, hero: Hero, castle: Castle): void {
 export async function gainExperience(ctx: Context, hero: Hero, xp: number): Promise<void> {
   const { content, game, session } = ctx;
   const state = game.state;
-  if (state.heroes[hero.owner] !== hero) return;
+  if (!state.heroes.includes(hero)) return;
   hero.xp += Math.round(xp);
   while (hero.xp >= xpForLevel(content, hero.level)) {
     hero.level++;

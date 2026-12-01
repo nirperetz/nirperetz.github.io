@@ -1,7 +1,7 @@
 import type { Content, SkillNode, UnitDef } from "../content/types";
 import { armyPower, type Threat, threatLevel } from "../model/rules/armies";
 import { isSeen } from "../model/rules/fog";
-import { heroAt, objectAt, terrainAt } from "../model/rules/world";
+import { activeHero, guardianOf, heroAt, objectAt, terrainAt } from "../model/rules/world";
 import type { GameState, PlayerId } from "../model/state";
 
 /** Presentation text: how model facts read on screen. */
@@ -115,7 +115,7 @@ export interface TileInfo {
   threat?: Threat;
 }
 
-/** What a tile holds, as the viewing player knows it. */
+/** What a tile holds, as the viewing player knows it, and what guards it. */
 export function describeTile(
   content: Content,
   state: GameState,
@@ -123,8 +123,29 @@ export function describeTile(
   x: number,
   y: number,
 ): TileInfo {
+  const info = describeTileOnly(content, state, viewer, x, y);
+  const guard = isSeen(state, viewer, x, y) ? guardianOf(state, x, y) : undefined;
+  if (!guard || objectAt(state, x, y) === guard) return info;
+  const unit = content.units[guard.unit];
+  const myHero = activeHero(state, viewer);
+  const power = myHero ? armyPower(content, myHero.army, myHero) : 0;
+  const guarded = `Guarded by ${crowd(guard.count).toLowerCase()} ${unit?.name.toLowerCase() ?? "creatures"}`;
+  return {
+    ...info,
+    detail: info.detail ? `${info.detail} · ${guarded}` : guarded,
+    threat: info.threat ?? threatLevel(power, guard.count * (unit?.cost ?? 0)),
+  };
+}
+
+function describeTileOnly(
+  content: Content,
+  state: GameState,
+  viewer: PlayerId,
+  x: number,
+  y: number,
+): TileInfo {
   if (!isSeen(state, viewer, x, y)) return { title: "Unexplored" };
-  const myHero = state.heroes[viewer];
+  const myHero = activeHero(state, viewer);
   const power = myHero ? armyPower(content, myHero.army, myHero) : 0;
   const hero = heroAt(state, x, y);
   if (hero) {

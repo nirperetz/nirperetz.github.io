@@ -2,7 +2,7 @@ import type { Context } from "../controller/context";
 import { waitingText } from "../controller/text";
 import { maxMovement } from "../model/rules/heroes";
 import { findPaths, type PathField, routeTo, stepCost } from "../model/rules/pathfinding";
-import { objectAt, tileIndex } from "../model/rules/world";
+import { activeHero, heroAt, objectAt, tileIndex } from "../model/rules/world";
 import type { GameState } from "../model/state";
 import { describeTile } from "../view/format";
 import type { MinimapView } from "../view/hud/minimap-view";
@@ -72,7 +72,7 @@ export class MapMediator {
   }
 
   #pathsFor(state: GameState): PathField | null {
-    const hero = state.heroes[this.#ctx.session.viewer(state)];
+    const hero = activeHero(state, this.#ctx.session.viewer(state));
     if (!hero) return null;
     this.#paths ??= findPaths(this.#ctx.content, state, hero);
     return this.#paths;
@@ -80,7 +80,7 @@ export class MapMediator {
 
   #route(state: GameState): RouteStep[] {
     if (this.#destination === null || !this.#ctx.session.isMyTurn(state)) return [];
-    const hero = state.heroes[this.#ctx.session.viewer(state)];
+    const hero = activeHero(state, this.#ctx.session.viewer(state));
     const paths = this.#pathsFor(state);
     if (!hero || !paths) return [];
     let movement = hero.movement;
@@ -129,7 +129,7 @@ export class MapMediator {
   }
 
   #routeSummary(state: GameState): string {
-    const hero = state.heroes[this.#ctx.session.viewer(state)];
+    const hero = activeHero(state, this.#ctx.session.viewer(state));
     const paths = this.#pathsFor(state);
     if (!hero || !paths || this.#destination === null) return "";
     const cost = paths.cost[this.#destination] ?? 0;
@@ -150,7 +150,14 @@ export class MapMediator {
       else ui.toast(waitingText(this.#ctx));
       return;
     }
-    const hero = state.heroes[viewer];
+    const hero = activeHero(state, viewer);
+    // Tapping another of your heroes selects it instead of walking there.
+    const mine = heroAt(state, tile.x, tile.y);
+    if (mine && mine.owner === viewer && mine !== hero) {
+      this.#destination = null;
+      await this.#ctx.bus.dispatch("hero/select", { hero: mine.id });
+      return;
+    }
     if (!hero || (hero.x === tile.x && hero.y === tile.y)) {
       if (ownCastle) ui.openTown(ownCastle);
       return;

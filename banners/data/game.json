@@ -5,7 +5,9 @@
   "manaRegenPerDay": 2,
   "xpPerLevel": 500,
   "heroHireCost": 2500,
+  "maxHeroes": 4,
   "heroBattleXpBonus": 500,
+  "necromancyUnit": "skeleton",
   "income": {
     "castle": 1000,
     "goldMine": 1000,
@@ -60,7 +62,8 @@
     "attackRatio": 1.5,
     "monsterRatio": 1.7,
     "respawnDays": 2,
-    "graceDays": 5
+    "graceDays": 5,
+    "maxHeroes": 3
   },
   "map": {
     "file": null,

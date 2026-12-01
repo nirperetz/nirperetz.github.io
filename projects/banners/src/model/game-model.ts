@@ -1,4 +1,5 @@
 import { Signal } from "../core/signal";
+import { activeHero } from "./rules/world";
 import type { GameState, Hero, PlayerId } from "./state";
 
 /**
@@ -36,7 +37,7 @@ export class GameModel {
   }
 
   hero(player: PlayerId): Hero | null {
-    return this.#state?.heroes[player] ?? null;
+    return this.#state ? activeHero(this.#state, player) : null;
   }
 
   log(text: string): void {

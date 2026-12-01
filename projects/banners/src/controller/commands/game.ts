@@ -1,5 +1,5 @@
 import { createGame } from "../../model/new-game";
-import { weekOf } from "../../model/rules/world";
+import { activeHero, weekOf } from "../../model/rules/world";
 import type { Context, Intents } from "../context";
 import { factionName, playerName } from "../text";
 import { persist } from "./persist";
@@ -14,7 +14,7 @@ export async function startGame(
   const { content, game } = ctx;
   const state = createGame(content, mode, setup);
   game.load(state);
-  const hero = state.heroes[0];
+  const hero = activeHero(state, 0);
   game.log(
     mode === "ai" && hero
       ? `Day 1. ${hero.name} rides out from ${playerName(ctx, 0)}. Take ${playerName(ctx, 1)} to win.`

@@ -16,6 +16,14 @@ export interface HeroPanelProps {
   army: (SlotView | null)[];
   spells: { icon: string | null; name: string; detail: string }[];
   artifacts: { icon: string | null; name: string; detail: string }[];
+  /** All the viewer's heroes, for switching; shown when there is more than one. */
+  roster: {
+    id: string;
+    name: string;
+    portrait: string | null;
+    selected: boolean;
+    tired: boolean;
+  }[];
 }
 
 export interface FallenProps {
@@ -28,6 +36,7 @@ export class HeroPanelView {
   readonly openSkills = new Signal<void>();
   /** Opens the full hero screen. */
   readonly openDetails = new Signal<void>();
+  readonly selectHero = new Signal<string>();
   readonly slotClicked = new Signal<number>();
   readonly el = h("aside", { class: "panel hero-panel", "aria-label": "Hero" });
 
@@ -53,6 +62,27 @@ export class HeroPanelView {
     const pct = (v: number, max: number) => `${max > 0 ? Math.min(100, (v / max) * 100) : 0}%`;
     mount(
       this.el,
+      p.roster.length > 1
+        ? h(
+            "div",
+            { class: "hero-tabs", role: "tablist", "aria-label": "Your heroes" },
+            p.roster.map((r) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": String(r.selected),
+                  class: cx("hero-tab", r.selected && "is-selected", r.tired && "is-tired"),
+                  title: `${r.name}${r.tired ? " (no movement left)" : ""}`,
+                  onClick: () => this.selectHero.dispatch(r.id),
+                },
+                icon(r.portrait, r.name, "hero-tab__face"),
+              ),
+            ),
+            h("span", { class: "hero-tabs__hint" }, "N"),
+          )
+        : null,
       // Phones: one slim row that opens the hero screen, so the map stays in view.
       h(
         "button",

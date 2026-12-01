@@ -26,6 +26,19 @@ export interface Prompt {
   opaque?: boolean;
 }
 
+/** The end of a campaign, as the player at this screen sees it. */
+export interface Ending {
+  victory: boolean;
+  /** Whose banner the screen shows: the winner, or the player who lost. */
+  player: PlayerId;
+  title: string;
+  subtitle: string;
+  quip: string;
+  /** Hero ids to show; the fallen hero when none are left. */
+  heroes: string[];
+  stats: { label: string; value: number | string }[];
+}
+
 export interface UiPort {
   /** Asks the player to pick one option; resolves with its index. */
   choose(prompt: Prompt): Promise<number>;
@@ -38,6 +51,8 @@ export interface UiPort {
   showInvite(code: string, link: string): void;
   closeOverlays(): void;
   turnBanner(player: PlayerId): void;
+  /** Plays the victory or defeat screen; resolves when the player leaves it. */
+  ending(ending: Ending): Promise<void>;
 }
 
 /** Plays battle animations. Every method resolves when its animation is done. */

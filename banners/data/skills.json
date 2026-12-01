@@ -14,7 +14,8 @@
     "armor": "% less damage taken",
     "spellDamage": "% spell damage",
     "speed": "Troop speed",
-    "scouting": "Sight radius"
+    "scouting": "Sight radius",
+    "necromancy": "% of slain foes raised as skeletons"
   },
   "trees": {
     "default": {
@@ -164,6 +165,22 @@
           },
           "description": "Master of the arcane arts.",
           "icon": "assets/icons/skills/archmage.png"
+        },
+        {
+          "id": "necromancy",
+          "name": "Necromancy",
+          "branch": "Magic",
+          "x": 3.4,
+          "y": 2,
+          "requires": [
+            "meditation"
+          ],
+          "requireAny": false,
+          "effects": {
+            "necromancy": 10
+          },
+          "description": "Raise the enemy dead to fight for you after each victory.",
+          "icon": "assets/icons/skills/necromancy.png"
         },
         {
           "id": "lore1",

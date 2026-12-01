@@ -1,4 +1,4 @@
-import type { Prompt, UiPort } from "../controller/ports";
+import type { Ending, Prompt, UiPort } from "../controller/ports";
 import { h } from "../core/dom";
 import type { Castle, Hero, PlayerId } from "../model/state";
 import type { BannerLayer, DialogLayer, ToastLayer } from "../view/screens/dialog-layer";
@@ -12,6 +12,7 @@ export interface UiParts {
   skills: { open(hero: Hero): Promise<void> };
   map: { centerOn(x: number, y: number): void };
   lobby: { hide(): void };
+  ending(ending: Ending): Promise<void>;
   playerName(player: PlayerId): string;
   isViewer(player: PlayerId): boolean;
   enterGame(): void;
@@ -103,6 +104,11 @@ export class UiAdapter implements UiPort {
     this.#ui.hero.close();
     this.#ui.lobby.hide();
     this.#ui.enterGame();
+  }
+
+  ending(ending: Ending): Promise<void> {
+    this.#dialogs.closeAll();
+    return this.#ui.ending(ending);
   }
 
   turnBanner(player: PlayerId): void {

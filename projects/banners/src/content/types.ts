@@ -240,6 +240,7 @@ export const SKILL_EFFECTS = [
   "spellDamage",
   "speed",
   "scouting",
+  "necromancy",
 ] as const;
 export type SkillEffect = (typeof SKILL_EFFECTS)[number];
 
@@ -284,7 +285,11 @@ export interface GameRules {
   manaRegenPerDay: number;
   xpPerLevel: number;
   heroHireCost: number;
+  /** Heroes a player may lead at once. */
+  maxHeroes: number;
   heroBattleXpBonus: number;
+  /** The unit that necromancy raises from the slain. */
+  necromancyUnit: string;
   income: { castle: number; goldMine: number; woodMine: number; oreMine: number };
   market: { sell5For: number; buy5For: number };
   battle: {
@@ -302,6 +307,8 @@ export interface GameRules {
     monsterRatio: number;
     respawnDays: number;
     graceDays: number;
+    /** Heroes the computer hires at most. */
+    maxHeroes: number;
   };
   map: {
     file: string | null;

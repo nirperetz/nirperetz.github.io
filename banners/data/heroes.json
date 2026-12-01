@@ -640,7 +640,10 @@
     ],
     "specialty": {
       "name": "Bone lord",
-      "description": "Skeletons in his army fight with +2 attack and +2 defense.",
+      "description": "Raises 10% of slain foes as skeletons after every victory, and his skeletons fight with +2 attack and +2 defense.",
+      "effects": {
+        "necromancy": 10
+      },
       "unit": {
         "id": "skeleton",
         "attack": 2,
@@ -748,12 +751,15 @@
     ],
     "specialty": {
       "name": "Dread rider",
-      "description": "Death knights in her army fight with +2 attack, +2 defense and +1 speed.",
+      "description": "Death knights in her army fight with +2 attack, +2 defense and +1 speed; she raises 5% of slain foes as skeletons.",
       "unit": {
         "id": "deathknight",
         "attack": 2,
         "defense": 2,
         "speed": 1
+      },
+      "effects": {
+        "necromancy": 5
       }
     },
     "look": null,

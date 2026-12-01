@@ -87,6 +87,12 @@ Everything you balance or rename is in `public/data/`:
 | `terrain.json` | movement cost (`null` is impassable), colour, map character, optional tile image |
 | `game.json` | start resources, income, market, AI, battle grid, map size and generation |
 
+**Heroes and guards.** Each player may lead up to `maxHeroes` heroes (`game.json`), hired in a
+town's tavern for `heroHireCost`; the computer hires up to `ai.maxHeroes`. Wandering monsters
+guard the eight tiles around them: routes go around them when they can, and a hero who steps next
+to one is attacked. Necromancy (`necromancy` skill effect, the charnel pit) raises a share of the
+slain as `necromancyUnit` after a won battle.
+
 **Creature abilities** (all optional in `units.json`): `flying`, `breath` (also burns the enemy
 behind the target), `strikesAll` (hits every adjacent enemy), `blast` (shots hit the enemies around
 the target), `lifeDrain` (% of damage healed, raising its own dead), `doubleStrike`, `unanswered`

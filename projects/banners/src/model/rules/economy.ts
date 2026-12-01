@@ -23,7 +23,8 @@ export function dailyIncome(content: Content, state: GameState, player: PlayerId
             : income.oreMine;
     }
   }
-  total.gold += skillBonus(content, state.heroes[player], "income");
+  for (const hero of state.heroes)
+    if (hero.owner === player) total.gold += skillBonus(content, hero, "income");
   return total;
 }
 

@@ -111,7 +111,7 @@ export interface GameOver {
   day: number;
 }
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface GameState {
   version: typeof SAVE_VERSION;
@@ -127,7 +127,10 @@ export interface GameState {
   /** Terrain index per tile, row-major. */
   terrain: number[];
   objects: MapObject[];
-  heroes: [Hero | null, Hero | null];
+  /** Every hero in play, both players'. */
+  heroes: Hero[];
+  /** The hero each player has selected on the map (a hero id), or null for none. */
+  selected: [string | null, string | null];
   resources: [Resources, Resources];
   /** 1 where the player has seen the tile, row-major, one array per player. */
   fog: [number[], number[]];

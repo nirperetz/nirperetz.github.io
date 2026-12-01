@@ -285,6 +285,7 @@ function validate(c: Content): void {
   for (const t of Object.values(c.skillTrees))
     for (const n of Object.values(t.nodes))
       for (const r of n.requires) known("skill", t.nodes, r, `skills.json: ${n.id}`);
+  known("unit", c.units, c.rules.necromancyUnit, "game.json necromancyUnit");
   for (const p of c.rules.players) {
     known("faction", c.factions, p.faction, "game.json players");
     known("hero", c.heroes, p.hero, "game.json players");

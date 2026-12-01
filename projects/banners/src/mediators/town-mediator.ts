@@ -10,13 +10,14 @@ import {
   type Trade,
   townBuildings,
 } from "../model/rules/economy";
-import { isHeroInCastle } from "../model/rules/world";
+import { hireBlocker, tavernHeroes } from "../model/rules/tavern";
+import { heroesOf, heroInCastle } from "../model/rules/world";
 import type { Castle } from "../model/state";
 import { paintTown } from "../view/art/town";
 import type { AssetStore } from "../view/assets";
 import { unitStats, unitTraits } from "../view/format";
 import type { BuildingOption, BuildingStatus, TownView } from "../view/screens/town-view";
-import { crestOf, frameScheduler, isTyping, slotsOf } from "./present";
+import { crestOf, frameScheduler, isTyping, portraitOf, slotsOf } from "./present";
 
 /** Opens a town, renders it from the model and turns its buttons into intents. */
 export class TownMediator {
@@ -46,7 +47,7 @@ export class TownMediator {
       (building) => void ctx.bus.dispatch("town/build", { castle: castle(), building }),
     );
     view.trade.add((trade) => void ctx.bus.dispatch("town/trade", { castle: castle(), trade }));
-    view.hire.add(() => void ctx.bus.dispatch("town/hire", { castle: castle() }));
+    view.hire.add((hero) => void ctx.bus.dispatch("town/hire", { castle: castle(), hero }));
     view.garrisonToHero.add(
       () => void ctx.bus.dispatch("town/garrison-to-hero", { castle: castle() }),
     );
@@ -109,8 +110,9 @@ export class TownMediator {
     const { content, session } = this.#ctx;
     const owner = castle.owner;
     const purse = state.resources[owner];
-    const hero = state.heroes[owner];
-    const visiting = isHeroInCastle(hero, castle) ? hero : null;
+    const visiting = heroInCastle(state, castle) ?? null;
+    const blocker = hireBlocker(content, state, owner, castle);
+    const count = heroesOf(state, owner).length;
     const faction = content.factions[castle.faction];
     const market = townBuildings(content, castle).some((b) => b.market && castle.built[b.id]);
     const { sell5For, buy5For } = content.rules.market;
@@ -181,9 +183,25 @@ export class TownMediator {
         : null,
       garrison: slotsOf(content, castle.garrison),
       heroArmy: visiting ? slotsOf(content, visiting.army) : null,
-      hire: hero
-        ? null
-        : { price: content.rules.heroHireCost, enabled: purse.gold >= content.rules.heroHireCost },
+      tavern: {
+        price: content.rules.heroHireCost,
+        count: `${count} of ${content.rules.maxHeroes} heroes`,
+        blocker:
+          blocker === "limit"
+            ? `You already lead ${count} heroes, the most allowed.`
+            : blocker === "gold"
+              ? `A hero costs ${content.rules.heroHireCost.toLocaleString("en-US")} gold.`
+              : blocker === "crowded"
+                ? "No room around the castle: move a hero out first."
+                : null,
+        heroes: tavernHeroes(content, state, castle).map((d) => ({
+          id: d.id,
+          name: d.name,
+          title: `${d.title} · ${content.factions[d.faction]?.name ?? ""}`,
+          portrait: portraitOf(content, d.id),
+          specialty: d.specialty ? `${d.specialty.name}: ${d.specialty.description}` : null,
+        })),
+      },
       canTakeGarrison: !!visiting && castle.garrison.some(Boolean),
       canLeaveArmy: !!visiting && visiting.army.some(Boolean),
       interactive: session.isLocal(state, owner) && session.isMyTurn(state),

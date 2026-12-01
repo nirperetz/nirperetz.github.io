@@ -30,6 +30,7 @@ import type {
   StrikeResult,
 } from "../../model/battle/state";
 import { addTroops } from "../../model/rules/armies";
+import { skillBonus } from "../../model/rules/heroes";
 import { castles } from "../../model/rules/world";
 import type { Army, PlayerId } from "../../model/state";
 import type { BattleFx } from "../../services/net/messages";
@@ -114,27 +115,25 @@ export async function fight(
   return result;
 }
 
-/** Charnel pit: a winning hero raises tier-1 troops from the slain. */
+/**
+ * Necromancy: a winning hero raises some of the slain foes as skeletons. The share is the hero's
+ * necromancy (skills and specialty) plus the best charnel pit among their towns.
+ */
 function raiseDead(ctx: Context, winner: Combatant, slain: number, summary: BattleSummary): void {
   const { content, game } = ctx;
   if (!winner.hero || winner.owner === null || summary.outcome.retreated !== null) return;
-  const owned = castles(game.state, winner.owner);
-  const raising = owned.flatMap((c) =>
-    content.buildings
-      .filter((b) => b.raiseDead && c.built[b.id])
-      .map((b) => ({ c, pct: b.raiseDead })),
+  const pits = castles(game.state, winner.owner).flatMap((c) =>
+    content.buildings.filter((b) => b.raiseDead && c.built[b.id]).map((b) => b.raiseDead),
   );
-  const best = raising.sort((a, b) => b.pct - a.pct)[0];
-  if (!best) return;
-  const raised = Math.floor((slain * best.pct) / 100);
-  const unitId = content.factions[best.c.faction]?.units[0];
-  const unit = unitId ? content.units[unitId] : undefined;
+  const pct = Math.max(0, ...pits) + skillBonus(content, winner.hero, "necromancy");
+  const unit = content.units[content.rules.necromancyUnit];
+  const raised = Math.floor((slain * pct) / 100);
   if (!unit || raised <= 0) return;
   const army = summary.outcome.winner === 0 ? summary.survivors[0] : summary.survivors[1];
   if (!addTroops(army, unit.id, raised)) return;
   game.log(`${winner.hero.name} raises ${raised} ${lower(unit.name)} from the fallen.`);
   if (ctx.session.isLocal(game.state, winner.owner))
-    ctx.ui.toast(`${raised} ${lower(unit.name)} rise to join you`);
+    ctx.ui.toast(`Necromancy: ${raised} ${lower(unit.name)} rise to join you`);
 }
 
 async function runBattle(

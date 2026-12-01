@@ -23,7 +23,15 @@ import { advanceDay, dailyIncome } from "../src/model/rules/economy";
 import { isSeen } from "../src/model/rules/fog";
 import { heroSpellStrength, skillBonus, unitSpecialty } from "../src/model/rules/heroes";
 import { findPaths, routeTo, stepCost } from "../src/model/rules/pathfinding";
-import { castles, tileIndex } from "../src/model/rules/world";
+import { hire, hireBlocker, tavernHeroes } from "../src/model/rules/tavern";
+import {
+  activeHero,
+  castles,
+  guardianOf,
+  heroesOf,
+  removeHero,
+  tileIndex,
+} from "../src/model/rules/world";
 
 let content: Content;
 
@@ -51,7 +59,7 @@ describe("map generation", () => {
   it("always connects the two castles", () => {
     for (const seed of [1, 7, 99, 2026]) {
       const state = createGame(content, "ai", defaultSetup(content), seed);
-      const hero = state.heroes[0];
+      const hero = activeHero(state, 0);
       const enemy = castles(state, 1)[0];
       if (!hero || !enemy) throw new Error("missing start");
       const route = routeTo(findPaths(content, state, hero), tileIndex(state, enemy.x, enemy.y));
@@ -64,7 +72,7 @@ describe("a new game", () => {
   it("places both heroes in their castles and reveals around them", () => {
     const state = createGame(content, "hotseat", defaultSetup(content));
     for (const player of [0, 1] as const) {
-      const hero = state.heroes[player];
+      const hero = activeHero(state, player);
       const castle = castles(state, player)[0];
       expect(hero && castle && hero.x === castle.x && hero.y === castle.y).toBe(true);
       expect(isSeen(state, player, castle?.x ?? -1, castle?.y ?? -1)).toBe(true);
@@ -384,5 +392,105 @@ describe("hero specialties", () => {
       Math.round(heroSpellStrength(plain, hero, "arrow") * 1.5),
     );
     expect(heroSpellStrength(copy, hero, "bolt")).toBe(heroSpellStrength(plain, hero, "bolt"));
+  });
+});
+
+describe("several heroes", () => {
+  const newGame = () => createGame(content, "ai", defaultSetup(content), 7);
+
+  it("hires heroes from the tavern up to the limit, each selected as they arrive", () => {
+    const state = newGame();
+    const castle = castles(state, 0)[0];
+    if (!castle) throw new Error("no castle");
+    state.resources[0].gold = 1_000_000;
+    const first = activeHero(state, 0);
+    const offer = tavernHeroes(content, state, castle);
+    expect(offer.length).toBeGreaterThan(0);
+    expect(offer.some((h) => state.heroes.some((x) => x.id === h.id))).toBe(false);
+    const hired = hire(content, state, 0, castle, offer[0]?.id ?? "");
+    expect(hired).not.toBeNull();
+    expect(activeHero(state, 0)).toBe(hired);
+    // The castle was taken by the first hero, so the new one waits beside it.
+    expect(hired && Math.max(Math.abs(hired.x - castle.x), Math.abs(hired.y - castle.y))).toBe(1);
+    while (heroesOf(state, 0).length < content.rules.maxHeroes) {
+      const next = tavernHeroes(content, state, castle)[0];
+      if (!next || !hire(content, state, 0, castle, next.id)) break;
+    }
+    expect(heroesOf(state, 0)).toHaveLength(content.rules.maxHeroes);
+    expect(hireBlocker(content, state, 0, castle)).toBe("limit");
+    expect(first && state.heroes.includes(first)).toBe(true);
+  });
+
+  it("will not hire without the gold", () => {
+    const state = newGame();
+    const castle = castles(state, 0)[0];
+    if (!castle) throw new Error("no castle");
+    state.resources[0].gold = content.rules.heroHireCost - 1;
+    expect(hireBlocker(content, state, 0, castle)).toBe("gold");
+    expect(
+      hire(content, state, 0, castle, tavernHeroes(content, state, castle)[0]?.id ?? ""),
+    ).toBeNull();
+  });
+
+  it("moves the selection on when the selected hero falls", () => {
+    const state = newGame();
+    const castle = castles(state, 0)[0];
+    if (!castle) throw new Error("no castle");
+    state.resources[0].gold = 1_000_000;
+    const first = activeHero(state, 0);
+    const second = hire(
+      content,
+      state,
+      0,
+      castle,
+      tavernHeroes(content, state, castle)[0]?.id ?? "",
+    );
+    if (!first || !second) throw new Error("no heroes");
+    expect(activeHero(state, 0)).toBe(second);
+    removeHero(state, second);
+    expect(activeHero(state, 0)).toBe(first);
+    removeHero(state, first);
+    expect(activeHero(state, 0)).toBeNull();
+  });
+});
+
+describe("guards", () => {
+  it("know which monster watches a tile, and routes go around them when they can", () => {
+    const state = createGame(content, "ai", defaultSetup(content), 11);
+    const hero = activeHero(state, 0);
+    if (!hero) throw new Error("no hero");
+    state.objects = state.objects.filter((o) => o.kind === "castle");
+    // An open field: a camp two tiles east of the hero, the goal four tiles east.
+    for (let x = hero.x - 3; x <= hero.x + 6; x++)
+      for (let y = hero.y - 3; y <= hero.y + 3; y++)
+        if (x >= 0 && y >= 0 && x < state.width && y < state.height)
+          state.terrain[tileIndex(state, x, y)] = content.terrain.findIndex(
+            (t) => t.id === "grass",
+          );
+    state.objects = state.objects.filter(
+      (o) => Math.abs(o.x - hero.x) > 7 || Math.abs(o.y - hero.y) > 4,
+    );
+    state.objects.push({ kind: "monster", x: hero.x + 2, y: hero.y, unit: "goblin", count: 5 });
+    expect(guardianOf(state, hero.x + 1, hero.y)?.unit).toBe("goblin");
+    expect(guardianOf(state, hero.x + 2, hero.y)).toBeUndefined();
+    const route = routeTo(findPaths(content, state, hero), tileIndex(state, hero.x + 4, hero.y));
+    expect(route.length).toBeGreaterThan(0);
+    for (const i of route) {
+      const { x, y } = { x: i % state.width, y: Math.floor(i / state.width) };
+      expect(guardianOf(state, x, y)).toBeUndefined();
+    }
+  });
+});
+
+describe("necromancy", () => {
+  it("comes from the skill and from a necromancer's specialty", () => {
+    const state = createGame(content, "ai", defaultSetup(content), 3);
+    const hero = activeHero(state, 0);
+    if (!hero) throw new Error("no hero");
+    const base = skillBonus(content, hero, "necromancy");
+    hero.skills.push("necromancy");
+    expect(skillBonus(content, hero, "necromancy")).toBe(base + 10);
+    const malachar = { ...hero, id: "malachar", skills: [] };
+    expect(skillBonus(content, malachar, "necromancy")).toBe(10);
   });
 });

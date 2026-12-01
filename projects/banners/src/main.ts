@@ -11,6 +11,7 @@ import { HeroMediator } from "./mediators/hero-mediator";
 import { HudMediator } from "./mediators/hud-mediator";
 import { LobbyMediator } from "./mediators/lobby-mediator";
 import { MapMediator } from "./mediators/map-mediator";
+import { crestOf, portraitOf } from "./mediators/present";
 import { SkillsMediator } from "./mediators/skills-mediator";
 import { TownMediator } from "./mediators/town-mediator";
 import { UiAdapter } from "./mediators/ui-adapter";
@@ -30,11 +31,13 @@ import { TooltipView } from "./view/hud/tooltip-view";
 import { TopBarView } from "./view/hud/top-bar-view";
 import { MapView } from "./view/map/map-view";
 import { BannerLayer, DialogLayer, ToastLayer } from "./view/screens/dialog-layer";
+import { EndingView } from "./view/screens/ending-view";
 import { HeroScreenView } from "./view/screens/hero-screen-view";
 import { LobbyView } from "./view/screens/lobby-view";
 import { SkillTreeView } from "./view/screens/skill-tree-view";
 import { TownView } from "./view/screens/town-view";
 import { SpriteDrawer } from "./view/sprites";
+import { playerColor } from "./view/theme";
 
 /**
  * Composition root: builds the models, services, views and mediators, maps intents to
@@ -117,7 +120,22 @@ async function boot(): Promise<void> {
     app.dataset.screen = "game";
     mapMediator.setEnabled(true);
   };
+  const endingView = new EndingView();
   ui.attach({
+    ending: (e) =>
+      endingView.show(screens, {
+        victory: e.victory,
+        title: e.title,
+        subtitle: e.subtitle,
+        quip: e.quip,
+        color: playerColor(e.player),
+        crest: crestOf(content, game.maybeState?.setup[e.player].faction ?? ""),
+        heroes: e.heroes.map((id) => ({
+          name: content.heroes[id]?.name ?? id,
+          portrait: portraitOf(content, id),
+        })),
+        stats: e.stats,
+      }),
     town,
     hero,
     skills,

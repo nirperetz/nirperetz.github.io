@@ -5,7 +5,7 @@ import { h } from "../core/dom";
 import { Signal } from "../core/signal";
 import { dailyIncome } from "../model/rules/economy";
 import { heroStat, maxMana, maxMovement, xpForLevel } from "../model/rules/heroes";
-import { castles, dayOfWeek, weekOf } from "../model/rules/world";
+import { activeHero, castles, dayOfWeek, heroesOf, weekOf } from "../model/rules/world";
 import { unitAbilities, unitStats } from "../view/format";
 import type { ChronicleView } from "../view/hud/chronicle-view";
 import type { DockView } from "../view/hud/dock-view";
@@ -55,6 +55,7 @@ export class HudMediator {
     });
     views.heroPanel.slotClicked.add((slot) => void this.inspectStack(slot));
     views.heroPanel.openDetails.add(() => this.openHero.dispatch());
+    views.heroPanel.selectHero.add((id) => void ctx.bus.dispatch("hero/select", { hero: id }));
     views.topBar.menu.add(() => void this.#menu());
     views.topBar.help.add(() => void this.showHelp());
     document.addEventListener("keydown", (e) => this.#key(e));
@@ -67,6 +68,7 @@ export class HudMediator {
     if (key === "e") void this.#ctx.bus.dispatch("turn/end");
     else if (key === "t") this.openTown();
     else if (key === "h") this.openHero.dispatch();
+    else if (key === "n") this.#nextHero();
     else if (key === " ") {
       this.centerHero();
       e.preventDefault();
@@ -75,14 +77,26 @@ export class HudMediator {
 
   #hero() {
     const state = this.#ctx.game.maybeState;
-    return state ? state.heroes[this.#ctx.session.viewer(state)] : null;
+    return state ? activeHero(state, this.#ctx.session.viewer(state)) : null;
+  }
+
+  /** Selects the viewer's next hero, preferring ones that can still move today. */
+  #nextHero(): void {
+    const state = this.#ctx.game.maybeState;
+    if (!state) return;
+    const mine = heroesOf(state, this.#ctx.session.viewer(state));
+    const current = this.#hero();
+    const start = current ? mine.indexOf(current) : -1;
+    const order = mine.map((_, i) => mine[(start + 1 + i) % mine.length]).filter((h) => !!h);
+    const next = order.find((h) => h.movement > 0) ?? order[0];
+    if (next && next !== current) void this.#ctx.bus.dispatch("hero/select", { hero: next.id });
   }
 
   openTown(): void {
     const state = this.#ctx.game.maybeState;
     if (!state) return;
     const viewer = this.#ctx.session.viewer(state);
-    const hero = state.heroes[viewer];
+    const hero = activeHero(state, viewer);
     const own = castles(state, viewer);
     const castle = own.find((c) => hero && c.x === hero.x && c.y === hero.y) ?? own[0];
     if (castle) this.#ctx.ui.openTown(castle);
@@ -181,7 +195,7 @@ export class HudMediator {
       connection: state.mode === "online" ? NET_LABEL[session.netStatus] : null,
     });
 
-    const hero = state.heroes[viewer];
+    const hero = activeHero(state, viewer);
     if (!hero)
       this.#v.heroPanel.render({ fallen: true, canHire: castles(state, viewer).length > 0 });
     else {
@@ -217,6 +231,13 @@ export class HudMediator {
         mana: { value: hero.mana, max: maxMana(content, hero) },
         xp: { value: hero.xp - floor, max: next - floor, total: hero.xp, next },
         army: slotsOf(content, hero.army),
+        roster: heroesOf(state, viewer).map((h) => ({
+          id: h.id,
+          name: h.name,
+          portrait: portraitOf(content, h.id),
+          selected: h === hero,
+          tired: h.movement <= 0,
+        })),
         spells: hero.spells.flatMap((id) => {
           const s = content.spells[id];
           return s ? [{ icon: s.icon, name: s.name, detail: `${s.manaCost} mana` }] : [];

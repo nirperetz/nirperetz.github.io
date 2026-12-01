@@ -1,6 +1,7 @@
 import type { Content } from "../../content/types";
 import { Signal } from "../../core/signal";
 import { isSeen } from "../../model/rules/fog";
+import { activeHero } from "../../model/rules/world";
 import type { GameState, Hero, MapObject, PlayerId } from "../../model/state";
 import { context2d, disc, makeCanvas } from "../art/ink";
 import { bakeObject, OBJECT_CELL } from "../art/map-objects";
@@ -445,6 +446,12 @@ export class MapView {
     const ts = this.#tileSize;
     const [cr, cg, cb] = hexToRgb(playerColor(hero.owner));
     r.rect(hero.x * ts + 6, hero.y * ts + ts * 0.86, ts - 12, 3, [cr, cg, cb, 0.85]);
+    // The hero the viewer will move gets a gold marker that pulses.
+    const state = this.#scene?.state;
+    if (state && hero.owner === this.#scene?.viewer && activeHero(state, hero.owner) === hero) {
+      const pulse = 0.55 + 0.35 * Math.sin(performance.now() / 260);
+      r.rect(hero.x * ts + 3, hero.y * ts + ts * 0.86 + 3, ts - 6, 2, [0.95, 0.8, 0.45, pulse]);
+    }
   }
 
   #drawRoute(r: Renderer, scene: MapScene): void {

@@ -26,8 +26,9 @@ function revealAround(
 
 /** Reveals what the player's hero, castles and mines can see. */
 export function reveal(content: Content, state: GameState, player: PlayerId): void {
-  const hero = state.heroes[player];
-  if (hero) revealAround(state, player, hero.x, hero.y, sightRadius(content, hero));
+  for (const hero of state.heroes)
+    if (hero.owner === player)
+      revealAround(state, player, hero.x, hero.y, sightRadius(content, hero));
   for (const o of state.objects) {
     if (o.kind !== "castle" && o.kind !== "mine") continue;
     if (o.owner !== player) continue;

@@ -12,6 +12,7 @@ import {
   unitSpecialty,
   xpForLevel,
 } from "../model/rules/heroes";
+import { activeHero } from "../model/rules/world";
 import type { Hero } from "../model/state";
 import { skillEffectText, unitAbilities, unitStats } from "../view/format";
 import type { HeroScreenProps, HeroScreenView } from "../view/screens/hero-screen-view";
@@ -87,7 +88,7 @@ export class HeroMediator {
 
   #hero(): Hero | null {
     const state = this.#ctx.game.maybeState;
-    return state ? state.heroes[this.#ctx.session.viewer(state)] : null;
+    return state ? activeHero(state, this.#ctx.session.viewer(state)) : null;
   }
 
   #render(): void {
@@ -136,6 +137,7 @@ export class HeroMediator {
 
     const regen = content.rules.manaRegenPerDay + skillBonus(content, hero, "manaRegen");
     const income = skillBonus(content, hero, "income");
+    const necromancy = skillBonus(content, hero, "necromancy");
     const moveBonus = maxMovement(content, hero) - content.rules.movementPerDay;
     const facts = [
       { label: "Sight", value: `${sightRadius(content, hero)} tiles around the hero` },
@@ -145,6 +147,9 @@ export class HeroMediator {
       },
       { label: "Spell points", value: `${maxMana(content, hero)} at most, ${signed(regen)} a day` },
       ...(income ? [{ label: "Gold", value: `${signed(income)} a day for the kingdom` }] : []),
+      ...(necromancy
+        ? [{ label: "Necromancy", value: `Raises ${necromancy}% of slain foes as skeletons` }]
+        : []),
       {
         label: "Experience",
         value: `${formatNumber(Math.max(0, next - hero.xp))} more to reach level ${hero.level + 1}`,
