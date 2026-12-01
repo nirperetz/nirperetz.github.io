@@ -4,17 +4,28 @@ import {
   artifactBonus,
   heroSpellStrength,
   heroStat,
+  MASTERY_NAMES,
   maxMana,
   maxMovement,
+  maxSpellCircle,
   sightRadius,
   skillBonus,
+  skillRank,
   skillTreeOf,
+  spellCost,
+  spellMastery,
   unitSpecialty,
   xpForLevel,
 } from "../model/rules/heroes";
 import { activeHero } from "../model/rules/world";
 import type { Hero } from "../model/state";
-import { skillEffectText, unitAbilities, unitStats } from "../view/format";
+import {
+  circleName,
+  skillEffectText,
+  spellEffectText,
+  unitAbilities,
+  unitStats,
+} from "../view/format";
 import type { HeroScreenProps, HeroScreenView } from "../view/screens/hero-screen-view";
 import { playerColor } from "../view/theme";
 import { formatNumber } from "../view/ui/components";
@@ -151,6 +162,10 @@ export class HeroMediator {
         ? [{ label: "Necromancy", value: `Raises ${necromancy}% of slain foes as skeletons` }]
         : []),
       {
+        label: "Magic",
+        value: `${MASTERY_NAMES[spellMastery(content, hero) - 1]} mastery · learns spells up to ${circleName(maxSpellCircle(content, hero))}`,
+      },
+      {
         label: "Experience",
         value: `${formatNumber(Math.max(0, next - hero.xp))} more to reach level ${hero.level + 1}`,
       },
@@ -183,20 +198,24 @@ export class HeroMediator {
     });
     const present = army.filter((s) => s !== null);
 
-    const spells = hero.spells.flatMap((id) => {
-      const s = content.spells[id];
-      if (!s) return [];
-      const amount = heroSpellStrength(content, hero, id);
-      const effect =
-        s.effect === "damage"
-          ? `${amount} damage to one enemy stack`
-          : s.effect === "heal"
-            ? `Heals ${amount} health of the top creature in a friendly stack`
-            : `${signed(amount)} speed for a friendly stack this battle`;
-      return [
-        { icon: s.icon, name: s.name, cost: s.manaCost, effect, castable: hero.mana >= s.manaCost },
-      ];
-    });
+    const mastery = MASTERY_NAMES[spellMastery(content, hero) - 1] ?? "Basic";
+    const spells = hero.spells
+      .flatMap((id) => {
+        const s = content.spells[id];
+        if (!s) return [];
+        const cost = spellCost(content, hero, id);
+        return [
+          {
+            icon: s.icon,
+            name: `${s.name} · ${circleName(s.level)}`,
+            cost,
+            effect: `${mastery}: ${spellEffectText(s, heroSpellStrength(content, hero, id))}`,
+            castable: hero.mana >= cost,
+            level: s.level,
+          },
+        ];
+      })
+      .sort((a, b) => a.level - b.level);
 
     const artifacts = hero.artifacts.flatMap((id) => {
       const a = content.artifacts[id];
@@ -207,11 +226,25 @@ export class HeroMediator {
       return [{ icon: a.icon, name: a.name, detail }];
     });
 
-    const skills = hero.skills.flatMap((id) => {
+    const skills = [...new Set(hero.skills)].flatMap((id) => {
       const n = tree.nodes[id];
-      return n
-        ? [{ icon: n.icon, name: n.name, effect: skillEffectText(content, n), branch: n.branch }]
-        : [];
+      if (!n) return [];
+      const rank = skillRank(hero, id);
+      const roman = ["I", "II", "III", "IV", "V"][rank - 1] ?? String(rank);
+      const total = {
+        ...n,
+        effects: Object.fromEntries(
+          Object.entries(n.effects).map(([k, v]) => [k, (v ?? 0) * rank]),
+        ),
+      };
+      return [
+        {
+          icon: n.icon,
+          name: n.ranks > 1 ? `${n.name} ${roman}` : n.name,
+          effect: skillEffectText(content, total),
+          branch: n.hidden ? "Secret" : n.branch,
+        },
+      ];
     });
 
     return {

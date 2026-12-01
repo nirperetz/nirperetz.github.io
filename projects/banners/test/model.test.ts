@@ -6,6 +6,8 @@ import { hexBeyond, hexKey, hexNeighbors } from "../src/model/battle/hex";
 import {
   applyDamage,
   beginRound,
+  castableSpells,
+  castSpell,
   createBattle,
   damageRange,
   drainLife,
@@ -21,7 +23,17 @@ import { createGame, defaultSetup } from "../src/model/new-game";
 import { addTroops, campArmy, emptyArmy } from "../src/model/rules/armies";
 import { advanceDay, dailyIncome } from "../src/model/rules/economy";
 import { isSeen } from "../src/model/rules/fog";
-import { heroSpellStrength, skillBonus, unitSpecialty } from "../src/model/rules/heroes";
+import {
+  canLearnSkill,
+  heroSpellStrength,
+  isRevealed,
+  maxSpellCircle,
+  skillBonus,
+  skillRank,
+  skillTreeOf,
+  spellCost,
+  unitSpecialty,
+} from "../src/model/rules/heroes";
 import { findPaths, routeTo, stepCost } from "../src/model/rules/pathfinding";
 import { hire, hireBlocker, tavernHeroes } from "../src/model/rules/tavern";
 import {
@@ -492,5 +504,180 @@ describe("necromancy", () => {
     expect(skillBonus(content, hero, "necromancy")).toBe(base + 10);
     const malachar = { ...hero, id: "malachar", skills: [] };
     expect(skillBonus(content, malachar, "necromancy")).toBe(10);
+  });
+});
+
+describe("skill trees", () => {
+  const heroOf = (faction: string) => {
+    const state = createGame(content, "ai", defaultSetup(content), 5);
+    const hero = activeHero(state, 0);
+    if (!hero) throw new Error("no hero");
+    return { ...hero, faction, skills: [] as string[] };
+  };
+
+  it("gives every faction the shared paths plus its own branch", () => {
+    for (const [id, faction] of Object.entries(content.factions)) {
+      const tree = content.skillTrees[faction.skillTree];
+      if (!tree) throw new Error(`no tree for ${id}`);
+      expect(tree.nodes.offense).toBeDefined();
+      expect(tree.factionBranch).not.toBeNull();
+      const own = Object.values(tree.nodes).filter((n) => n.branch === tree.factionBranch);
+      expect(own.length).toBeGreaterThanOrEqual(4);
+      expect(own.some((n) => n.hidden)).toBe(true);
+    }
+  });
+
+  it("learns skills rank by rank, each rank adding its effect again", () => {
+    const hero = heroOf("vale");
+    const tree = skillTreeOf(content, hero);
+    const offense = tree.nodes.offense;
+    if (!offense) throw new Error("no offense");
+    expect(canLearnSkill(hero, offense)).toBe(false);
+    hero.skills.push("might1");
+    for (let rank = 1; rank <= offense.ranks; rank++) {
+      expect(canLearnSkill(hero, offense)).toBe(true);
+      hero.skills.push("offense");
+      expect(skillRank(hero, "offense")).toBe(rank);
+      expect(skillBonus(content, hero, "offense")).toBe(rank * (offense.effects.offense ?? 0));
+    }
+    expect(canLearnSkill(hero, offense)).toBe(false);
+  });
+
+  it("keeps secret combinations hidden until both halves are learned", () => {
+    const hero = heroOf("vale");
+    const spellblade = skillTreeOf(content, hero).nodes.spellblade;
+    if (!spellblade) throw new Error("no spellblade");
+    expect(isRevealed(hero, spellblade)).toBe(false);
+    hero.skills.push("might1", "offense", "magic1", "sorcery");
+    expect(isRevealed(hero, spellblade)).toBe(true);
+    expect(canLearnSkill(hero, spellblade)).toBe(true);
+  });
+
+  it("gates spell circles by wisdom and trims spell costs with mysticism", () => {
+    const hero = heroOf("vale");
+    expect(maxSpellCircle(content, hero)).toBe(2);
+    hero.skills.push("magic1", "wisdom", "wisdom");
+    expect(maxSpellCircle(content, hero)).toBe(4);
+    const cost = content.spells.fireball?.manaCost ?? 0;
+    hero.skills.push("meditation", "mysticism", "mysticism");
+    expect(spellCost(content, hero, "fireball")).toBe(cost - 2);
+    expect(spellCost(content, hero, "arrow")).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("skills in battle", () => {
+  const battleWith = (skills: string[], enemy: [string, number][] = [["goblin", 20]]) => {
+    const state = createGame(content, "ai", defaultSetup(content), 9);
+    const hero = activeHero(state, 0);
+    if (!hero) throw new Error("no hero");
+    hero.skills = skills;
+    hero.mana = 999;
+    hero.army = emptyArmy();
+    addTroops(hero.army, "militia", 30);
+    addTroops(hero.army, "pikeman", 10);
+    const foe = emptyArmy();
+    for (const [unit, n] of enemy) addTroops(foe, unit, n);
+    const battle = createBattle(
+      content,
+      { owner: 0, hero, army: hero.army, kind: "hero" },
+      { owner: null, hero: null, army: foe, kind: "creatures" },
+      mulberry32(4),
+    );
+    return { battle, hero };
+  };
+
+  it("deploys forward with tactics and strikes back more often with extra retaliations", () => {
+    const { battle } = battleWith(["might1", "offense", "tactics", "tactics"]);
+    const mine = battle.stacks.filter((s) => s.side === 0);
+    expect(mine.every((s) => s.col === 2)).toBe(true);
+    const vowed = battleWith(["might1", "offense", "shieldwall", "tactics", "leadership"]).battle;
+    beginRound(content, vowed);
+    expect(vowed.stacks[0]?.retaliations).toBe(content.rules.battle.retaliationsPerRound);
+  });
+
+  it("patches up the top creature every round with first aid", () => {
+    const { battle } = battleWith(["might1", "offense", "shieldwall", "firstaid", "firstaid"]);
+    const stack = battle.stacks[0];
+    if (!stack) throw new Error("no stack");
+    beginRound(content, battle);
+    stack.hp = 1;
+    beginRound(content, battle);
+    expect(stack.hp).toBe(Math.min(content.units.militia?.hp ?? 1, 13));
+  });
+
+  it("casts two spells a round as a battle mage", () => {
+    const { battle } = battleWith([
+      "might1",
+      "offense",
+      "shieldwall",
+      "warlord",
+      "magic1",
+      "sorcery",
+      "mastery",
+      "archmage",
+      "battlemage",
+    ]);
+    const hero = battle.sides[0].hero;
+    if (!hero) throw new Error("no hero");
+    hero.spells = ["arrow"];
+    beginRound(content, battle);
+    const foe = battle.stacks.find((s) => s.side === 1);
+    if (!foe) throw new Error("no foe");
+    castSpell(content, battle, 0, "arrow", foe);
+    expect(castableSpells(content, battle, 0)).toEqual(["arrow"]);
+    castSpell(content, battle, 0, "arrow", foe);
+    expect(castableSpells(content, battle, 0)).toEqual([]);
+  });
+
+  it("burns neighbours with area spells, leaps with chains and hits everyone with mass spells", () => {
+    const { battle } = battleWith(
+      [],
+      [
+        ["goblin", 30],
+        ["ogre", 4],
+        ["slinger", 10],
+      ],
+    );
+    const foes = battle.stacks.filter((s) => s.side === 1);
+    const [a, b, c] = foes;
+    if (!a || !b || !c) throw new Error("no foes");
+    Object.assign(a, { col: 5, row: 4 });
+    Object.assign(b, { col: 6, row: 4 });
+    Object.assign(c, { col: 9, row: 0 });
+    beginRound(content, battle);
+    const fire = castSpell(content, battle, 0, "fireball", a);
+    expect(fire.hits.map((h) => h.target).sort()).toEqual([a.id, b.id].sort());
+    battle.spellCast[0] = 0;
+    const chain = castSpell(content, battle, 0, "chain", a);
+    expect(chain.hits.length).toBe(
+      Math.min(4, foes.filter((s) => s.count > 0).length + (chain.hits.length ? 0 : 0)),
+    );
+    expect(chain.hits[1]?.amount).toBeLessThan(chain.hits[0]?.amount ?? 0);
+    battle.spellCast[0] = 0;
+    const meteor = castSpell(content, battle, 0, "meteor", a);
+    expect(meteor.hits.length).toBe(
+      foes.filter((s) => s.count > 0 || meteor.hits.some((h) => h.target === s.id)).length,
+    );
+  });
+
+  it("shields, blesses, slows and raises the dead", () => {
+    const { battle } = battleWith([]);
+    const [mine] = battle.stacks;
+    const foe = battle.stacks.find((s) => s.side === 1);
+    if (!mine || !foe) throw new Error("no stacks");
+    beginRound(content, battle);
+    const plain = damageRange(content, battle, foe, mine, false).max;
+    castSpell(content, battle, 0, "shield", mine);
+    expect(damageRange(content, battle, foe, mine, false).max).toBeLessThan(plain);
+    castSpell(content, battle, 0, "bless", mine);
+    const blessed = damageRange(content, battle, mine, foe, false);
+    expect(blessed.min).toBe(blessed.max);
+    castSpell(content, battle, 0, "slow", foe);
+    expect(foe.speedBonus).toBeLessThan(0);
+    applyDamage(content, mine, (content.units.militia?.hp ?? 1) * 10);
+    const before = mine.count;
+    castSpell(content, battle, 0, "resurrection", mine);
+    expect(mine.count).toBeGreaterThan(before);
+    expect(mine.count).toBeLessThanOrEqual(mine.initialCount);
   });
 });

@@ -19,7 +19,10 @@ function threatValue(content: Content, stack: BattleStack): number {
 const enemiesOf = (state: BattleState, side: Side) =>
   liveStacks(state).filter((s) => s.side !== side);
 
-/** A damage spell on the most dangerous enemy, if the hero has one (80% of the time). */
+/**
+ * The hero's spell this round (80% of the time): the castable spell that does the most good,
+ * weighing damage, healing and raising the dead, buffs on our best stack and curses on theirs.
+ */
 export function chooseSpell(
   content: Content,
   state: BattleState,
@@ -27,13 +30,73 @@ export function chooseSpell(
   rng: Random,
 ): BattleAction | null {
   if (rng() >= 0.8) return null;
-  const spells = castableSpells(content, state, side)
-    .filter((id) => content.spells[id]?.effect === "damage")
-    .sort((a, b) => spellAmount(content, state, side, b) - spellAmount(content, state, side, a));
-  const target = enemiesOf(state, side).sort(
+  const enemies = enemiesOf(state, side).sort(
     (a, b) => threatValue(content, b) - threatValue(content, a),
-  )[0];
-  return spells[0] && target ? { type: "cast", spell: spells[0], target: target.id } : null;
+  );
+  const friends = liveStacks(state)
+    .filter((s) => s.side === side)
+    .sort((a, b) => threatValue(content, b) - threatValue(content, a));
+  const foe = enemies[0];
+  const best = friends[0];
+  if (!foe) return null;
+  let choice: { spell: string; target: number; value: number } | null = null;
+  const offer = (spell: string, target: BattleStack | undefined, value: number) => {
+    if (target && value > 0 && (!choice || value > choice.value))
+      choice = { spell, target: target.id, value };
+  };
+  for (const id of castableSpells(content, state, side)) {
+    const spell = content.spells[id];
+    if (!spell) continue;
+    const amount = spellAmount(content, state, side, id);
+    const mass = spell.target === "allEnemies" || spell.target === "allAllies";
+    switch (spell.effect) {
+      case "damage": {
+        const reach = mass ? enemies.length : spell.area ? 1.6 : 1 + spell.chain * 0.5;
+        offer(id, foe, amount * reach);
+        break;
+      }
+      case "heal":
+      case "resurrect": {
+        const hurt = friends
+          .map((s) => {
+            const hp = unitOf(content, s).hp;
+            const missing =
+              spell.effect === "heal" ? hp - s.hp : (s.initialCount - s.count) * hp + (hp - s.hp);
+            return { s, missing };
+          })
+          .sort((a, b) => b.missing - a.missing)[0];
+        if (hurt) offer(id, hurt.s, Math.min(amount, hurt.missing) * 1.2);
+        break;
+      }
+      case "slow":
+      case "weakness": {
+        const target = enemies.find((s) =>
+          spell.effect === "slow" ? s.speedBonus >= 0 : s.attackBonus >= 0,
+        );
+        if (target)
+          offer(id, target, threatValue(content, target) * 0.12 * (mass ? enemies.length : 1));
+        break;
+      }
+      default: {
+        const fresh = friends.find((s) =>
+          spell.effect === "bless"
+            ? !s.blessed
+            : spell.effect === "shield"
+              ? s.shield === 0
+              : spell.effect === "speed"
+                ? s.speedBonus <= 0
+                : spell.effect === "bloodlust"
+                  ? s.attackBonus <= 0
+                  : s.defenseBonus <= 0,
+        );
+        const weight = spell.effect === "bless" ? 0.2 : 0.12;
+        if (fresh && best)
+          offer(id, fresh, threatValue(content, fresh) * weight * (mass ? friends.length : 1));
+      }
+    }
+  }
+  const picked = choice as { spell: string; target: number; value: number } | null;
+  return picked ? { type: "cast", spell: picked.spell, target: picked.target } : null;
 }
 
 export function chooseAction(

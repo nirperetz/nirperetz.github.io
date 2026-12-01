@@ -1,4 +1,4 @@
-import type { Content, SkillNode, UnitDef } from "../content/types";
+import type { Content, SkillNode, SpellDef, UnitDef } from "../content/types";
 import { armyPower, type Threat, threatLevel } from "../model/rules/armies";
 import { isSeen } from "../model/rules/fog";
 import { activeHero, guardianOf, heroAt, objectAt, terrainAt } from "../model/rules/world";
@@ -99,6 +99,37 @@ export const unitStats = (u: UnitDef): string =>
   ]
     .filter(Boolean)
     .join(" · ");
+
+export { circleName } from "../model/rules/heroes";
+
+/** What a spell does at a given strength, in a short phrase. */
+export function spellEffectText(spell: SpellDef, amount: number): string {
+  const one = spell.target === "allEnemies" || spell.target === "allAllies" ? "every" : "a";
+  const foe = spell.target === "allEnemies" ? "every enemy stack" : "an enemy stack";
+  const friend = `${one} friendly stack`;
+  switch (spell.effect) {
+    case "damage":
+      return `${amount} damage to ${foe}${spell.area ? " and every enemy beside it" : ""}${spell.chain ? `, leaping to ${spell.chain} more` : ""}`;
+    case "heal":
+      return `Heals ${amount} health of the top creature in ${friend}`;
+    case "resurrect":
+      return `Raises fallen creatures in ${friend}: ${amount} health worth`;
+    case "speed":
+      return `+${amount} speed for ${friend}`;
+    case "slow":
+      return `−${amount} speed for ${foe}`;
+    case "bloodlust":
+      return `+${amount} attack for ${friend}`;
+    case "stoneskin":
+      return `+${amount} defense for ${friend}`;
+    case "weakness":
+      return `−${amount} attack for ${foe}`;
+    case "shield":
+      return `${friend[0]?.toUpperCase()}${friend.slice(1)} takes ${amount}% less damage`;
+    case "bless":
+      return `${friend[0]?.toUpperCase()}${friend.slice(1)} always deals its highest damage`;
+  }
+}
 
 export function skillEffectText(content: Content, node: SkillNode): string {
   return Object.entries(node.effects)

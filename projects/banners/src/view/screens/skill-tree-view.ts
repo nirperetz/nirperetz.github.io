@@ -13,6 +13,14 @@ export interface SkillOption {
   description: string;
   requires: string[];
   state: "learned" | "available" | "locked";
+  rank: number;
+  ranks: number;
+  /** A secret combination the hero has not uncovered: shown as a riddle. */
+  secret: boolean;
+  /** Part of the faction's own branch. */
+  faction: boolean;
+  /** Names of the skills it needs, for the tooltip. */
+  needs: string;
 }
 
 export interface SkillTreeProps {
@@ -24,9 +32,9 @@ export interface SkillTreeProps {
 }
 
 const COLUMN = 168;
-const ROW = 132;
+const ROW = 148;
 const NODE_W = 148;
-const NODE_H = 104;
+const NODE_H = 122;
 
 /** A hero's skill tree: branches in columns, requirements as lines. */
 export class SkillTreeView {
@@ -49,17 +57,19 @@ export class SkillTreeView {
       y: 36 + n.y * ROW,
     });
     const byId = new Map(p.nodes.map((n) => [n.id, n]));
-    const branches = new Map<string, number>();
-    for (const n of p.nodes)
-      if (!branches.has(n.branch) || n.x < (branches.get(n.branch) ?? 0))
-        branches.set(n.branch, n.x);
+    // Each branch is labelled above its first node.
+    const branches = new Map<string, { x: number; y: number }>();
+    for (const n of p.nodes) {
+      const b = branches.get(n.branch);
+      branches.set(n.branch, { x: Math.min(b?.x ?? n.x, n.x), y: Math.min(b?.y ?? n.y, n.y) });
+    }
 
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "tree__links");
     svg.setAttribute("width", String(width));
     svg.setAttribute("height", String(height));
     for (const n of p.nodes)
-      for (const r of n.requires) {
+      for (const r of n.secret ? [] : n.requires) {
         const from = byId.get(r);
         if (!from) continue;
         const a = pos(from);
@@ -112,12 +122,16 @@ export class SkillTreeView {
             "div",
             { class: "tree", style: { width: `${width}px`, height: `${height}px` } },
             svg,
-            [...branches].map(([name, x]) =>
+            [...branches].map(([name, at]) =>
               h(
                 "h4",
                 {
                   class: "tree__branch eyebrow",
-                  style: { left: `${x * COLUMN}px`, width: `${COLUMN}px` },
+                  style: {
+                    left: `${at.x * COLUMN}px`,
+                    top: `${at.y * ROW + 6}px`,
+                    width: `${COLUMN}px`,
+                  },
                 },
                 name,
               ),
@@ -129,14 +143,23 @@ export class SkillTreeView {
                 "button",
                 {
                   type: "button",
-                  class: cx("skill", `skill--${n.state}`, can && "is-learnable"),
+                  class: cx(
+                    "skill",
+                    `skill--${n.state}`,
+                    can && "is-learnable",
+                    n.secret && "skill--secret",
+                    n.faction && "skill--faction",
+                    n.rank > 0 && n.rank < n.ranks && "is-partial",
+                  ),
                   style: {
                     left: `${x}px`,
                     top: `${y}px`,
                     width: `${NODE_W}px`,
                     height: `${NODE_H}px`,
                   },
-                  title: n.description,
+                  title: n.secret
+                    ? `A secret combination. ${n.description}`
+                    : `${n.description}${n.needs ? ` Needs: ${n.needs}.` : ""}`,
                   "aria-disabled": String(!can),
                   onClick: () => {
                     if (can) this.learn.dispatch(n.id);
@@ -145,6 +168,15 @@ export class SkillTreeView {
                 icon(n.icon, "", "skill__icon"),
                 h("span", { class: "skill__name" }, n.name),
                 h("span", { class: "skill__effect" }, n.effect),
+                n.ranks > 1
+                  ? h(
+                      "span",
+                      { class: "skill__ranks", "aria-label": `Rank ${n.rank} of ${n.ranks}` },
+                      Array.from({ length: n.ranks }, (_, i) =>
+                        h("span", { class: cx("skill__pip", i < n.rank && "is-on") }),
+                      ),
+                    )
+                  : null,
               );
             }),
           ),
@@ -152,7 +184,7 @@ export class SkillTreeView {
         h(
           "p",
           { class: "sheet__hint muted" },
-          "Gold skills are learned. Bright ones can be learned now. Heroes earn a skill point each level.",
+          "Gold skills are learned; dots show ranks. Bright ones can be learned now. Purple riddles are secret combinations: learn the right pair of skills to reveal them. Heroes earn two skill points each level.",
         ),
       ),
     );

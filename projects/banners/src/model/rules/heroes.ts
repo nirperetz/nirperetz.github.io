@@ -13,7 +13,7 @@ import { addTroops, emptyArmy } from "./armies";
 
 export function skillTreeOf(content: Content, hero: Hero): SkillTree {
   const id = content.factions[hero.faction]?.skillTree ?? "default";
-  return content.skillTrees[id] ?? { id, name: "Skills", nodes: {} };
+  return content.skillTrees[id] ?? { id, name: "Skills", factionBranch: null, nodes: {} };
 }
 
 /** Learned skills plus the hero's specialty. */
@@ -61,12 +61,26 @@ export const sightRadius = (content: Content, hero: Hero): number =>
 export const xpForLevel = (content: Content, level: number): number =>
   content.rules.xpPerLevel * level * (level + 1);
 
-export function canLearnSkill(hero: Hero, node: SkillNode | undefined): node is SkillNode {
-  if (!node || hero.skills.includes(node.id)) return false;
+/** How many ranks of a skill the hero has learned (each learn adds the id once more). */
+export const skillRank = (hero: Hero, id: string): number =>
+  hero.skills.reduce((n, s) => n + (s === id ? 1 : 0), 0);
+
+/** True when the skill's requirements are met (whatever its rank). */
+export function meetsRequirements(hero: Hero, node: SkillNode): boolean {
   if (node.requires.length === 0) return true;
   const has = (id: string) => hero.skills.includes(id);
   return node.requireAny ? node.requires.some(has) : node.requires.every(has);
 }
+
+/** True when the hero can learn the next rank of this skill. */
+export function canLearnSkill(hero: Hero, node: SkillNode | undefined): node is SkillNode {
+  if (!node || skillRank(hero, node.id) >= node.ranks) return false;
+  return meetsRequirements(hero, node);
+}
+
+/** A hidden combination stays a riddle until the hero meets its requirements. */
+export const isRevealed = (hero: Hero, node: SkillNode): boolean =>
+  !node.hidden || meetsRequirements(hero, node) || skillRank(hero, node.id) > 0;
 
 export function learnableSkills(content: Content, hero: Hero): SkillNode[] {
   return Object.values(skillTreeOf(content, hero).nodes).filter((n) => canLearnSkill(hero, n));
@@ -114,9 +128,30 @@ export const spellPower = (content: Content, spellId: string, power: number): nu
   return spell ? spell.base + spell.perPower * power : 0;
 };
 
+export const MASTERY_NAMES = ["Basic", "Advanced", "Expert"] as const;
+
+const CIRCLES = ["I", "II", "III", "IV", "V"] as const;
+
+/** "Circle III" for a spell's level. */
+export const circleName = (level: number): string => `Circle ${CIRCLES[level - 1] ?? level}`;
+
+/** Spell mastery 1–3 (Basic, Advanced, Expert): every spell grows stronger with it. */
+export const spellMastery = (content: Content, hero: Hero): number =>
+  Math.min(3, 1 + skillBonus(content, hero, "spellMastery"));
+
+/** The highest spell circle the hero can learn: 2, raised by wisdom, at most 5. */
+export const maxSpellCircle = (content: Content, hero: Hero): number =>
+  Math.min(5, 2 + skillBonus(content, hero, "wisdom"));
+
+/** What a spell costs this hero, after mysticism; never below 1. */
+export function spellCost(content: Content, hero: Hero, spellId: string): number {
+  const spell = content.spells[spellId];
+  return spell ? Math.max(1, spell.manaCost - skillBonus(content, hero, "mysticism")) : 0;
+}
+
 /**
- * How strong a spell is when this hero casts it: damage, health restored or speed gained,
- * with spell power, the sorcery bonus for damage and the hero's spell specialty.
+ * How strong a spell is when this hero casts it (damage, health, speed, attack, defense or
+ * % shield): spell power, mastery, the sorcery bonus for damage and the hero's specialty.
  */
 export function heroSpellStrength(content: Content, hero: Hero, spellId: string): number {
   const spell = content.spells[spellId];
@@ -126,5 +161,8 @@ export function heroSpellStrength(content: Content, hero: Hero, spellId: string)
     spell.effect === "damage" ? 1 + skillBonus(content, hero, "spellDamage") / 100 : 1;
   const special = content.heroes[hero.id]?.specialty?.spell;
   const focus = special && special.id === spellId ? 1 + special.percent / 100 : 1;
-  return Math.round(raw * sorcery * focus);
+  const mastery = 1 + (spellMastery(content, hero) - 1) * 0.5;
+  const amount = Math.round(raw * sorcery * focus * mastery);
+  // Shields are a share of damage; keep them short of total immunity.
+  return spell.effect === "shield" ? Math.min(75, amount) : amount;
 }

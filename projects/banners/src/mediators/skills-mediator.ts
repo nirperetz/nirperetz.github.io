@@ -1,6 +1,9 @@
 import type { Context } from "../controller/context";
 import { type Deferred, deferred } from "../core/async";
-import { canLearnSkill, skillTreeOf } from "../model/rules/heroes";
+import { canLearnSkill, isRevealed, skillRank, skillTreeOf } from "../model/rules/heroes";
+
+const ROMAN = ["I", "II", "III", "IV", "V"];
+
 import type { Hero } from "../model/state";
 import { skillEffectText } from "../view/format";
 import type { SkillTreeView } from "../view/screens/skill-tree-view";
@@ -60,22 +63,38 @@ export class SkillsMediator {
       tree: tree.name,
       points: hero.skillPoints,
       interactive: session.isLocal(state, hero.owner),
-      nodes: Object.values(tree.nodes).map((n) => ({
-        id: n.id,
-        name: n.name,
-        branch: n.branch,
-        x: n.x,
-        y: n.y,
-        icon: n.icon,
-        effect: skillEffectText(content, n),
-        description: n.description,
-        requires: n.requires,
-        state: hero.skills.includes(n.id)
-          ? "learned"
-          : canLearnSkill(hero, n)
-            ? "available"
-            : "locked",
-      })),
+      nodes: Object.values(tree.nodes).map((n) => {
+        const rank = skillRank(hero, n.id);
+        const secret = !isRevealed(hero, n);
+        return {
+          id: n.id,
+          name: secret
+            ? "? ? ?"
+            : `${n.name}${n.ranks > 1 && rank > 0 ? ` ${ROMAN[rank - 1] ?? rank}` : ""}`,
+          branch: n.branch,
+          x: n.x,
+          y: n.y,
+          icon: secret ? "assets/icons/skills/secret.png" : n.icon,
+          effect: secret ? n.hint : skillEffectText(content, n),
+          description: secret ? n.hint : n.description,
+          requires: n.requires,
+          state:
+            rank >= n.ranks
+              ? ("learned" as const)
+              : canLearnSkill(hero, n)
+                ? ("available" as const)
+                : rank > 0
+                  ? ("learned" as const)
+                  : ("locked" as const),
+          rank,
+          ranks: n.ranks,
+          secret,
+          faction: n.branch === tree.factionBranch,
+          needs: secret
+            ? ""
+            : n.requires.map((r) => tree.nodes[r]?.name ?? r).join(n.requireAny ? " or " : " and "),
+        };
+      }),
     });
   }
 }

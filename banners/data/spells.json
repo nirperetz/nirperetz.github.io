@@ -6,7 +6,9 @@
     "effect": "damage",
     "base": 10,
     "perPower": 10,
-    "icon": "assets/icons/spells/arrow.png"
+    "icon": "assets/icons/spells/arrow.png",
+    "level": 1,
+    "description": "A bolt of force at one enemy stack."
   },
   "cure": {
     "name": "Cure",
@@ -15,7 +17,9 @@
     "effect": "heal",
     "base": 20,
     "perPower": 20,
-    "icon": "assets/icons/spells/cure.png"
+    "icon": "assets/icons/spells/cure.png",
+    "level": 1,
+    "description": "Mends the wounds of one friendly stack."
   },
   "bolt": {
     "name": "Lightning",
@@ -24,7 +28,9 @@
     "effect": "damage",
     "base": 15,
     "perPower": 25,
-    "icon": "assets/icons/spells/bolt.png"
+    "icon": "assets/icons/spells/bolt.png",
+    "level": 2,
+    "description": "Lightning strikes one enemy stack."
   },
   "haste": {
     "name": "Haste",
@@ -33,6 +39,179 @@
     "effect": "speed",
     "base": 3,
     "perPower": 0,
-    "icon": "assets/icons/spells/haste.png"
+    "icon": "assets/icons/spells/haste.png",
+    "level": 1,
+    "description": "One friendly stack moves faster."
+  },
+  "stoneskin": {
+    "name": "Stoneskin",
+    "level": 1,
+    "manaCost": 4,
+    "target": "ally",
+    "effect": "stoneskin",
+    "base": 3,
+    "perPower": 1,
+    "description": "Skin like granite: more defense for one stack.",
+    "icon": "assets/icons/spells/stoneskin.png",
+    "color": "#7a7068",
+    "glyph": "shield"
+  },
+  "bloodlust": {
+    "name": "Bloodlust",
+    "level": 1,
+    "manaCost": 4,
+    "target": "ally",
+    "effect": "bloodlust",
+    "base": 3,
+    "perPower": 1,
+    "description": "A red rage: more attack for one stack.",
+    "icon": "assets/icons/spells/bloodlust.png",
+    "color": "#a8362c",
+    "glyph": "fist"
+  },
+  "slow": {
+    "name": "Slow",
+    "level": 2,
+    "manaCost": 5,
+    "target": "enemy",
+    "effect": "slow",
+    "base": 2,
+    "perPower": 0,
+    "description": "Drags one enemy stack down.",
+    "icon": "assets/icons/spells/slow.png",
+    "color": "#6a4a9a",
+    "glyph": "snail"
+  },
+  "weakness": {
+    "name": "Weakness",
+    "level": 2,
+    "manaCost": 5,
+    "target": "enemy",
+    "effect": "weakness",
+    "base": 3,
+    "perPower": 1,
+    "description": "Saps the strength of one enemy stack.",
+    "icon": "assets/icons/spells/weakness.png",
+    "color": "#5a5a3a",
+    "glyph": "drop"
+  },
+  "shield": {
+    "name": "Shield",
+    "level": 2,
+    "manaCost": 6,
+    "target": "ally",
+    "effect": "shield",
+    "base": 20,
+    "perPower": 3,
+    "description": "A ward that turns aside a share of every blow.",
+    "icon": "assets/icons/spells/shield.png",
+    "color": "#2f6aa8",
+    "glyph": "shield"
+  },
+  "bless": {
+    "name": "Bless",
+    "level": 2,
+    "manaCost": 6,
+    "target": "ally",
+    "effect": "bless",
+    "base": 1,
+    "perPower": 0,
+    "description": "One stack always strikes its hardest.",
+    "icon": "assets/icons/spells/bless.png",
+    "color": "#c9a23a",
+    "glyph": "sparkle"
+  },
+  "fireball": {
+    "name": "Fireball",
+    "level": 3,
+    "manaCost": 12,
+    "target": "enemy",
+    "effect": "damage",
+    "base": 15,
+    "perPower": 15,
+    "description": "Bursts on an enemy stack and everything beside it.",
+    "icon": "assets/icons/spells/fireball.png",
+    "color": "#c0502a",
+    "glyph": "flame",
+    "area": true
+  },
+  "resurrection": {
+    "name": "Resurrection",
+    "level": 3,
+    "manaCost": 14,
+    "target": "ally",
+    "effect": "resurrect",
+    "base": 40,
+    "perPower": 30,
+    "description": "Raises the fallen of one friendly stack.",
+    "icon": "assets/icons/spells/resurrection.png",
+    "color": "#3f8a3a",
+    "glyph": "rise"
+  },
+  "masshaste": {
+    "name": "Mass haste",
+    "level": 3,
+    "manaCost": 12,
+    "target": "allAllies",
+    "effect": "speed",
+    "base": 2,
+    "perPower": 0,
+    "description": "Your whole army moves faster.",
+    "icon": "assets/icons/spells/masshaste.png",
+    "color": "#8a5a32",
+    "glyph": "boot"
+  },
+  "chain": {
+    "name": "Chain lightning",
+    "level": 4,
+    "manaCost": 18,
+    "target": "enemy",
+    "effect": "damage",
+    "base": 25,
+    "perPower": 25,
+    "description": "Strikes an enemy and leaps on to three more, halving each time.",
+    "icon": "assets/icons/spells/chain.png",
+    "color": "#3a3a9a",
+    "glyph": "chain",
+    "chain": 3
+  },
+  "aegis": {
+    "name": "Aegis",
+    "level": 4,
+    "manaCost": 16,
+    "target": "allAllies",
+    "effect": "shield",
+    "base": 15,
+    "perPower": 3,
+    "description": "Shields your whole army.",
+    "icon": "assets/icons/spells/aegis.png",
+    "color": "#2a6a8a",
+    "glyph": "charge:tower"
+  },
+  "meteor": {
+    "name": "Meteor shower",
+    "level": 5,
+    "manaCost": 26,
+    "target": "allEnemies",
+    "effect": "damage",
+    "base": 30,
+    "perPower": 25,
+    "description": "Fire from the sky on every enemy stack.",
+    "icon": "assets/icons/spells/meteor.png",
+    "color": "#8a2a1a",
+    "glyph": "meteor"
+  },
+  "requiem": {
+    "name": "Requiem",
+    "level": 5,
+    "manaCost": 30,
+    "target": "allAllies",
+    "effect": "resurrect",
+    "base": 30,
+    "perPower": 20,
+    "description": "Every fallen friend rises again.",
+    "icon": "assets/icons/spells/requiem.png",
+    "color": "#4a4a6a",
+    "glyph": "charge:skull"
   }
 }

@@ -5,6 +5,7 @@ import {
   attackHexes,
   beginRound,
   canShoot,
+  castableSpells,
   castSpell,
   createBattle,
   currentStack,
@@ -27,6 +28,7 @@ import type {
   BattleSummary,
   Combatant,
   Side,
+  SpellResult,
   StrikeResult,
 } from "../../model/battle/state";
 import { addTroops } from "../../model/rules/armies";
@@ -397,20 +399,34 @@ async function performCast(run: Run, side: Side, spellId: string, targetId: numb
   const target = stackById(battle, targetId);
   const hero = battle.sides[side].hero;
   const spell = ctx.content.spells[spellId];
-  if (!target || !hero || !spell || battle.spellCast[side] || hero.mana < spell.manaCost) return;
+  if (!target || !hero || !spell) return;
+  if (!castableSpells(ctx.content, battle, side).includes(spellId)) return;
   if (!isValidSpellTarget(ctx.content, side, spellId, target)) return;
   const result = castSpell(ctx.content, battle, side, spellId, target);
-  const t = lower(unitOf(ctx.content, target).name);
-  say(
-    run,
-    spell.effect === "damage"
-      ? `${hero.name} casts ${spell.name}: ${result.amount} damage${result.killed ? `; ${result.killed} perish` : ""}.`
-      : spell.effect === "heal"
-        ? `${hero.name} casts ${spell.name} on the ${t} (+${result.amount} health).`
-        : `${hero.name} casts ${spell.name} on the ${t}.`,
-  );
+  say(run, castLine(run, hero.name, spellId, result));
   publish(run);
   await run.fx.spell(result);
+}
+
+/** The battle log line for a spell. */
+function castLine(run: Run, caster: string, spellId: string, r: SpellResult): string {
+  const { content } = run.ctx;
+  const spell = content.spells[spellId];
+  if (!spell) return "";
+  const name = (id: number) => lower(unitOf(content, run.battle.stacks[id] as BattleStack).name);
+  const many = r.hits.length > 1;
+  const who = many ? `${r.hits.length} stacks` : `the ${name(r.target)}`;
+  const amount = r.hits.reduce((n, h) => n + h.amount, 0);
+  switch (spell.effect) {
+    case "damage":
+      return `${caster} casts ${spell.name}: ${amount} damage to ${who}${r.killed ? `; ${r.killed} perish` : ""}.`;
+    case "heal":
+      return `${caster} casts ${spell.name} on ${who} (+${amount} health).`;
+    case "resurrect":
+      return `${caster} casts ${spell.name}: ${amount} ${many ? "creatures" : name(r.target)} rise again.`;
+    default:
+      return `${caster} casts ${spell.name} on ${who}.`;
+  }
 }
 
 /** Plays animations here and sends them to the other player's mirror. */

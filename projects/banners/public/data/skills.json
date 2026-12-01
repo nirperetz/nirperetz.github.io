@@ -1,5 +1,5 @@
 {
-  "pointsPerLevel": 1,
+  "pointsPerLevel": 2,
   "pointsAtStart": 1,
   "effectNames": {
     "attack": "Attack",
@@ -15,7 +15,21 @@
     "spellDamage": "% spell damage",
     "speed": "Troop speed",
     "scouting": "Sight radius",
-    "necromancy": "% of slain foes raised as skeletons"
+    "necromancy": "% of slain foes raised as skeletons",
+    "firstAid": "Health healed each round",
+    "diplomacy": "% of monster camps join you",
+    "luck": "% chance of double damage",
+    "resistance": "% less spell damage taken",
+    "tactics": "Hexes forward at deployment",
+    "retaliation": "Extra retaliations a round",
+    "plunder": "% more treasure gold",
+    "learning": "% more experience",
+    "mysticism": "Mana off every spell",
+    "wisdom": "Spell circle",
+    "vampirism": "% of damage healed by your troops",
+    "chainSpell": "% damage arcs to another enemy",
+    "doubleCast": "Extra spell a round",
+    "spellMastery": "Spell mastery"
   },
   "trees": {
     "default": {
@@ -23,16 +37,17 @@
       "nodes": [
         {
           "id": "might1",
-          "name": "Arms Drill",
+          "name": "Arms drill",
           "branch": "Might",
           "x": 0,
           "y": 0,
           "requires": [],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
             "attack": 1
           },
-          "description": "Daily drill hardens your troops.",
+          "description": "Drill your troops: +1 attack per rank.",
           "icon": "assets/icons/skills/might1.png"
         },
         {
@@ -45,10 +60,11 @@
             "might1"
           ],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
-            "offense": 15
+            "offense": 10
           },
-          "description": "Your troops strike harder in melee.",
+          "description": "+10% melee damage per rank.",
           "icon": "assets/icons/skills/offense.png"
         },
         {
@@ -61,15 +77,16 @@
             "might1"
           ],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
-            "archery": 20
+            "archery": 15
           },
-          "description": "Your archers aim true.",
+          "description": "+15% ranged damage per rank.",
           "icon": "assets/icons/skills/archery.png"
         },
         {
           "id": "shieldwall",
-          "name": "Shield Wall",
+          "name": "Armorer",
           "branch": "Might",
           "x": 0,
           "y": 2,
@@ -77,16 +94,16 @@
             "offense"
           ],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
-            "armor": 12,
-            "defense": 1
+            "armor": 8
           },
-          "description": "Troops close ranks and take less damage.",
+          "description": "Your troops take 8% less damage per rank.",
           "icon": "assets/icons/skills/shieldwall.png"
         },
         {
-          "id": "warlord",
-          "name": "Warlord",
+          "id": "tactics",
+          "name": "Tactics",
           "branch": "Might",
           "x": 1,
           "y": 2,
@@ -95,158 +112,1085 @@
             "archery"
           ],
           "requireAny": true,
+          "ranks": 2,
+          "effects": {
+            "tactics": 1
+          },
+          "description": "Deploy your army one hex further forward per rank.",
+          "glyph": "banner",
+          "icon": "assets/icons/skills/tactics.png"
+        },
+        {
+          "id": "warlord",
+          "name": "Warlord",
+          "branch": "Might",
+          "x": 0,
+          "y": 3,
+          "requires": [
+            "shieldwall",
+            "tactics"
+          ],
+          "requireAny": true,
+          "ranks": 1,
           "effects": {
             "attack": 2,
             "speed": 1
           },
-          "description": "A battle-hardened commander.",
+          "description": "+2 attack and +1 speed for every stack.",
           "icon": "assets/icons/skills/warlord.png"
+        },
+        {
+          "id": "firstaid",
+          "name": "First aid",
+          "branch": "Might",
+          "x": 1,
+          "y": 3,
+          "requires": [
+            "shieldwall"
+          ],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "firstAid": 6
+          },
+          "description": "Field surgeons heal the top creature of each stack 6 health a round, per rank.",
+          "glyph": "tent",
+          "icon": "assets/icons/skills/firstaid.png"
         },
         {
           "id": "magic1",
           "name": "Scholar",
           "branch": "Magic",
-          "x": 2.4,
+          "x": 2,
           "y": 0,
           "requires": [],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
             "knowledge": 1
           },
-          "description": "Study the old tomes.",
+          "description": "+1 knowledge per rank: more spell points.",
           "icon": "assets/icons/skills/magic1.png"
         },
         {
           "id": "sorcery",
           "name": "Sorcery",
           "branch": "Magic",
-          "x": 2.4,
+          "x": 2,
           "y": 1,
           "requires": [
             "magic1"
           ],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
-            "spellDamage": 25
+            "spellDamage": 15
           },
-          "description": "Your spells strike with greater force.",
+          "description": "+15% spell damage per rank.",
           "icon": "assets/icons/skills/sorcery.png"
         },
         {
           "id": "meditation",
           "name": "Meditation",
           "branch": "Magic",
-          "x": 3.4,
+          "x": 3,
           "y": 1,
           "requires": [
             "magic1"
           ],
           "requireAny": false,
+          "ranks": 2,
           "effects": {
-            "manaRegen": 3
+            "manaRegen": 2
           },
-          "description": "Recover spell points faster.",
+          "description": "Recover 2 more spell points a day per rank.",
           "icon": "assets/icons/skills/meditation.png"
+        },
+        {
+          "id": "wisdom",
+          "name": "Wisdom",
+          "branch": "Magic",
+          "x": 4,
+          "y": 1,
+          "requires": [
+            "magic1"
+          ],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "wisdom": 1
+          },
+          "description": "Learn spells one circle higher per rank (up to Circle V).",
+          "glyph": "book",
+          "icon": "assets/icons/skills/wisdom.png"
+        },
+        {
+          "id": "mastery",
+          "name": "Spell mastery",
+          "branch": "Magic",
+          "x": 3,
+          "y": 2,
+          "requires": [
+            "sorcery",
+            "wisdom"
+          ],
+          "requireAny": true,
+          "ranks": 2,
+          "effects": {
+            "spellMastery": 1
+          },
+          "description": "Advanced, then Expert mastery: every spell grows 50% stronger per rank.",
+          "glyph": "sparkle",
+          "icon": "assets/icons/skills/mastery.png"
+        },
+        {
+          "id": "mysticism",
+          "name": "Mysticism",
+          "branch": "Magic",
+          "x": 4,
+          "y": 2,
+          "requires": [
+            "meditation"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "mysticism": 1
+          },
+          "description": "Every spell costs 1 less spell point per rank.",
+          "glyph": "moon",
+          "icon": "assets/icons/skills/mysticism.png"
         },
         {
           "id": "archmage",
           "name": "Archmage",
           "branch": "Magic",
-          "x": 2.4,
-          "y": 2,
+          "x": 2,
+          "y": 3,
           "requires": [
-            "sorcery",
-            "meditation"
+            "mastery"
           ],
           "requireAny": false,
+          "ranks": 1,
           "effects": {
             "power": 2,
             "knowledge": 1
           },
-          "description": "Master of the arcane arts.",
+          "description": "+2 spell power and +1 knowledge.",
           "icon": "assets/icons/skills/archmage.png"
         },
         {
           "id": "necromancy",
           "name": "Necromancy",
           "branch": "Magic",
-          "x": 3.4,
-          "y": 2,
+          "x": 3,
+          "y": 3,
           "requires": [
             "meditation"
           ],
           "requireAny": false,
+          "ranks": 2,
           "effects": {
             "necromancy": 10
           },
-          "description": "Raise the enemy dead to fight for you after each victory.",
+          "description": "Raise 10% of slain foes as skeletons after each victory, per rank.",
           "icon": "assets/icons/skills/necromancy.png"
         },
         {
+          "id": "resistance",
+          "name": "Resistance",
+          "branch": "Magic",
+          "x": 4,
+          "y": 3,
+          "requires": [
+            "mysticism"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "resistance": 15
+          },
+          "description": "Your troops take 15% less damage from enemy spells per rank.",
+          "glyph": "shield",
+          "icon": "assets/icons/skills/resistance.png"
+        },
+        {
           "id": "lore1",
-          "name": "Pathfinding",
+          "name": "Logistics",
           "branch": "Lore",
-          "x": 4.8,
+          "x": 5,
           "y": 0,
           "requires": [],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
-            "movement": 300
+            "movement": 200
           },
-          "description": "Find the quickest ways across the land.",
+          "description": "+200 movement a day per rank.",
           "icon": "assets/icons/skills/lore1.png"
         },
         {
           "id": "scouting",
           "name": "Scouting",
           "branch": "Lore",
-          "x": 4.8,
+          "x": 5,
           "y": 1,
           "requires": [
             "lore1"
           ],
           "requireAny": false,
+          "ranks": 2,
           "effects": {
             "scouting": 2
           },
-          "description": "See farther from the saddle.",
+          "description": "See 2 tiles further per rank.",
           "icon": "assets/icons/skills/scouting.png"
         },
         {
           "id": "estates",
           "name": "Estates",
           "branch": "Lore",
-          "x": 5.8,
+          "x": 6,
           "y": 1,
           "requires": [
             "lore1"
           ],
           "requireAny": false,
+          "ranks": 3,
           "effects": {
-            "income": 350
+            "income": 250
           },
-          "description": "Your lands pay their dues.",
+          "description": "+250 gold a day per rank.",
           "icon": "assets/icons/skills/estates.png"
+        },
+        {
+          "id": "learning",
+          "name": "Learning",
+          "branch": "Lore",
+          "x": 5,
+          "y": 2,
+          "requires": [
+            "scouting"
+          ],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "learning": 15
+          },
+          "description": "+15% experience per rank.",
+          "glyph": "hourglass",
+          "icon": "assets/icons/skills/learning.png"
+        },
+        {
+          "id": "diplomacy",
+          "name": "Diplomacy",
+          "branch": "Lore",
+          "x": 6,
+          "y": 2,
+          "requires": [
+            "estates"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "diplomacy": 15
+          },
+          "description": "15% of a monster camp joins you before the fight, per rank.",
+          "glyph": "laurel",
+          "icon": "assets/icons/skills/diplomacy.png"
         },
         {
           "id": "leadership",
           "name": "Leadership",
           "branch": "Lore",
-          "x": 4.8,
-          "y": 2,
+          "x": 5,
+          "y": 3,
           "requires": [
-            "scouting",
-            "estates"
+            "learning",
+            "diplomacy"
           ],
           "requireAny": true,
+          "ranks": 1,
           "effects": {
             "speed": 1,
             "defense": 1
           },
-          "description": "Troops follow you into anything.",
+          "description": "+1 speed and +1 defense for every stack.",
           "icon": "assets/icons/skills/leadership.png"
+        },
+        {
+          "id": "fortune",
+          "name": "Fortune",
+          "branch": "Lore",
+          "x": 6,
+          "y": 3,
+          "requires": [
+            "diplomacy"
+          ],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "luck": 5
+          },
+          "description": "5% chance per rank that any strike of yours deals double damage.",
+          "glyph": "clover",
+          "icon": "assets/icons/skills/fortune.png"
+        },
+        {
+          "id": "spellblade",
+          "name": "Spellblade",
+          "branch": "Secrets",
+          "x": 0,
+          "y": 4.4,
+          "requires": [
+            "offense",
+            "sorcery"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "chainSpell": 50,
+            "offense": 5
+          },
+          "description": "Your damage spells arc to one more enemy for half damage; +5% melee damage.",
+          "hidden": true,
+          "hint": "Where steel meets sorcery…",
+          "glyph": "swords",
+          "icon": "assets/icons/skills/spellblade.png"
+        },
+        {
+          "id": "ironwill",
+          "name": "Iron will",
+          "branch": "Secrets",
+          "x": 1,
+          "y": 4.4,
+          "requires": [
+            "shieldwall",
+            "meditation"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "resistance": 25,
+            "firstAid": 5
+          },
+          "description": "25% less spell damage; +5 health healed a round.",
+          "hidden": true,
+          "hint": "A calm mind inside heavy armour.",
+          "glyph": "fist",
+          "icon": "assets/icons/skills/ironwill.png"
+        },
+        {
+          "id": "bloodpact",
+          "name": "Blood pact",
+          "branch": "Secrets",
+          "x": 2,
+          "y": 4.4,
+          "requires": [
+            "necromancy",
+            "offense"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "vampirism": 15
+          },
+          "description": "Your troops heal for 15% of the damage they deal.",
+          "hidden": true,
+          "hint": "Death feeds the blade.",
+          "glyph": "drop",
+          "icon": "assets/icons/skills/bloodpact.png"
+        },
+        {
+          "id": "battlemage",
+          "name": "Battle mage",
+          "branch": "Secrets",
+          "x": 3,
+          "y": 4.4,
+          "requires": [
+            "warlord",
+            "archmage"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "doubleCast": 1
+          },
+          "description": "Cast two spells every round.",
+          "hidden": true,
+          "hint": "A general who reads the stars.",
+          "glyph": "bolt",
+          "icon": "assets/icons/skills/battlemage.png"
+        },
+        {
+          "id": "tactician",
+          "name": "Grand tactician",
+          "branch": "Secrets",
+          "x": 4,
+          "y": 4.4,
+          "requires": [
+            "tactics",
+            "leadership"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "tactics": 1,
+            "retaliation": 1
+          },
+          "description": "One more hex forward and one more retaliation for every stack each round.",
+          "hidden": true,
+          "hint": "Know the field and lead the line.",
+          "glyph": "crown",
+          "icon": "assets/icons/skills/tactician.png"
+        },
+        {
+          "id": "wanderer",
+          "name": "Wanderer's luck",
+          "branch": "Secrets",
+          "x": 5,
+          "y": 4.4,
+          "requires": [
+            "scouting",
+            "fortune"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "luck": 10,
+            "movement": 300
+          },
+          "description": "+10% luck and +300 movement a day.",
+          "hidden": true,
+          "hint": "Roads and fortune favour the bold.",
+          "glyph": "boot",
+          "icon": "assets/icons/skills/wanderer.png"
+        }
+      ]
+    },
+    "vale": {
+      "name": "Paths of the Vale",
+      "extends": "default",
+      "factionBranch": "Chivalry",
+      "nodes": [
+        {
+          "id": "v_vows",
+          "name": "Knightly vows",
+          "branch": "Chivalry",
+          "x": 7,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "retaliation": 1
+          },
+          "description": "Every stack strikes back once more each round.",
+          "glyph": "charge:cross",
+          "icon": "assets/icons/skills/v_vows.png"
+        },
+        {
+          "id": "v_cavalry",
+          "name": "Cavalry drill",
+          "branch": "Chivalry",
+          "x": 7,
+          "y": 1,
+          "requires": [
+            "v_vows"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "tactics": 1,
+            "speed": 1
+          },
+          "description": "+1 speed and one hex further forward.",
+          "glyph": "charge:fleur",
+          "icon": "assets/icons/skills/v_cavalry.png"
+        },
+        {
+          "id": "v_faith",
+          "name": "Holy order",
+          "branch": "Chivalry",
+          "x": 8,
+          "y": 1,
+          "requires": [
+            "v_vows"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "resistance": 15,
+            "firstAid": 5
+          },
+          "description": "15% less spell damage and 5 health healed a round, per rank.",
+          "glyph": "heal",
+          "icon": "assets/icons/skills/v_faith.png"
+        },
+        {
+          "id": "v_crusade",
+          "name": "Crusade",
+          "branch": "Chivalry",
+          "x": 7,
+          "y": 2,
+          "requires": [
+            "v_cavalry",
+            "v_faith"
+          ],
+          "requireAny": true,
+          "ranks": 2,
+          "effects": {
+            "luck": 5,
+            "offense": 5
+          },
+          "description": "+5% luck and +5% melee damage per rank.",
+          "glyph": "sword",
+          "icon": "assets/icons/skills/v_crusade.png"
+        },
+        {
+          "id": "v_grail",
+          "name": "The Grail",
+          "branch": "Chivalry",
+          "x": 8,
+          "y": 3,
+          "requires": [
+            "v_crusade",
+            "leadership"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "power": 2,
+            "firstAid": 10,
+            "resistance": 20
+          },
+          "description": "+2 spell power, 10 health healed a round, 20% less spell damage.",
+          "hidden": true,
+          "hint": "A pilgrim's road ends in light.",
+          "glyph": "charge:star",
+          "icon": "assets/icons/skills/v_grail.png"
+        }
+      ]
+    },
+    "clan": {
+      "name": "Ways of the Clan",
+      "extends": "default",
+      "factionBranch": "Warcraft",
+      "nodes": [
+        {
+          "id": "c_plunder",
+          "name": "Plunder",
+          "branch": "Warcraft",
+          "x": 7,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "plunder": 25
+          },
+          "description": "25% more gold from piles and chests per rank.",
+          "glyph": "coins",
+          "icon": "assets/icons/skills/c_plunder.png"
+        },
+        {
+          "id": "c_fury",
+          "name": "Battle fury",
+          "branch": "Warcraft",
+          "x": 7,
+          "y": 1,
+          "requires": [
+            "c_plunder"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "offense": 8,
+            "luck": 5
+          },
+          "description": "+8% melee damage and +5% luck per rank.",
+          "glyph": "charge:axes",
+          "icon": "assets/icons/skills/c_fury.png"
+        },
+        {
+          "id": "c_warband",
+          "name": "Warband",
+          "branch": "Warcraft",
+          "x": 8,
+          "y": 1,
+          "requires": [
+            "c_plunder"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "diplomacy": 20
+          },
+          "description": "20% of a monster camp joins you, per rank. Goblins love a winner.",
+          "glyph": "laurel",
+          "icon": "assets/icons/skills/c_warband.png"
+        },
+        {
+          "id": "c_horde",
+          "name": "The horde",
+          "branch": "Warcraft",
+          "x": 7,
+          "y": 2,
+          "requires": [
+            "c_fury"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "retaliation": 1,
+            "speed": 1
+          },
+          "description": "+1 speed and one more retaliation for every stack.",
+          "glyph": "horn",
+          "icon": "assets/icons/skills/c_horde.png"
+        },
+        {
+          "id": "c_warchief",
+          "name": "Warchief's roar",
+          "branch": "Warcraft",
+          "x": 8,
+          "y": 3,
+          "requires": [
+            "c_horde",
+            "warlord"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "attack": 3,
+            "luck": 10
+          },
+          "description": "+3 attack and +10% luck.",
+          "hidden": true,
+          "hint": "When the biggest one shouts, all of them charge.",
+          "glyph": "charge:skull",
+          "icon": "assets/icons/skills/c_warchief.png"
+        }
+      ]
+    },
+    "free": {
+      "name": "Articles of the Company",
+      "extends": "default",
+      "factionBranch": "Free Company",
+      "nodes": [
+        {
+          "id": "f_contracts",
+          "name": "Mercenary contracts",
+          "branch": "Free Company",
+          "x": 7,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "diplomacy": 20
+          },
+          "description": "20% of a monster camp signs on with you, per rank.",
+          "glyph": "scales",
+          "icon": "assets/icons/skills/f_contracts.png"
+        },
+        {
+          "id": "f_quarter",
+          "name": "Quartermaster",
+          "branch": "Free Company",
+          "x": 7,
+          "y": 1,
+          "requires": [
+            "f_contracts"
+          ],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "income": 250
+          },
+          "description": "+250 gold a day per rank.",
+          "glyph": "coins",
+          "icon": "assets/icons/skills/f_quarter.png"
+        },
+        {
+          "id": "f_veterans",
+          "name": "Veterans",
+          "branch": "Free Company",
+          "x": 8,
+          "y": 1,
+          "requires": [
+            "f_contracts"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "learning": 20,
+            "defense": 1
+          },
+          "description": "+20% experience and +1 defense per rank.",
+          "glyph": "charge:star",
+          "icon": "assets/icons/skills/f_veterans.png"
+        },
+        {
+          "id": "f_volley",
+          "name": "Massed volleys",
+          "branch": "Free Company",
+          "x": 8,
+          "y": 2,
+          "requires": [
+            "f_veterans"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "archery": 15
+          },
+          "description": "+15% ranged damage per rank.",
+          "glyph": "bow",
+          "icon": "assets/icons/skills/f_volley.png"
+        },
+        {
+          "id": "f_kingmaker",
+          "name": "Kingmaker",
+          "branch": "Free Company",
+          "x": 7,
+          "y": 3,
+          "requires": [
+            "f_quarter",
+            "diplomacy"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "income": 500,
+            "diplomacy": 20
+          },
+          "description": "+500 gold a day and 20% more monsters join you.",
+          "hidden": true,
+          "hint": "Gold and good words buy crowns.",
+          "glyph": "crown",
+          "icon": "assets/icons/skills/f_kingmaker.png"
+        }
+      ]
+    },
+    "necro": {
+      "name": "Rites of the Barrow",
+      "extends": "default",
+      "factionBranch": "Death magic",
+      "nodes": [
+        {
+          "id": "n_grave",
+          "name": "Grave lore",
+          "branch": "Death magic",
+          "x": 7,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "necromancy": 8
+          },
+          "description": "Raise 8% more of the slain as skeletons, per rank.",
+          "glyph": "charge:skull",
+          "icon": "assets/icons/skills/n_grave.png"
+        },
+        {
+          "id": "n_vampirism",
+          "name": "Vampirism",
+          "branch": "Death magic",
+          "x": 7,
+          "y": 1,
+          "requires": [
+            "n_grave"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "vampirism": 10
+          },
+          "description": "Your troops heal for 10% of the damage they deal, per rank.",
+          "glyph": "drop",
+          "icon": "assets/icons/skills/n_vampirism.png"
+        },
+        {
+          "id": "n_pact",
+          "name": "Dark pact",
+          "branch": "Death magic",
+          "x": 8,
+          "y": 1,
+          "requires": [
+            "n_grave"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "mysticism": 1,
+            "power": 1
+          },
+          "description": "Spells cost 1 less and +1 spell power, per rank.",
+          "glyph": "moon",
+          "icon": "assets/icons/skills/n_pact.png"
+        },
+        {
+          "id": "n_dread",
+          "name": "Dread",
+          "branch": "Death magic",
+          "x": 7,
+          "y": 2,
+          "requires": [
+            "n_vampirism"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "resistance": 20,
+            "armor": 5
+          },
+          "description": "20% less spell damage and 5% less damage taken.",
+          "glyph": "charge:tower",
+          "icon": "assets/icons/skills/n_dread.png"
+        },
+        {
+          "id": "n_lich",
+          "name": "Lichdom",
+          "branch": "Death magic",
+          "x": 8,
+          "y": 3,
+          "requires": [
+            "n_pact",
+            "archmage"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "doubleCast": 1,
+            "necromancy": 10,
+            "manaRegen": 3
+          },
+          "description": "Two spells a round, 10% more necromancy and +3 spell points a day.",
+          "hidden": true,
+          "hint": "Trade the heartbeat for eternity.",
+          "glyph": "charge:skull",
+          "icon": "assets/icons/skills/n_lich.png"
+        }
+      ]
+    },
+    "frost": {
+      "name": "Sagas of the North",
+      "extends": "default",
+      "factionBranch": "Saga",
+      "nodes": [
+        {
+          "id": "s_raid",
+          "name": "Raiders",
+          "branch": "Saga",
+          "x": 7,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "plunder": 20,
+            "movement": 150
+          },
+          "description": "+20% treasure gold and +150 movement per rank.",
+          "glyph": "charge:axes",
+          "icon": "assets/icons/skills/s_raid.png"
+        },
+        {
+          "id": "s_berserk",
+          "name": "Berserkergang",
+          "branch": "Saga",
+          "x": 7,
+          "y": 1,
+          "requires": [
+            "s_raid"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "offense": 10,
+            "luck": 5
+          },
+          "description": "+10% melee damage and +5% luck per rank.",
+          "glyph": "fist",
+          "icon": "assets/icons/skills/s_berserk.png"
+        },
+        {
+          "id": "s_winter",
+          "name": "Long winter",
+          "branch": "Saga",
+          "x": 8,
+          "y": 1,
+          "requires": [
+            "s_raid"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "firstAid": 8,
+            "armor": 5
+          },
+          "description": "8 health healed a round and 5% less damage, per rank.",
+          "glyph": "snowflake",
+          "icon": "assets/icons/skills/s_winter.png"
+        },
+        {
+          "id": "s_shields",
+          "name": "Shield wall",
+          "branch": "Saga",
+          "x": 7,
+          "y": 2,
+          "requires": [
+            "s_berserk",
+            "s_winter"
+          ],
+          "requireAny": true,
+          "ranks": 1,
+          "effects": {
+            "retaliation": 1,
+            "armor": 8
+          },
+          "description": "One more retaliation and 8% less damage for every stack.",
+          "glyph": "shield",
+          "icon": "assets/icons/skills/s_shields.png"
+        },
+        {
+          "id": "s_valhalla",
+          "name": "Valhalla's call",
+          "branch": "Saga",
+          "x": 8,
+          "y": 3,
+          "requires": [
+            "s_shields",
+            "warlord"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "attack": 2,
+            "defense": 2,
+            "firstAid": 10,
+            "luck": 5
+          },
+          "description": "+2 attack, +2 defense, 10 health healed a round and +5% luck.",
+          "hidden": true,
+          "hint": "The bravest are already feasting.",
+          "glyph": "horn",
+          "icon": "assets/icons/skills/s_valhalla.png"
+        }
+      ]
+    },
+    "wyrm": {
+      "name": "The Draconic Way",
+      "extends": "default",
+      "factionBranch": "Draconic",
+      "nodes": [
+        {
+          "id": "w_tongue",
+          "name": "Dragon tongue",
+          "branch": "Draconic",
+          "x": 7,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 3,
+          "effects": {
+            "spellDamage": 15
+          },
+          "description": "+15% spell damage per rank.",
+          "glyph": "flame",
+          "icon": "assets/icons/skills/w_tongue.png"
+        },
+        {
+          "id": "w_scales",
+          "name": "Scales",
+          "branch": "Draconic",
+          "x": 8,
+          "y": 0,
+          "requires": [],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "resistance": 15,
+            "armor": 5
+          },
+          "description": "15% less spell damage and 5% less damage, per rank.",
+          "glyph": "shield",
+          "icon": "assets/icons/skills/w_scales.png"
+        },
+        {
+          "id": "w_hoard",
+          "name": "Hoard",
+          "branch": "Draconic",
+          "x": 7,
+          "y": 1,
+          "requires": [
+            "w_tongue"
+          ],
+          "requireAny": false,
+          "ranks": 2,
+          "effects": {
+            "income": 300,
+            "plunder": 25
+          },
+          "description": "+300 gold a day and +25% treasure gold, per rank.",
+          "glyph": "coins",
+          "icon": "assets/icons/skills/w_hoard.png"
+        },
+        {
+          "id": "w_fire",
+          "name": "Wyrmfire",
+          "branch": "Draconic",
+          "x": 8,
+          "y": 1,
+          "requires": [
+            "w_tongue"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "chainSpell": 40
+          },
+          "description": "Damage spells leap to one more enemy for 40%.",
+          "glyph": "meteor",
+          "icon": "assets/icons/skills/w_fire.png"
+        },
+        {
+          "id": "w_ascend",
+          "name": "Ascension",
+          "branch": "Draconic",
+          "x": 8,
+          "y": 3,
+          "requires": [
+            "w_fire",
+            "archmage"
+          ],
+          "requireAny": false,
+          "ranks": 1,
+          "effects": {
+            "doubleCast": 1,
+            "power": 2
+          },
+          "description": "Two spells a round and +2 spell power.",
+          "hidden": true,
+          "hint": "Every wyrm was once a whelp.",
+          "glyph": "charge:dragon",
+          "icon": "assets/icons/skills/w_ascend.png"
         }
       ]
     }
+  },
+  "branchColors": {
+    "Might": "#a8362c",
+    "Magic": "#2f5fa8",
+    "Lore": "#3f7a34",
+    "Secrets": "#5b3a8a",
+    "Chivalry": "#2a6a8a",
+    "Warcraft": "#8a2a1a",
+    "Free Company": "#6a6a2a",
+    "Death magic": "#3a3a4a",
+    "Saga": "#4a7a9a",
+    "Draconic": "#8a4a1a"
   }
 }

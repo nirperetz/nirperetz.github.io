@@ -194,16 +194,37 @@ export interface BuildingDef {
   icon: string | null;
 }
 
-export type SpellEffect = "damage" | "heal" | "speed";
+export const SPELL_EFFECTS = [
+  "damage",
+  "heal",
+  "resurrect",
+  "speed",
+  "slow",
+  "bloodlust",
+  "stoneskin",
+  "weakness",
+  "shield",
+  "bless",
+] as const;
+export type SpellEffect = (typeof SPELL_EFFECTS)[number];
+
+export type SpellTarget = "enemy" | "ally" | "allEnemies" | "allAllies";
 
 export interface SpellDef {
   id: string;
   name: string;
+  /** Circle 1–5: higher circles need a better mage guild and more wisdom. */
+  level: number;
   manaCost: number;
-  target: "enemy" | "ally";
+  target: SpellTarget;
   effect: SpellEffect;
   base: number;
   perPower: number;
+  /** Damage also hits every enemy stack next to the target. */
+  area: boolean;
+  /** Damage leaps to this many more enemies, halving each time. */
+  chain: number;
+  description: string;
   icon: string | null;
 }
 
@@ -241,6 +262,34 @@ export const SKILL_EFFECTS = [
   "speed",
   "scouting",
   "necromancy",
+  /** Battle: heals the top creature of each of your stacks this much every round. */
+  "firstAid",
+  /** Adventure: this % of a monster camp joins you before a fight. */
+  "diplomacy",
+  /** Battle: % chance that any of your strikes deals double damage. */
+  "luck",
+  /** Battle: % less damage from enemy spells. */
+  "resistance",
+  /** Battle: your stacks deploy this many hexes further forward. */
+  "tactics",
+  /** Battle: extra retaliations for each of your stacks every round. */
+  "retaliation",
+  /** Adventure: % more gold from piles and chests. */
+  "plunder",
+  /** % more experience. */
+  "learning",
+  /** Spells cost this much less mana (never below 1). */
+  "mysticism",
+  /** The highest spell circle the hero can learn goes up this much (from 2). */
+  "wisdom",
+  /** Battle: your troops heal for this % of the damage they deal. */
+  "vampirism",
+  /** Battle: damage spells arc to one more enemy for this % of the damage. */
+  "chainSpell",
+  /** Battle: extra spells the hero may cast each round. */
+  "doubleCast",
+  /** Spell mastery: Basic, then Advanced and Expert, which make every spell stronger. */
+  "spellMastery",
 ] as const;
 export type SkillEffect = (typeof SKILL_EFFECTS)[number];
 
@@ -253,14 +302,23 @@ export interface SkillNode {
   requires: string[];
   /** When true one requirement is enough; otherwise all are needed. */
   requireAny: boolean;
+  /** Effects of one rank; each further rank adds them again. */
   effects: Partial<Record<SkillEffect, number>>;
   description: string;
   icon: string | null;
+  /** How many times the skill can be learned (I, II, III). */
+  ranks: number;
+  /** A secret combination: shown only as a riddle until its requirements are met. */
+  hidden: boolean;
+  /** The riddle shown while hidden. */
+  hint: string;
 }
 
 export interface SkillTree {
   id: string;
   name: string;
+  /** The faction's own branch, drawn apart from the shared ones. */
+  factionBranch: string | null;
   nodes: Record<string, SkillNode>;
 }
 

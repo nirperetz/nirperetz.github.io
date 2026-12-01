@@ -1934,3 +1934,48 @@ button.troop:hover {
     animation: none;
   }
 }
+
+/* ---------- Skill ranks, secrets and the faction branch */
+.skill__ranks {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.skill__pip {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--gold-600);
+  border-radius: 50%;
+  background: var(--ink-850);
+}
+
+.skill__pip.is-on {
+  background: var(--gold-300);
+  box-shadow: 0 0 6px rgb(240 212 143 / 60%);
+}
+
+.skill.is-partial {
+  border-color: var(--gold-600);
+  background: linear-gradient(180deg, rgb(226 187 104 / 10%), var(--ink-800));
+}
+
+.skill--faction {
+  background: linear-gradient(180deg, rgb(90 140 180 / 12%), var(--ink-800));
+}
+
+.skill--secret {
+  border: 1px dashed rgb(169 139 240 / 55%);
+  background: linear-gradient(180deg, rgb(91 58 138 / 28%), var(--ink-850));
+}
+
+.skill--secret .skill__name {
+  letter-spacing: 0.3em;
+  color: var(--violet-400);
+}
+
+.skill--secret .skill__effect {
+  font-style: italic;
+  color: var(--bone-300);
+}

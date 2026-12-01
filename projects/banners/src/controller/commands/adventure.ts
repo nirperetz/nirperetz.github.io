@@ -1,9 +1,16 @@
 import { PRIMARY_STATS, type PrimaryStat } from "../../content/types";
 import { sleep } from "../../core/async";
 import { randomInt } from "../../core/random";
-import { campArmy, emptyArmy, transferArmy, troopCount } from "../../model/rules/armies";
+import { addTroops, campArmy, emptyArmy, transferArmy, troopCount } from "../../model/rules/armies";
 import { isSeen, reveal } from "../../model/rules/fog";
-import { learnableSkills, maxMana, xpForLevel } from "../../model/rules/heroes";
+import {
+  circleName,
+  learnableSkills,
+  maxMana,
+  maxSpellCircle,
+  skillBonus,
+  xpForLevel,
+} from "../../model/rules/heroes";
 import { findPaths, routeTo, stepCost } from "../../model/rules/pathfinding";
 import {
   activeHero,
@@ -177,8 +184,23 @@ async function enterTile(ctx: Context, hero: Hero, x: number, y: number): Promis
 
 /** A hero fights a camp of monsters; true when the hero wins and the camp is gone. */
 async function fightMonster(ctx: Context, hero: Hero, camp: MonsterCamp): Promise<boolean> {
-  const { content, game } = ctx;
+  const { content, game, session } = ctx;
   const state = game.state;
+  // Diplomacy: part of the camp lays down its weapons and joins the hero.
+  const diplomacy = Math.min(100, skillBonus(content, hero, "diplomacy"));
+  const joining = Math.floor((camp.count * diplomacy) / 100);
+  const unit = content.units[camp.unit];
+  if (joining > 0 && unit && addTroops(hero.army, camp.unit, joining)) {
+    camp.count -= joining;
+    const text = `${joining} ${unit.name.toLowerCase()} join ${hero.name}'s banner.`;
+    chronicle(ctx, hero, text);
+    if (session.isLocal(state, hero.owner)) ctx.ui.toast(text);
+    if (camp.count <= 0) {
+      removeObject(state, camp);
+      game.commit();
+      return true;
+    }
+  }
   const r = await fight(
     ctx,
     { owner: hero.owner, hero, army: hero.army, kind: "hero" },
@@ -243,14 +265,19 @@ async function visit(ctx: Context, hero: Hero, object: MapObject): Promise<void>
   const local = session.isLocal(state, hero.owner);
   const purse = state.resources[hero.owner];
   switch (object.kind) {
-    case "pile":
-      purse[object.resource] += object.amount;
+    case "pile": {
+      const plunder = object.resource === "gold" ? skillBonus(content, hero, "plunder") : 0;
+      const amount = Math.round(object.amount * (1 + plunder / 100));
+      purse[object.resource] += amount;
       removeObject(state, object);
-      if (local) ctx.ui.toast(`+${object.amount} ${object.resource}`);
+      if (local) ctx.ui.toast(`+${amount} ${object.resource}${plunder ? " (plunder)" : ""}`);
       return;
+    }
     case "chest": {
       removeObject(state, object);
-      const gold = randomInt(Math.random, 5, 15) * 100;
+      const gold = Math.round(
+        randomInt(Math.random, 5, 15) * 100 * (1 + skillBonus(content, hero, "plunder") / 100),
+      );
       const xp = gold - 500;
       const choice = local
         ? await ctx.ui.choose({
@@ -306,6 +333,13 @@ async function visit(ctx: Context, hero: Hero, object: MapObject): Promise<void>
       return;
     case "shrine": {
       const spell = content.spells[object.spell];
+      if (spell && spell.level > maxSpellCircle(content, hero)) {
+        if (local)
+          ctx.ui.toast(
+            `${spell.name} is a ${circleName(spell.level)} spell: ${hero.name} needs more wisdom`,
+          );
+        return;
+      }
       if (!hero.spells.includes(object.spell)) {
         hero.spells.push(object.spell);
         chronicle(ctx, hero, `${hero.name} learns ${spell?.name ?? object.spell}.`);
@@ -329,8 +363,11 @@ export function learnFromTown(ctx: Context, hero: Hero, castle: Castle): void {
   const { content, game, session } = ctx;
   for (const b of content.buildings) {
     if (!castle.built[b.id]) continue;
-    for (const s of b.teaches)
-      if (content.spells[s] && !hero.spells.includes(s)) hero.spells.push(s);
+    for (const s of b.teaches) {
+      const spell = content.spells[s];
+      if (spell && spell.level <= maxSpellCircle(content, hero) && !hero.spells.includes(s))
+        hero.spells.push(s);
+    }
     if (b.restoreMana) hero.mana = Math.max(hero.mana, maxMana(content, hero));
     const key = `${castle.x},${castle.y}:${b.id}`;
     if (b.visitBonus && !hero.visited[key]) {
@@ -347,7 +384,7 @@ export async function gainExperience(ctx: Context, hero: Hero, xp: number): Prom
   const { content, game, session } = ctx;
   const state = game.state;
   if (!state.heroes.includes(hero)) return;
-  hero.xp += Math.round(xp);
+  hero.xp += Math.round(xp * (1 + skillBonus(content, hero, "learning") / 100));
   while (hero.xp >= xpForLevel(content, hero.level)) {
     hero.level++;
     hero.skillPoints += content.skills.pointsPerLevel;

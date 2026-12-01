@@ -36,6 +36,11 @@ export interface BattleStack {
   defending: boolean;
   waited: boolean;
   speedBonus: number;
+  /** From spells: attack and defense up or down, % less damage taken, always max damage. */
+  attackBonus: number;
+  defenseBonus: number;
+  shield: number;
+  blessed: boolean;
   /** Hexes moved this turn, for a charge. */
   moved: number;
 }
@@ -60,7 +65,7 @@ export interface BattleState {
   queue: number[];
   current: number | null;
   /** A hero casts at most one spell per round. */
-  spellCast: [boolean, boolean];
+  spellCast: [number, number];
   outcome: BattleOutcome | null;
 }
 
@@ -85,8 +90,16 @@ export interface StrikeResult {
   evaded?: boolean;
   /** A deathblow doubled the damage. */
   deathblow?: boolean;
+  /** The hero's luck doubled the damage. */
+  lucky?: boolean;
   /** Creatures the attacker raised by draining life. */
   drained?: number;
+}
+
+export interface SpellHit {
+  target: number;
+  amount: number;
+  killed: number;
 }
 
 export interface SpellResult {
@@ -95,6 +108,8 @@ export interface SpellResult {
   target: number;
   amount: number;
   killed: number;
+  /** Every stack the spell touched, the chosen target first. */
+  hits: SpellHit[];
 }
 
 export interface BattleSummary {

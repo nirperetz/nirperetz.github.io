@@ -14,11 +14,13 @@ import type {
   SkillTree,
   SpecialtyDef,
   SpellDef,
+  SpellEffect,
+  SpellTarget,
   TerrainDef,
   TownStyle,
   UnitDef,
 } from "./types";
-import { SKILL_EFFECTS, TOWN_STYLES } from "./types";
+import { SKILL_EFFECTS, SPELL_EFFECTS, TOWN_STYLES } from "./types";
 
 /**
  * Loads public/data/*.json, fills in defaults and checks every cross-reference, so a typo in a
@@ -205,16 +207,26 @@ function building(b: Raw): BuildingDef {
   };
 }
 
-const spell = (id: string, s: Raw): SpellDef => ({
-  id,
-  name: str(s.name, id),
-  manaCost: num(s.manaCost),
-  target: s.target === "enemy" ? "enemy" : "ally",
-  effect: s.effect === "damage" || s.effect === "heal" ? s.effect : "speed",
-  base: num(s.base),
-  perPower: num(s.perPower),
-  icon: strOrNull(s.icon),
-});
+const TARGETS: SpellTarget[] = ["enemy", "ally", "allEnemies", "allAllies"];
+
+const spell = (id: string, s: Raw): SpellDef => {
+  if (!(SPELL_EFFECTS as readonly unknown[]).includes(s.effect))
+    fail(`spells.json: ${id} has unknown effect "${String(s.effect)}"`);
+  return {
+    id,
+    name: str(s.name, id),
+    level: Math.min(5, Math.max(1, num(s.level, 1))),
+    manaCost: num(s.manaCost),
+    target: TARGETS.includes(s.target as SpellTarget) ? (s.target as SpellTarget) : "ally",
+    effect: s.effect as SpellEffect,
+    base: num(s.base),
+    perPower: num(s.perPower),
+    area: s.area === true,
+    chain: num(s.chain),
+    description: str(s.description),
+    icon: strOrNull(s.icon),
+  };
+};
 
 const artifact = (id: string, a: Raw): ArtifactDef => ({
   id,
@@ -232,24 +244,48 @@ const terrain = (t: Raw): TerrainDef => ({
   tile: strOrNull(t.tile),
 });
 
-function skillTree(id: string, t: Raw): SkillTree {
-  const nodes: Record<string, SkillNode> = {};
-  for (const n of list<Raw>(t.nodes)) {
-    const nodeId = str(n.id);
-    nodes[nodeId] = {
-      id: nodeId,
-      name: str(n.name, nodeId),
-      branch: str(n.branch),
-      x: num(n.x),
-      y: num(n.y),
-      requires: list<string>(n.requires),
-      requireAny: n.requireAny === true,
-      effects: record(n.effects),
-      description: str(n.description),
-      icon: strOrNull(n.icon),
+function skillNode(n: Raw): SkillNode {
+  const nodeId = str(n.id);
+  return {
+    id: nodeId,
+    name: str(n.name, nodeId),
+    branch: str(n.branch),
+    x: num(n.x),
+    y: num(n.y),
+    requires: list<string>(n.requires),
+    requireAny: n.requireAny === true,
+    effects: record(n.effects),
+    description: str(n.description),
+    icon: strOrNull(n.icon),
+    ranks: Math.max(1, num(n.ranks, 1)),
+    hidden: n.hidden === true,
+    hint: str(n.hint, "A secret path. Learn the right skills to reveal it."),
+  };
+}
+
+/** Skill trees; a tree that `extends` another starts with all of its nodes. */
+function skillTrees(raw: Record<string, Raw>): Record<string, SkillTree> {
+  const out: Record<string, SkillTree> = {};
+  const build = (id: string, seen: string[] = []): SkillTree => {
+    const done = out[id];
+    if (done) return done;
+    const t = raw[id];
+    if (!t) return fail(`skills.json: unknown skill tree "${id}"`);
+    if (seen.includes(id)) fail(`skills.json: tree "${id}" extends itself`);
+    const parent = t.extends ? build(str(t.extends), [...seen, id]) : null;
+    const nodes: Record<string, SkillNode> = { ...(parent?.nodes ?? {}) };
+    for (const n of list<Raw>(t.nodes)) nodes[str(n.id)] = skillNode(n);
+    const tree: SkillTree = {
+      id,
+      name: str(t.name, id),
+      factionBranch: strOrNull(t.factionBranch) ?? parent?.factionBranch ?? null,
+      nodes,
     };
-  }
-  return { id, name: str(t.name, id), nodes };
+    out[id] = tree;
+    return tree;
+  };
+  for (const id of Object.keys(raw)) build(id);
+  return out;
 }
 
 const mapEntries = <T>(raw: RawRecord, make: (id: string, value: Raw) => T): Record<string, T> =>
@@ -326,7 +362,7 @@ export async function loadContent(base = "./"): Promise<Content> {
     artifacts: mapEntries(artifacts, artifact),
     terrain: terrainList.map(terrain),
     skills: skillRules,
-    skillTrees: mapEntries(record<Raw>(skills.trees), skillTree),
+    skillTrees: skillTrees(record<Raw>(skills.trees)),
     mapFile: rules.map.file ? await fetchJson<MapFile>(base + rules.map.file) : null,
   };
   validate(content);

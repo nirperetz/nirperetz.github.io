@@ -83,7 +83,7 @@ Everything you balance or rename is in `public/data/`:
 | `factions.json` | the six units per faction, dwelling names, heraldry, town style and layout, heroes, skill tree |
 | `heroes.json` | heroes: faction, class, stats, spells, skills, starting army, specialty, portrait, sprite sheet |
 | `buildings.json` | costs, requirements, income, spells taught, unique buildings and their effects |
-| `spells.json`, `artifacts.json`, `skills.json` | magic, treasure and skill trees |
+| `spells.json`, `artifacts.json`, `skills.json` | magic (circles I–V, effects, targets), treasure, and skill trees (ranks, faction branches, secret combinations) |
 | `terrain.json` | movement cost (`null` is impassable), colour, map character, optional tile image |
 | `game.json` | start resources, income, market, AI, battle grid, map size and generation |
 
@@ -92,6 +92,16 @@ town's tavern for `heroHireCost`; the computer hires up to `ai.maxHeroes`. Wande
 guard the eight tiles around them: routes go around them when they can, and a hero who steps next
 to one is attacked. Necromancy (`necromancy` skill effect, the charnel pit) raises a share of the
 slain as `necromancyUnit` after a won battle.
+
+**Skill trees.** `skills.json → trees`: every faction's tree `extends` the shared `default` tree
+and adds its own `factionBranch`. A node has `ranks` (each rank adds its `effects` again), `requires`
+(all, or any with `requireAny`) and may be `hidden` with a `hint`: a secret combination shown as a
+riddle until its requirements are met. `glyph` and `branchColors` let the forge paint its icon
+(`forge.saveSkillIcons()`). **Spells** have a `level` (circle 1–5; heroes learn up to circle 2 plus
+their wisdom), an `effect` (`damage`, `heal`, `resurrect`, `speed`, `slow`, `bloodlust`,
+`stoneskin`, `weakness`, `shield`, `bless`), a `target` (`enemy`, `ally`, `allEnemies`,
+`allAllies`), and optionally `area` or `chain`. Spell mastery (Basic, Advanced, Expert) makes every
+spell 50% stronger per step.
 
 **Creature abilities** (all optional in `units.json`): `flying`, `breath` (also burns the enemy
 behind the target), `strikesAll` (hits every adjacent enemy), `blast` (shots hit the enemies around

@@ -247,26 +247,38 @@ export class BattleFieldView implements BattlePresenter {
   }
 
   async spell(result: SpellResult): Promise<void> {
-    const target = this.#scene?.state.stacks[result.target];
     const spell = this.#content.spells[result.spell];
-    if (!target || !spell) return;
-    const color = spell.effect === "damage" ? "#bfe4ff" : "#9ff07a";
-    this.#zap = { target, color, since: performance.now(), seed: Math.floor(Math.random() * 1e6) };
-    await sleep(380);
+    if (!spell) return;
+    const harm = spell.effect === "damage";
+    const curse = spell.effect === "slow" || spell.effect === "weakness";
+    const heal = spell.effect === "heal" || spell.effect === "resurrect";
+    const color = harm ? "#bfe4ff" : curse ? "#c9a0ff" : heal ? "#9ff07a" : "#ffd98a";
+    // The first target gets the full bolt; leaps and mass casts follow quickly.
+    for (const [i, hit] of result.hits.entries()) {
+      const target = this.#scene?.state.stacks[hit.target];
+      if (!target) continue;
+      this.#zap = {
+        target,
+        color,
+        since: performance.now(),
+        seed: Math.floor(Math.random() * 1e6),
+      };
+      await sleep(i === 0 ? 380 : 170);
+      if (harm) this.#hurt.set(target.id, performance.now());
+      this.#floaters.push({
+        hex: { col: target.col, row: target.row },
+        text: harm
+          ? `−${hit.amount}`
+          : spell.effect === "heal"
+            ? `+${hit.amount}`
+            : spell.effect === "resurrect"
+              ? `+${hit.amount} risen`
+              : spell.name,
+        color,
+        since: performance.now(),
+      });
+    }
     this.#zap = null;
-    if (spell.effect === "damage") this.#hurt.set(target.id, performance.now());
-    const text =
-      spell.effect === "damage"
-        ? `−${result.amount}`
-        : spell.effect === "heal"
-          ? `+${result.amount}`
-          : spell.name;
-    this.#floaters.push({
-      hex: { col: target.col, row: target.row },
-      text,
-      color,
-      since: performance.now(),
-    });
     await sleep(200);
   }
 

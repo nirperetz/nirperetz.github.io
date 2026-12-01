@@ -4,6 +4,7 @@ import { CLIP_SPECS, type ClipName } from "./clips";
 import type { Look } from "./look";
 import { animatedPng, indexedPng } from "./png";
 import { type Forged, forge, PORTRAIT_DELAY, renderPortraitFrames } from "./sheet";
+import { skillIcon, spellIcon } from "./skill-icons";
 import "./forge.css";
 
 /**
@@ -253,6 +254,32 @@ async function main(): Promise<void> {
       save: (id: string) => save(byId(id)),
       saveMany: async (ids: string[]) => {
         for (const id of ids) await save(byId(id));
+      },
+      /** Icons for every skill and spell that names a `glyph` in the data, plus the riddle icon. */
+      saveSkillIcons: async () => {
+        type Node = { id: string; branch: string; glyph?: string; hidden?: boolean };
+        const skills = await json<{
+          branchColors: Record<string, string>;
+          trees: Record<string, { nodes: Node[] }>;
+        }>("data/skills.json");
+        const spells =
+          await json<Record<string, { color?: string; glyph?: string }>>("data/spells.json");
+        const done = new Set<string>();
+        for (const tree of Object.values(skills.trees))
+          for (const n of tree.nodes) {
+            if (!n.glyph || done.has(n.id)) continue;
+            done.add(n.id);
+            const color = skills.branchColors[n.branch] ?? "#5a4a3a";
+            await upload(`assets/icons/skills/${n.id}.png`, skillIcon(color, n.glyph));
+          }
+        await upload(
+          "assets/icons/skills/secret.png",
+          skillIcon(skills.branchColors.Secrets ?? "#5b3a8a", "question"),
+        );
+        for (const [id, s] of Object.entries(spells))
+          if (s.glyph)
+            await upload(`assets/icons/spells/${id}.png`, spellIcon(s.color ?? "#5a4a3a", s.glyph));
+        return done.size;
       },
       saveBuildingIcons: async () => {
         for (const [id, glyph] of Object.entries(BUILDING_GLYPHS))

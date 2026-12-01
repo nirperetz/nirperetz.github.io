@@ -1,7 +1,7 @@
-import type { Content, UnitDef } from "../../content/types";
+import type { Content, SpellEffect, UnitDef } from "../../content/types";
 import { type Random, randomInt } from "../../core/random";
 import { emptyArmy } from "../rules/armies";
-import { heroSpellStrength, heroStat, skillBonus, unitSpecialty } from "../rules/heroes";
+import { heroSpellStrength, heroStat, skillBonus, spellCost, unitSpecialty } from "../rules/heroes";
 import type { Army } from "../state";
 import { type Hex, hexBeyond, hexDistance, hexFromKey, hexKey, hexNeighbors } from "./hex";
 import type {
@@ -10,6 +10,7 @@ import type {
   BattleSummary,
   Combatant,
   Side,
+  SpellHit,
   SpellResult,
   StrikeResult,
 } from "./state";
@@ -63,13 +64,17 @@ export function createBattle(
     round: 0,
     queue: [],
     current: null,
-    spellCast: [false, false],
+    spellCast: [0, 0],
     outcome: null,
   };
   [left.army, right.army].forEach((army, sideIndex) => {
     const side = sideIndex as Side;
     const deployed = army.flatMap((s, slot) => (s && s.count > 0 ? [{ ...s, slot }] : []));
     const rowsUsed = formationRows(rows, deployed.length);
+    // Tactics: a skilled commander deploys further forward.
+    const hero = (side === 0 ? left : right).hero;
+    const forward = Math.min(3, Math.max(0, skillBonus(content, hero, "tactics")));
+    const extra = skillBonus(content, hero, "retaliation");
     deployed.forEach((s, i) => {
       const unit = content.units[s.unit];
       state.stacks.push({
@@ -80,13 +85,17 @@ export function createBattle(
         count: s.count,
         initialCount: s.count,
         hp: unit?.hp ?? 1,
-        col: side === 0 ? 0 : columns - 1,
+        col: side === 0 ? forward : columns - 1 - forward,
         row: rowsUsed[i] ?? 0,
         shots: unit?.shots ?? 0,
-        retaliations: unit?.retaliations ?? content.rules.battle.retaliationsPerRound,
+        retaliations: (unit?.retaliations ?? content.rules.battle.retaliationsPerRound) + extra,
         defending: false,
         waited: false,
         speedBonus: 0,
+        attackBonus: 0,
+        defenseBonus: 0,
+        shield: 0,
+        blessed: false,
         moved: 0,
       });
     });
@@ -103,20 +112,29 @@ export function createBattle(
 }
 
 export const speedOf = (content: Content, state: BattleState, stack: BattleStack): number =>
-  unitOf(content, stack).speed +
-  stack.speedBonus +
-  skillBonus(content, state.sides[stack.side].hero, "speed") +
-  unitSpecialty(content, state.sides[stack.side].hero, stack.unit).speed;
+  Math.max(
+    1,
+    unitOf(content, stack).speed +
+      stack.speedBonus +
+      skillBonus(content, state.sides[stack.side].hero, "speed") +
+      unitSpecialty(content, state.sides[stack.side].hero, stack.unit).speed,
+  );
 
 /** Starts a round: refreshes retaliations, heals regenerators and orders the queue by speed. */
 export function beginRound(content: Content, state: BattleState): void {
   state.round++;
-  state.spellCast = [false, false];
+  state.spellCast = [0, 0];
   for (const s of liveStacks(state)) {
-    s.retaliations = unitOf(content, s).retaliations ?? content.rules.battle.retaliationsPerRound;
-    s.waited = false;
+    const hero = state.sides[s.side].hero;
     const unit = unitOf(content, s);
+    s.retaliations =
+      (unit.retaliations ?? content.rules.battle.retaliationsPerRound) +
+      skillBonus(content, hero, "retaliation");
+    s.waited = false;
     if (unit.regenerates) s.hp = unit.hp;
+    // First aid patches up the top creature of every stack.
+    else if (state.round > 1)
+      s.hp = Math.min(unit.hp, s.hp + skillBonus(content, hero, "firstAid"));
   }
   state.queue = liveStacks(state)
     .sort((a, b) => speedOf(content, state, b) - speedOf(content, state, a) || a.side - b.side)
@@ -265,6 +283,7 @@ export function damageRange(
   const targetHero = state.sides[target.side].hero;
   const attack =
     a.attack +
+    attacker.attackBonus +
     heroStatOf(content, state, attacker.side, "attack") +
     unitSpecialty(content, attackerHero, attacker.unit).attack;
   const defenseBonus = target.defending
@@ -275,6 +294,7 @@ export function damageRange(
     (t.defense +
       heroStatOf(content, state, target.side, "defense") +
       unitSpecialty(content, targetHero, target.unit).defense +
+      target.defenseBonus +
       defenseBonus) *
     (1 - a.crushing / 100);
   let multiplier =
@@ -284,13 +304,14 @@ export function damageRange(
   if (a.shots > 0 && !ranged) multiplier *= 0.5;
   if (ranged) multiplier *= 1 - t.shieldWall / 100;
   else multiplier *= 1 + (a.charge * attacker.moved) / 100;
+  multiplier *= 1 - target.shield / 100;
   multiplier *=
     1 + skillBonus(content, state.sides[attacker.side].hero, ranged ? "archery" : "offense") / 100;
   multiplier *= Math.max(
     0.2,
     1 - skillBonus(content, state.sides[target.side].hero, "armor") / 100,
   );
-  const low = a.blessed ? a.maxDamage : a.minDamage;
+  const low = a.blessed || attacker.blessed ? a.maxDamage : a.minDamage;
   return {
     min: Math.max(1, Math.round(attacker.count * low * multiplier)),
     max: Math.max(1, Math.round(attacker.count * a.maxDamage * multiplier)),
@@ -359,33 +380,42 @@ export function strike(
   // Roll up to 20 creatures and scale, so huge stacks stay fast but still vary.
   const rolls = Math.min(attacker.count, 20);
   let base = 0;
+  const blessed = unit.blessed || attacker.blessed;
   for (let i = 0; i < rolls; i++)
-    base += unit.blessed ? unit.maxDamage : randomInt(rng, unit.minDamage, unit.maxDamage);
+    base += blessed ? unit.maxDamage : randomInt(rng, unit.minDamage, unit.maxDamage);
   base *= attacker.count / rolls;
   if (unit.deathblow > 0 && rng() * 100 < unit.deathblow) {
     base *= 2;
     result.deathblow = true;
   }
+  const luck = skillBonus(content, state.sides[attacker.side].hero, "luck");
+  if (!result.deathblow && luck > 0 && rng() * 100 < luck) {
+    base *= 2;
+    result.lucky = true;
+  }
   result.damage = Math.max(1, Math.round(base * multiplier));
   const health = healthOf(content, target);
   result.killed = applyDamage(content, target, result.damage);
-  if (unit.lifeDrain > 0) {
+  const drain = unit.lifeDrain + skillBonus(content, state.sides[attacker.side].hero, "vampirism");
+  if (drain > 0) {
     const dealt = Math.min(result.damage, health);
-    result.drained = drainLife(content, attacker, (dealt * unit.lifeDrain) / 100);
+    result.drained = drainLife(content, attacker, (dealt * drain) / 100);
   }
   updateOutcome(state);
   return result;
 }
 
+/** Spells the hero on this side may cast now: one a round (more for a battle mage), if affordable. */
 export function castableSpells(content: Content, state: BattleState, side: Side): string[] {
   const hero = state.sides[side].hero;
-  if (!hero || state.spellCast[side]) return [];
-  return hero.spells.filter((id) => {
-    const spell = content.spells[id];
-    return !!spell && hero.mana >= spell.manaCost;
-  });
+  if (!hero) return [];
+  if (state.spellCast[side] >= 1 + skillBonus(content, hero, "doubleCast")) return [];
+  return hero.spells.filter(
+    (id) => !!content.spells[id] && hero.mana >= spellCost(content, hero, id),
+  );
 }
 
+/** Mass spells take any stack as their target; the rest pick a friend or a foe. */
 export function isValidSpellTarget(
   content: Content,
   side: Side,
@@ -394,10 +424,11 @@ export function isValidSpellTarget(
 ): boolean {
   const spell = content.spells[spellId];
   if (!spell || target.count <= 0) return false;
+  if (spell.target === "allEnemies" || spell.target === "allAllies") return true;
   return spell.target === "enemy" ? target.side !== side : target.side === side;
 }
 
-/** How strong a spell is for a hero: damage, health restored or speed gained. */
+/** How strong a spell is for this side's hero. */
 export function spellAmount(
   content: Content,
   state: BattleState,
@@ -408,6 +439,60 @@ export function spellAmount(
   return hero ? heroSpellStrength(content, hero, spellId) : 0;
 }
 
+/** Applies one spell effect to one stack and reports what it did. */
+function affect(
+  content: Content,
+  state: BattleState,
+  effect: SpellEffect,
+  stack: BattleStack,
+  amount: number,
+): SpellHit {
+  const hit: SpellHit = { target: stack.id, amount, killed: 0 };
+  const maxHp = unitOf(content, stack).hp;
+  switch (effect) {
+    case "damage": {
+      const resist = Math.min(90, skillBonus(content, state.sides[stack.side].hero, "resistance"));
+      hit.amount = Math.max(1, Math.round(amount * (1 - resist / 100)));
+      hit.killed = applyDamage(content, stack, hit.amount);
+      break;
+    }
+    case "heal":
+      hit.amount = Math.min(maxHp - stack.hp, amount);
+      stack.hp += hit.amount;
+      break;
+    case "resurrect":
+      hit.amount = drainLife(content, stack, amount);
+      break;
+    case "speed":
+      stack.speedBonus = Math.max(stack.speedBonus, amount);
+      break;
+    case "slow":
+      stack.speedBonus = Math.min(stack.speedBonus, -amount);
+      break;
+    case "bloodlust":
+      stack.attackBonus = Math.max(stack.attackBonus, amount);
+      break;
+    case "weakness":
+      stack.attackBonus = Math.min(stack.attackBonus, -amount);
+      break;
+    case "stoneskin":
+      stack.defenseBonus = Math.max(stack.defenseBonus, amount);
+      break;
+    case "shield":
+      stack.shield = Math.max(stack.shield, amount);
+      break;
+    case "bless":
+      stack.blessed = true;
+      break;
+  }
+  return hit;
+}
+
+/**
+ * Casts a spell. Mass spells touch every enemy or every friend; area damage also burns the
+ * enemies around the target; chain damage leaps on to the nearest enemies, halving each time,
+ * and a hero with Arcane chains adds one more leap to any single-target damage spell.
+ */
 export function castSpell(
   content: Content,
   state: BattleState,
@@ -417,22 +502,57 @@ export function castSpell(
 ): SpellResult {
   const hero = state.sides[side].hero;
   const spell = content.spells[spellId];
-  const result: SpellResult = { side, spell: spellId, target: target.id, amount: 0, killed: 0 };
+  const result: SpellResult = {
+    side,
+    spell: spellId,
+    target: target.id,
+    amount: 0,
+    killed: 0,
+    hits: [],
+  };
   if (!hero || !spell) return result;
-  hero.mana -= spell.manaCost;
-  state.spellCast[side] = true;
+  hero.mana -= spellCost(content, hero, spellId);
+  state.spellCast[side]++;
   const amount = spellAmount(content, state, side, spellId);
-  if (spell.effect === "damage") {
-    result.amount = amount;
-    result.killed = applyDamage(content, target, amount);
-  } else if (spell.effect === "heal") {
-    const healed = Math.min(unitOf(content, target).hp - target.hp, amount);
-    target.hp += healed;
-    result.amount = healed;
-  } else {
-    target.speedBonus = Math.max(target.speedBonus, amount);
-    result.amount = amount;
+  const live = liveStacks(state);
+  const targets: [BattleStack, number][] =
+    spell.target === "allEnemies"
+      ? live.filter((s) => s.side !== side).map((s) => [s, amount])
+      : spell.target === "allAllies"
+        ? live.filter((s) => s.side === side).map((s) => [s, amount])
+        : [[target, amount]];
+  if (spell.target === "enemy" && spell.effect === "damage") {
+    const done = new Set([target.id]);
+    if (spell.area)
+      for (const n of hexNeighbors(state.columns, state.rows, target.col, target.row)) {
+        const other = stackAt(state, n.col, n.row);
+        if (other && other.side !== side && !done.has(other.id)) {
+          targets.push([other, amount]);
+          done.add(other.id);
+        }
+      }
+    const leaps: number[] = Array.from({ length: spell.chain }, () => 0.5);
+    const arcane = skillBonus(content, hero, "chainSpell");
+    if (arcane > 0) leaps.push(arcane / 100);
+    let from = target;
+    let power = amount;
+    for (const share of leaps) {
+      const next = live
+        .filter((s) => s.side !== side && !done.has(s.id))
+        .sort((a, b) => hexDistance(from, a) - hexDistance(from, b))[0];
+      power = Math.round(power * share);
+      if (!next || power < 1) break;
+      targets.push([next, power]);
+      done.add(next.id);
+      from = next;
+    }
   }
+  for (const [stack, value] of targets)
+    result.hits.push(affect(content, state, spell.effect, stack, value));
+  const first = result.hits[0];
+  result.target = first?.target ?? target.id;
+  result.amount = first?.amount ?? 0;
+  result.killed = result.hits.reduce((n, h) => n + h.killed, 0);
   updateOutcome(state);
   return result;
 }

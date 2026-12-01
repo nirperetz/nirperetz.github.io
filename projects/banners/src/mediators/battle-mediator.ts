@@ -13,11 +13,11 @@ import {
   unitOf,
 } from "../model/battle/rules";
 import type { BattleAction, BattleSide, BattleStack, BattleState } from "../model/battle/state";
-import { heroStat, maxMana } from "../model/rules/heroes";
+import { heroStat, MASTERY_NAMES, maxMana, spellCost, spellMastery } from "../model/rules/heroes";
 import { castles } from "../model/rules/world";
 import type { BattleScreenView, BattleSideCard } from "../view/battle/battle-screen-view";
 import type { BattleFieldView, HexPointer } from "../view/battle/battle-view";
-import { unitTraits } from "../view/format";
+import { circleName, spellEffectText, unitTraits } from "../view/format";
 import type { DialogLayer } from "../view/screens/dialog-layer";
 import { playerColor } from "../view/theme";
 import { crestOf, frameScheduler, isTyping, portraitOf } from "./present";
@@ -84,7 +84,9 @@ export class BattleMediator {
       if (spell) {
         const def = ctx.content.spells[spell];
         battle.say(
-          `Choose ${def?.target === "enemy" ? "an enemy" : "a friendly"} stack for ${def?.name ?? "the spell"}.`,
+          def?.target === "allEnemies" || def?.target === "allAllies"
+            ? `${def.name} touches every ${def.target === "allEnemies" ? "enemy" : "friendly"} stack: click any stack to cast.`
+            : `Choose ${def?.target === "enemy" ? "an enemy" : "a friendly"} stack for ${def?.name ?? "the spell"}.`,
         );
       } else this.#render();
     });
@@ -250,27 +252,23 @@ export class BattleMediator {
       pendingSpell: this.#pendingSpell,
       spells:
         this.#spellbookOpen && sideInfo?.hero && side !== undefined
-          ? sideInfo.hero.spells.flatMap((id) => {
-              const s = content.spells[id];
-              if (!s) return [];
-              const amount = spellAmount(content, state, side, id);
-              const effect =
-                s.effect === "damage"
-                  ? `${amount} damage`
-                  : s.effect === "heal"
-                    ? `heals ${amount}`
-                    : `+${amount} speed`;
-              return [
-                {
-                  id,
-                  name: s.name,
-                  icon: s.icon,
-                  cost: s.manaCost,
-                  effect,
-                  enabled: spells.includes(id),
-                },
-              ];
-            })
+          ? [...sideInfo.hero.spells]
+              .sort((a, b) => (content.spells[a]?.level ?? 0) - (content.spells[b]?.level ?? 0))
+              .flatMap((id) => {
+                const s = content.spells[id];
+                const hero = sideInfo.hero;
+                if (!s || !hero) return [];
+                return [
+                  {
+                    id,
+                    name: `${s.name} · ${MASTERY_NAMES[spellMastery(content, hero) - 1]}`,
+                    icon: s.icon,
+                    cost: spellCost(content, hero, id),
+                    effect: `${circleName(s.level)}: ${spellEffectText(s, spellAmount(content, state, side, id))}`,
+                    enabled: spells.includes(id),
+                  },
+                ];
+              })
           : null,
     });
   }

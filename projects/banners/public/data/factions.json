@@ -48,7 +48,7 @@
       "aldric",
       "elowen"
     ],
-    "skillTree": "default",
+    "skillTree": "vale",
     "town": {
       "background": null,
       "showWall": true,
@@ -105,7 +105,7 @@
       "morgrath",
       "vashka"
     ],
-    "skillTree": "default",
+    "skillTree": "clan",
     "town": {
       "background": null,
       "showWall": true,
@@ -160,7 +160,7 @@
       "konrad",
       "ysolde"
     ],
-    "skillTree": "default",
+    "skillTree": "free",
     "town": {
       "background": null,
       "showWall": true,
@@ -217,7 +217,7 @@
       "malachar",
       "ilsabet"
     ],
-    "skillTree": "default",
+    "skillTree": "necro",
     "town": {
       "background": null,
       "showWall": true,
@@ -273,7 +273,7 @@
       "sigrun",
       "hakon"
     ],
-    "skillTree": "default",
+    "skillTree": "frost",
     "town": {
       "background": null,
       "showWall": true,
@@ -330,7 +330,7 @@
       "kael",
       "ysmera"
     ],
-    "skillTree": "default",
+    "skillTree": "wyrm",
     "town": {
       "background": null,
       "showWall": true,

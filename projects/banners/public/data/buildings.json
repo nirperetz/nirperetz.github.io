@@ -91,9 +91,12 @@
     "requires": null,
     "teaches": [
       "arrow",
-      "cure"
+      "cure",
+      "haste",
+      "stoneskin",
+      "bloodlust"
     ],
-    "description": "Visiting heroes learn Magic arrow and Cure",
+    "description": "Teaches Circle I spells: Magic arrow, Cure, Haste, Stoneskin, Bloodlust",
     "icon": "assets/icons/buildings/guild.png"
   },
   {
@@ -107,9 +110,13 @@
     "requires": "guild",
     "teaches": [
       "bolt",
-      "haste"
+      "slow",
+      "weakness",
+      "shield",
+      "bless",
+      "fireball"
     ],
-    "description": "Visiting heroes learn Lightning and Haste",
+    "description": "Teaches Circle II–III spells: Lightning, Slow, Weakness, Shield, Bless, Fireball",
     "icon": "assets/icons/buildings/guild2.png"
   },
   {

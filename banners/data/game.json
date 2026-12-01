@@ -79,9 +79,12 @@
       "middleGoldMines": 2
     },
     "shrineSpells": [
-      "haste",
-      "bolt",
-      "cure"
+      "resurrection",
+      "masshaste",
+      "chain",
+      "aegis",
+      "meteor",
+      "requiem"
     ],
     "monsterGrowth": {
       "min": 1.1,
