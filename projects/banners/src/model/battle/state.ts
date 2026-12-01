@@ -36,6 +36,8 @@ export interface BattleStack {
   defending: boolean;
   waited: boolean;
   speedBonus: number;
+  /** Hexes moved this turn, for a charge. */
+  moved: number;
 }
 
 export interface BattleOutcome {
@@ -79,6 +81,12 @@ export interface StrikeResult {
   ranged: boolean;
   damage: number;
   killed: number;
+  /** The target evaded: no damage. */
+  evaded?: boolean;
+  /** A deathblow doubled the damage. */
+  deathblow?: boolean;
+  /** Creatures the attacker raised by draining life. */
+  drained?: number;
 }
 
 export interface SpellResult {

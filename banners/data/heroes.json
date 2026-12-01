@@ -27,6 +27,16 @@
         4
       ]
     ],
+    "specialty": {
+      "name": "Lance captain",
+      "description": "Lancers in his army fight with +2 attack, +2 defense and +1 speed.",
+      "unit": {
+        "id": "lancer",
+        "attack": 2,
+        "defense": 2,
+        "speed": 1
+      }
+    },
     "look": null,
     "animation": {
       "sheet": "assets/heroes/aldric.png",
@@ -105,6 +115,14 @@
         4
       ]
     ],
+    "specialty": {
+      "name": "Healer",
+      "description": "Her Cure is 50% stronger.",
+      "spell": {
+        "id": "cure",
+        "percent": 50
+      }
+    },
     "look": {
       "skin": "#efc9a4",
       "body": "#2f5fa8",
@@ -205,6 +223,16 @@
         4
       ]
     ],
+    "specialty": {
+      "name": "Goblin king",
+      "description": "Goblins in his army fight with +2 attack, +1 defense and +1 speed.",
+      "unit": {
+        "id": "goblin",
+        "attack": 2,
+        "defense": 1,
+        "speed": 1
+      }
+    },
     "look": null,
     "animation": {
       "sheet": "assets/heroes/morgrath.png",
@@ -283,6 +311,16 @@
         4
       ]
     ],
+    "specialty": {
+      "name": "Wolf mother",
+      "description": "Wolf riders in her army fight with +2 attack and +2 speed.",
+      "unit": {
+        "id": "wolfrider",
+        "attack": 2,
+        "defense": 0,
+        "speed": 2
+      }
+    },
     "look": {
       "skin": "#8fb05a",
       "body": "#5a3a2a",
@@ -385,6 +423,14 @@
         4
       ]
     ],
+    "specialty": {
+      "name": "Falconer",
+      "description": "His falcon scouts ahead: +3 sight and +200 movement a day.",
+      "effects": {
+        "scouting": 3,
+        "movement": 200
+      }
+    },
     "look": {
       "skin": "#e5b58c",
       "body": "#3f6b2a",
@@ -481,6 +527,13 @@
         4
       ]
     ],
+    "specialty": {
+      "name": "Quartermaster",
+      "description": "Her kingdom earns +350 gold a day.",
+      "effects": {
+        "income": 350
+      }
+    },
     "look": {
       "skin": "#efc9a4",
       "body": "#3f6b2a",
@@ -585,6 +638,16 @@
         3
       ]
     ],
+    "specialty": {
+      "name": "Bone lord",
+      "description": "Skeletons in his army fight with +2 attack and +2 defense.",
+      "unit": {
+        "id": "skeleton",
+        "attack": 2,
+        "defense": 2,
+        "speed": 0
+      }
+    },
     "look": {
       "skull": true,
       "skin": "#dcd4bc",
@@ -683,6 +746,16 @@
         2
       ]
     ],
+    "specialty": {
+      "name": "Dread rider",
+      "description": "Death knights in her army fight with +2 attack, +2 defense and +1 speed.",
+      "unit": {
+        "id": "deathknight",
+        "attack": 2,
+        "defense": 2,
+        "speed": 1
+      }
+    },
     "look": null,
     "animation": {
       "sheet": "assets/heroes/ilsabet.png",
@@ -765,6 +838,13 @@
         3
       ]
     ],
+    "specialty": {
+      "name": "Shield-breaker",
+      "description": "Her troops deal 10% more melee damage.",
+      "effects": {
+        "offense": 10
+      }
+    },
     "look": {
       "hair": "#e2b65a",
       "braids": true,
@@ -848,6 +928,14 @@
         8
       ]
     ],
+    "specialty": {
+      "name": "Stormcaller",
+      "description": "His Lightning is 50% stronger.",
+      "spell": {
+        "id": "bolt",
+        "percent": 50
+      }
+    },
     "look": {
       "helm": null,
       "helmType": null,
@@ -938,6 +1026,16 @@
         2
       ]
     ],
+    "specialty": {
+      "name": "Dragon rider",
+      "description": "Red dragons in his army fight with +3 attack, +2 defense and +1 speed.",
+      "unit": {
+        "id": "dragon",
+        "attack": 3,
+        "defense": 2,
+        "speed": 1
+      }
+    },
     "look": {
       "helmType": "great",
       "helm": "#3a3436",
@@ -1020,6 +1118,14 @@
         7
       ]
     ],
+    "specialty": {
+      "name": "Firebrand",
+      "description": "+20% spell damage and +1 spell point a day.",
+      "effects": {
+        "spellDamage": 20,
+        "manaRegen": 1
+      }
+    },
     "look": {
       "helm": null,
       "helmType": null,

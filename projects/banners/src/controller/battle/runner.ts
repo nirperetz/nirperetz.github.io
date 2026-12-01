@@ -27,6 +27,7 @@ import type {
   BattleSummary,
   Combatant,
   Side,
+  StrikeResult,
 } from "../../model/battle/state";
 import { addTroops } from "../../model/rules/armies";
 import { castles } from "../../model/rules/world";
@@ -273,19 +274,34 @@ async function perform(run: Run, stack: BattleStack, action: BattleAction): Prom
       const reach = reachableHexes(ctx.content, battle, stack);
       if (!attackHexes(battle, reach, stack, target).includes(action.from)) return;
       await moveStack(run, stack, action.from);
-      const splashed = splashTargets(ctx.content, battle, stack, target);
-      await exchange(run, stack, target, false);
-      for (const victim of splashed) if (victim.count > 0) await scorch(run, stack, victim);
-      if (target.count > 0 && target.retaliations > 0 && stack.count > 0 && !battle.outcome) {
+      const unit = unitOf(ctx.content, stack);
+      const swing = async () => {
+        const splashed = splashTargets(ctx.content, battle, stack, target);
+        await exchange(run, stack, target, false);
+        for (const victim of splashed)
+          if (victim.count > 0) await scorch(run, stack, victim, false);
+      };
+      await swing();
+      const fighting = () => target.count > 0 && stack.count > 0 && !battle.outcome;
+      if (fighting() && target.retaliations > 0 && !unit.unanswered) {
         target.retaliations--;
         await exchange(run, target, stack, false);
       }
+      if (unit.doubleStrike && fighting()) await swing();
       return;
     }
     case "shoot": {
       const target = stackById(battle, action.target);
-      if (target && target.count > 0 && canShoot(ctx.content, battle, stack))
+      const unit = unitOf(ctx.content, stack);
+      const volley = async () => {
+        if (!target || target.count <= 0 || battle.outcome || !canShoot(ctx.content, battle, stack))
+          return;
+        const splashed = splashTargets(ctx.content, battle, stack, target, true);
         await exchange(run, stack, target, true);
+        for (const victim of splashed) if (victim.count > 0) await scorch(run, stack, victim, true);
+      };
+      await volley();
+      if (unit.doubleStrike) await volley();
       return;
     }
     case "wait":
@@ -310,11 +326,30 @@ async function perform(run: Run, stack: BattleStack, action: BattleAction): Prom
 async function moveStack(run: Run, stack: BattleStack, target: number): Promise<void> {
   const { battle } = run;
   if (target === hexKey(battle.columns, stack.col, stack.row)) return;
-  const path = pathWithin(battle, reachableHexes(run.ctx.content, battle, stack), target);
+  const reach = reachableHexes(run.ctx.content, battle, stack);
+  const path = pathWithin(battle, reach, target);
   if (!path.length) return;
   await run.fx.move(stack, path);
   const end = path[path.length - 1];
   if (end) Object.assign(stack, { col: end.col, row: end.row });
+  stack.moved += reach.get(target)?.distance ?? path.length;
+}
+
+/** The battle log line for one strike. */
+function strikeLine(run: Run, attacker: BattleStack, target: BattleStack, r: StrikeResult): string {
+  const a = unitOf(run.ctx.content, attacker);
+  const t = lower(unitOf(run.ctx.content, target).name);
+  if (r.evaded) return `The ${t} evade the ${a.name.toLowerCase()}!`;
+  const charged = !r.ranged && a.charge > 0 && attacker.moved > 0;
+  const verb = r.ranged
+    ? "shoot"
+    : charged
+      ? `charge ${attacker.moved} hexes and strike`
+      : "strike";
+  const parts = [`${r.deathblow ? "Deathblow! " : ""}${a.name} ${verb} for ${r.damage} damage`];
+  if (r.killed) parts.push(`${r.killed} ${t} perish`);
+  if (r.drained) parts.push(`${r.drained} ${lower(a.name)} rise again`);
+  return `${parts.join("; ")}.`;
 }
 
 async function exchange(
@@ -326,26 +361,33 @@ async function exchange(
   const { ctx, battle } = run;
   await run.fx.attack(attacker, target, ranged);
   const result = strike(ctx.content, battle, attacker, target, ranged, Math.random);
-  const a = unitOf(ctx.content, attacker);
-  const t = unitOf(ctx.content, target);
-  say(
-    run,
-    `${a.name} ${ranged ? "shoot" : "strike"} for ${result.damage} damage${result.killed ? `; ${result.killed} ${lower(t.name)} perish` : ""}.`,
-  );
+  say(run, strikeLine(run, attacker, target, result));
   publish(run);
   await run.fx.impact(result);
 }
 
 /** A breath or extra head reaching a second stack: damage, no swing and no retaliation. */
-async function scorch(run: Run, attacker: BattleStack, victim: BattleStack): Promise<void> {
+async function scorch(
+  run: Run,
+  attacker: BattleStack,
+  victim: BattleStack,
+  ranged: boolean,
+): Promise<void> {
   const { ctx, battle } = run;
   if (battle.outcome) return;
   const a = unitOf(ctx.content, attacker);
-  const result = strike(ctx.content, battle, attacker, victim, false, Math.random);
+  const result = strike(ctx.content, battle, attacker, victim, ranged, Math.random, true);
   const t = lower(unitOf(ctx.content, victim).name);
+  const how = ranged
+    ? "The blast hits"
+    : a.breath
+      ? "Dragonfire scorches"
+      : `${a.name} also strike`;
   say(
     run,
-    `${a.breath ? "Dragonfire scorches" : `${a.name} also strike`} the ${t} for ${result.damage}${result.killed ? `; ${result.killed} perish` : ""}.`,
+    result.evaded
+      ? `The ${t} evade the ${ranged ? "blast" : "blow"}!`
+      : `${how} the ${t} for ${result.damage}${result.killed ? `; ${result.killed} perish` : ""}.`,
   );
   publish(run);
   await run.fx.impact(result);

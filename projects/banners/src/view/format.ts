@@ -24,15 +24,69 @@ export function crowd(n: number): string {
   return "A throng of";
 }
 
+export interface Ability {
+  /** A short tag, e.g. "Life drain 60%". */
+  label: string;
+  /** What it does, in a sentence. */
+  text: string;
+}
+
+/** A unit's special abilities, with what each one does. */
+export function unitAbilities(u: UnitDef): Ability[] {
+  const list: (Ability | false)[] = [
+    u.shots > 0 && { label: "Ranged", text: `Shoots from afar, ${u.shots} shots a battle.` },
+    u.flying && { label: "Flies", text: "Flies over rocks and stacks to any free hex in range." },
+    u.breath && {
+      label: "Fire breath",
+      text: "Its fire also burns the enemy standing behind the target.",
+    },
+    u.strikesAll && {
+      label: "Strikes all around",
+      text: "Each head bites: it also hits every other enemy next to it.",
+    },
+    u.blast && { label: "Blast", text: "Its shots also hit every enemy next to the target." },
+    u.lifeDrain > 0 && {
+      label: `Life drain ${u.lifeDrain}%`,
+      text: `Heals itself for ${u.lifeDrain}% of the damage it deals, raising its own fallen.`,
+    },
+    u.doubleStrike && {
+      label: u.shots > 0 ? "Shoots twice" : "Strikes twice",
+      text: u.shots > 0 ? "Looses two volleys each turn." : "Attacks twice each turn.",
+    },
+    u.unanswered && { label: "No retaliation", text: "Enemies it attacks cannot strike back." },
+    u.charge > 0 && {
+      label: `Charge +${u.charge}%`,
+      text: `+${u.charge}% melee damage for every hex it moved before striking.`,
+    },
+    u.deathblow > 0 && {
+      label: `Deathblow ${u.deathblow}%`,
+      text: `A ${u.deathblow}% chance that a strike deals double damage.`,
+    },
+    u.crushing > 0 && {
+      label: `Crushing ${u.crushing}%`,
+      text: `Its blows ignore ${u.crushing}% of the target's defense.`,
+    },
+    u.evasion > 0 && {
+      label: `Evasion ${u.evasion}%`,
+      text: `A ${u.evasion}% chance that an attack on it misses completely.`,
+    },
+    u.shieldWall > 0 && {
+      label: `Shield wall ${u.shieldWall}%`,
+      text: `Takes ${u.shieldWall}% less damage from shots.`,
+    },
+    u.retaliations !== null &&
+      u.retaliations > 1 && {
+        label: `Retaliates ×${u.retaliations}`,
+        text: `Strikes back ${u.retaliations} times each round.`,
+      },
+    u.blessed && { label: "Blessed", text: "Always deals its highest damage." },
+    u.regenerates && { label: "Regenerates", text: "Heals its top creature fully each round." },
+  ];
+  return list.filter((a): a is Ability => a !== false);
+}
+
 /** A unit's special abilities as short labels. */
-export const unitTraits = (u: UnitDef): string[] =>
-  [
-    u.shots ? "Ranged" : null,
-    u.flying ? "Flies" : null,
-    u.breath ? "Fire breath" : null,
-    u.strikesAll ? "Strikes all around" : null,
-    u.regenerates ? "Regenerates" : null,
-  ].filter((t): t is string => t !== null);
+export const unitTraits = (u: UnitDef): string[] => unitAbilities(u).map((a) => a.label);
 
 export const unitStats = (u: UnitDef): string =>
   [

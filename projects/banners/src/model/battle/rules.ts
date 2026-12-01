@@ -1,7 +1,7 @@
 import type { Content, UnitDef } from "../../content/types";
 import { type Random, randomInt } from "../../core/random";
 import { emptyArmy } from "../rules/armies";
-import { heroStat, skillBonus, spellPower } from "../rules/heroes";
+import { heroSpellStrength, heroStat, skillBonus, unitSpecialty } from "../rules/heroes";
 import type { Army } from "../state";
 import { type Hex, hexBeyond, hexDistance, hexFromKey, hexKey, hexNeighbors } from "./hex";
 import type {
@@ -83,10 +83,11 @@ export function createBattle(
         col: side === 0 ? 0 : columns - 1,
         row: rowsUsed[i] ?? 0,
         shots: unit?.shots ?? 0,
-        retaliations: 1,
+        retaliations: unit?.retaliations ?? content.rules.battle.retaliationsPerRound,
         defending: false,
         waited: false,
         speedBonus: 0,
+        moved: 0,
       });
     });
   });
@@ -104,14 +105,15 @@ export function createBattle(
 export const speedOf = (content: Content, state: BattleState, stack: BattleStack): number =>
   unitOf(content, stack).speed +
   stack.speedBonus +
-  skillBonus(content, state.sides[stack.side].hero, "speed");
+  skillBonus(content, state.sides[stack.side].hero, "speed") +
+  unitSpecialty(content, state.sides[stack.side].hero, stack.unit).speed;
 
 /** Starts a round: refreshes retaliations, heals regenerators and orders the queue by speed. */
 export function beginRound(content: Content, state: BattleState): void {
   state.round++;
   state.spellCast = [false, false];
   for (const s of liveStacks(state)) {
-    s.retaliations = content.rules.battle.retaliationsPerRound;
+    s.retaliations = unitOf(content, s).retaliations ?? content.rules.battle.retaliationsPerRound;
     s.waited = false;
     const unit = unitOf(content, s);
     if (unit.regenerates) s.hp = unit.hp;
@@ -128,6 +130,7 @@ export function takeNextStack(state: BattleState): BattleStack | undefined {
     if (stack && stack.count > 0) {
       state.current = stack.id;
       stack.defending = false;
+      stack.moved = 0;
       return stack;
     }
   }
@@ -212,9 +215,18 @@ export function splashTargets(
   state: BattleState,
   attacker: BattleStack,
   target: BattleStack,
+  ranged = false,
 ): BattleStack[] {
   const unit = unitOf(content, attacker);
   const hit: BattleStack[] = [];
+  if (ranged) {
+    if (unit.blast)
+      for (const n of hexNeighbors(state.columns, state.rows, target.col, target.row)) {
+        const other = stackAt(state, n.col, n.row);
+        if (other && other.side !== attacker.side && other !== target) hit.push(other);
+      }
+    return hit;
+  }
   if (unit.breath) {
     const beyond = hexBeyond(attacker, target);
     const victim = stackAt(state, beyond.col, beyond.row);
@@ -249,24 +261,38 @@ export function damageRange(
 ): { min: number; max: number; multiplier: number } {
   const a = unitOf(content, attacker);
   const t = unitOf(content, target);
-  const attack = a.attack + heroStatOf(content, state, attacker.side, "attack");
+  const attackerHero = state.sides[attacker.side].hero;
+  const targetHero = state.sides[target.side].hero;
+  const attack =
+    a.attack +
+    heroStatOf(content, state, attacker.side, "attack") +
+    unitSpecialty(content, attackerHero, attacker.unit).attack;
   const defenseBonus = target.defending
     ? Math.ceil(t.defense * content.rules.battle.defendBonus) + 1
     : 0;
-  const defense = t.defense + heroStatOf(content, state, target.side, "defense") + defenseBonus;
+  // Crushing blows ignore part of the target's defense.
+  const defense =
+    (t.defense +
+      heroStatOf(content, state, target.side, "defense") +
+      unitSpecialty(content, targetHero, target.unit).defense +
+      defenseBonus) *
+    (1 - a.crushing / 100);
   let multiplier =
     attack >= defense
       ? Math.min(3, 1 + 0.1 * (attack - defense))
       : Math.max(0.3, 1 - 0.05 * (defense - attack));
   if (a.shots > 0 && !ranged) multiplier *= 0.5;
+  if (ranged) multiplier *= 1 - t.shieldWall / 100;
+  else multiplier *= 1 + (a.charge * attacker.moved) / 100;
   multiplier *=
     1 + skillBonus(content, state.sides[attacker.side].hero, ranged ? "archery" : "offense") / 100;
   multiplier *= Math.max(
     0.2,
     1 - skillBonus(content, state.sides[target.side].hero, "armor") / 100,
   );
+  const low = a.blessed ? a.maxDamage : a.minDamage;
   return {
-    min: Math.max(1, Math.round(attacker.count * a.minDamage * multiplier)),
+    min: Math.max(1, Math.round(attacker.count * low * multiplier)),
     max: Math.max(1, Math.round(attacker.count * a.maxDamage * multiplier)),
     multiplier,
   };
@@ -285,6 +311,27 @@ export function applyDamage(content: Content, stack: BattleStack, damage: number
   return before - stack.count;
 }
 
+/** Raises a stack's fallen with healing; never above its strength at the start. Returns how many rose. */
+export function drainLife(content: Content, stack: BattleStack, amount: number): number {
+  if (stack.count <= 0 || amount <= 0) return 0;
+  const maxHp = unitOf(content, stack).hp;
+  const before = stack.count;
+  const pool = Math.min(
+    stack.initialCount * maxHp,
+    (stack.count - 1) * maxHp + stack.hp + Math.round(amount),
+  );
+  stack.count = Math.ceil(pool / maxHp);
+  stack.hp = pool - (stack.count - 1) * maxHp;
+  return stack.count - before;
+}
+
+const healthOf = (content: Content, stack: BattleStack): number =>
+  stack.count > 0 ? (stack.count - 1) * unitOf(content, stack).hp + stack.hp : 0;
+
+/**
+ * One stack strikes another. `splash` marks a second hit from breath, heads or a blast: it costs
+ * no ammunition.
+ */
 export function strike(
   content: Content,
   state: BattleState,
@@ -292,19 +339,42 @@ export function strike(
   target: BattleStack,
   ranged: boolean,
   rng: Random,
+  splash = false,
 ): StrikeResult {
   const unit = unitOf(content, attacker);
+  const t = unitOf(content, target);
+  if (ranged && !splash) attacker.shots--;
+  const result: StrikeResult = {
+    attacker: attacker.id,
+    target: target.id,
+    ranged,
+    damage: 0,
+    killed: 0,
+  };
+  if (t.evasion > 0 && rng() * 100 < t.evasion) {
+    result.evaded = true;
+    return result;
+  }
   const { multiplier } = damageRange(content, state, attacker, target, ranged);
   // Roll up to 20 creatures and scale, so huge stacks stay fast but still vary.
   const rolls = Math.min(attacker.count, 20);
   let base = 0;
-  for (let i = 0; i < rolls; i++) base += randomInt(rng, unit.minDamage, unit.maxDamage);
+  for (let i = 0; i < rolls; i++)
+    base += unit.blessed ? unit.maxDamage : randomInt(rng, unit.minDamage, unit.maxDamage);
   base *= attacker.count / rolls;
-  const damage = Math.max(1, Math.round(base * multiplier));
-  if (ranged) attacker.shots--;
-  const killed = applyDamage(content, target, damage);
+  if (unit.deathblow > 0 && rng() * 100 < unit.deathblow) {
+    base *= 2;
+    result.deathblow = true;
+  }
+  result.damage = Math.max(1, Math.round(base * multiplier));
+  const health = healthOf(content, target);
+  result.killed = applyDamage(content, target, result.damage);
+  if (unit.lifeDrain > 0) {
+    const dealt = Math.min(result.damage, health);
+    result.drained = drainLife(content, attacker, (dealt * unit.lifeDrain) / 100);
+  }
   updateOutcome(state);
-  return { attacker: attacker.id, target: target.id, ranged, damage, killed };
+  return result;
 }
 
 export function castableSpells(content: Content, state: BattleState, side: Side): string[] {
@@ -335,11 +405,7 @@ export function spellAmount(
   spellId: string,
 ): number {
   const hero = state.sides[side].hero;
-  const spell = content.spells[spellId];
-  if (!hero || !spell) return 0;
-  const raw = spellPower(content, spellId, heroStat(content, hero, "power"));
-  const boost = spell.effect === "damage" ? 1 + skillBonus(content, hero, "spellDamage") / 100 : 1;
-  return Math.round(raw * boost);
+  return hero ? heroSpellStrength(content, hero, spellId) : 0;
 }
 
 export function castSpell(

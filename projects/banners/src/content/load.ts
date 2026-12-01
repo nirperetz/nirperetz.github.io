@@ -12,12 +12,13 @@ import type {
   SkillNode,
   SkillRules,
   SkillTree,
+  SpecialtyDef,
   SpellDef,
   TerrainDef,
   TownStyle,
   UnitDef,
 } from "./types";
-import { TOWN_STYLES } from "./types";
+import { SKILL_EFFECTS, TOWN_STYLES } from "./types";
 
 /**
  * Loads public/data/*.json, fills in defaults and checks every cross-reference, so a typo in a
@@ -94,6 +95,17 @@ const unit = (id: string, u: Raw): UnitDef => ({
   flying: u.flying === true,
   breath: u.breath === true,
   strikesAll: u.strikesAll === true,
+  lifeDrain: num(u.lifeDrain),
+  doubleStrike: u.doubleStrike === true,
+  unanswered: u.unanswered === true,
+  charge: num(u.charge),
+  deathblow: num(u.deathblow),
+  crushing: num(u.crushing),
+  evasion: num(u.evasion),
+  shieldWall: num(u.shieldWall),
+  retaliations: typeof u.retaliations === "number" ? u.retaliations : null,
+  blast: u.blast === true,
+  blessed: u.blessed === true,
   animation: animation(u.animation),
   icon: strOrNull(u.icon),
 });
@@ -129,6 +141,27 @@ function faction(id: string, f: Raw): FactionDef {
   };
 }
 
+function specialty(raw: unknown): SpecialtyDef | null {
+  const s = record<unknown>(raw);
+  if (!s.name) return null;
+  const unit = record<unknown>(s.unit);
+  const spell = record<unknown>(s.spell);
+  return {
+    name: str(s.name),
+    description: str(s.description),
+    effects: record<number>(s.effects),
+    unit: unit.id
+      ? {
+          id: str(unit.id),
+          attack: num(unit.attack),
+          defense: num(unit.defense),
+          speed: num(unit.speed),
+        }
+      : null,
+    spell: spell.id ? { id: str(spell.id), percent: num(spell.percent) } : null,
+  };
+}
+
 const hero = (id: string, h: Raw): HeroDef => ({
   id,
   name: str(h.name, id),
@@ -143,6 +176,7 @@ const hero = (id: string, h: Raw): HeroDef => ({
   spells: list<string>(h.spells),
   skills: list<string>(h.skills),
   army: list<[string, number]>(h.army),
+  specialty: specialty(h.specialty),
   animation: animation(h.animation),
   icon: strOrNull(h.icon),
 });
@@ -237,6 +271,12 @@ function validate(c: Content): void {
     known("faction", c.factions, h.faction, `heroes.json: ${h.id}`);
     for (const [u] of h.army) known("unit", c.units, u, `heroes.json: ${h.id}`);
     for (const s of h.spells) known("spell", c.spells, s, `heroes.json: ${h.id}`);
+    const sp = h.specialty;
+    if (sp?.unit) known("unit", c.units, sp.unit.id, `heroes.json: ${h.id} specialty`);
+    if (sp?.spell) known("spell", c.spells, sp.spell.id, `heroes.json: ${h.id} specialty`);
+    for (const e of Object.keys(sp?.effects ?? {}))
+      if (!(SKILL_EFFECTS as readonly string[]).includes(e))
+        fail(`heroes.json: ${h.id} specialty has unknown effect "${e}"`);
   }
   for (const b of c.buildings) {
     if (b.faction) known("faction", c.factions, b.faction, `buildings.json: ${b.id}`);

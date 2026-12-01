@@ -149,6 +149,7 @@
     "shots": 0,
     "cost": 200,
     "growth": 6,
+    "shieldWall": 25,
     "sprite": null,
     "look": {
       "skin": "#e5b58c",
@@ -219,6 +220,7 @@
     "shots": 0,
     "cost": 250,
     "growth": 4,
+    "retaliations": 2,
     "sprite": null,
     "look": {
       "skin": "#e5b58c",
@@ -292,6 +294,7 @@
     "shots": 0,
     "cost": 300,
     "growth": 3,
+    "charge": 8,
     "sprite": null,
     "look": {
       "skin": "#e5b58c",
@@ -367,6 +370,7 @@
     "shots": 0,
     "cost": 600,
     "growth": 2,
+    "blessed": true,
     "sprite": null,
     "look": {
       "skin": "#e5b58c",
@@ -581,6 +585,7 @@
     "shots": 0,
     "cost": 200,
     "growth": 5,
+    "doubleStrike": true,
     "sprite": null,
     "look": {
       "skin": "#7fb04a",
@@ -649,6 +654,7 @@
     "shots": 0,
     "cost": 300,
     "growth": 4,
+    "crushing": 25,
     "sprite": null,
     "look": {
       "skin": "#c9a36a",
@@ -789,6 +795,7 @@
     "shots": 0,
     "cost": 750,
     "growth": 2,
+    "crushing": 50,
     "sprite": null,
     "look": {
       "skin": "#b89470",
@@ -991,6 +998,7 @@
     "shots": 0,
     "cost": 220,
     "growth": 6,
+    "shieldWall": 30,
     "sprite": null,
     "animation": {
       "sheet": "assets/units/huscarl.png",
@@ -1056,6 +1064,7 @@
     "shots": 0,
     "cost": 280,
     "growth": 4,
+    "retaliations": 2,
     "sprite": null,
     "animation": {
       "sheet": "assets/units/manatarms.png",
@@ -1124,6 +1133,7 @@
     "shots": 0,
     "cost": 380,
     "growth": 3,
+    "crushing": 35,
     "sprite": null,
     "animation": {
       "sheet": "assets/units/hammerguard.png",
@@ -1190,6 +1200,7 @@
     "shots": 6,
     "cost": 650,
     "growth": 2,
+    "blast": true,
     "sprite": null,
     "animation": {
       "sheet": "assets/units/hedgewizard.png",
@@ -1270,6 +1281,7 @@
     "shots": 0,
     "cost": 50,
     "growth": 10,
+    "shieldWall": 30,
     "look": {
       "skull": true,
       "ribs": true,
@@ -1408,6 +1420,8 @@
     "shots": 0,
     "cost": 200,
     "growth": 5,
+    "evasion": 30,
+    "flying": true,
     "look": {
       "ghost": true,
       "skin": "#dff2f2",
@@ -1475,6 +1489,8 @@
     "shots": 0,
     "cost": 400,
     "growth": 4,
+    "lifeDrain": 60,
+    "flying": true,
     "regenerates": true,
     "look": {
       "skin": "#e6dde6",
@@ -1545,6 +1561,7 @@
     "shots": 10,
     "cost": 650,
     "growth": 3,
+    "blast": true,
     "look": {
       "skull": true,
       "skin": "#dcd4bc",
@@ -1626,6 +1643,7 @@
     "shots": 0,
     "cost": 1000,
     "growth": 2,
+    "deathblow": 20,
     "look": {
       "skin": "#d8d0dc",
       "body": "#2a2a33",
@@ -1770,6 +1788,7 @@
     "shots": 10,
     "cost": 150,
     "growth": 8,
+    "doubleStrike": true,
     "sprite": null,
     "look": {
       "skin": "#e8c09a",
@@ -1845,6 +1864,7 @@
     "shots": 0,
     "cost": 200,
     "growth": 6,
+    "shieldWall": 50,
     "sprite": null,
     "look": {
       "skin": "#e8c09a",
@@ -1917,6 +1937,7 @@
     "shots": 0,
     "cost": 300,
     "growth": 4,
+    "charge": 6,
     "sprite": null,
     "look": {
       "skin": "#e8c09a",
@@ -1988,6 +2009,7 @@
     "shots": 0,
     "cost": 450,
     "growth": 3,
+    "unanswered": true,
     "sprite": null,
     "look": {
       "skin": "#d9a57c",
@@ -2060,6 +2082,7 @@
     "shots": 0,
     "cost": 800,
     "growth": 2,
+    "crushing": 40,
     "sprite": null,
     "look": {
       "skin": "#a9c4d6",
@@ -2277,6 +2300,7 @@
     "shots": 0,
     "cost": 240,
     "growth": 5,
+    "retaliations": 2,
     "sprite": null,
     "look": {
       "beast": "griffin",
@@ -2343,6 +2367,7 @@
     "shots": 0,
     "cost": 380,
     "growth": 4,
+    "deathblow": 15,
     "sprite": null,
     "look": {
       "scale": 1.22,
@@ -2413,6 +2438,7 @@
     "shots": 0,
     "cost": 550,
     "growth": 3,
+    "unanswered": true,
     "sprite": null,
     "look": {
       "beast": "hydra",

@@ -17,8 +17,10 @@ export interface HeroStackView {
   name: string;
   count: number;
   stats: string;
-  traits: string[];
+  traits: { label: string; text: string }[];
   health: number;
+  /** The hero's specialty boosts this stack, e.g. "+2 attack, +2 defense (Lance captain)". */
+  boost: string | null;
 }
 
 export interface HeroScreenProps {
@@ -26,6 +28,7 @@ export interface HeroScreenProps {
   title: string;
   faction: string;
   bio: string;
+  specialty: { name: string; description: string } | null;
   level: number;
   portrait: string | null;
   crest: string;
@@ -112,6 +115,19 @@ export class HeroScreenView {
         h("h2", { class: "hero-sheet__name" }, p.name),
         h("p", { class: "hero-sheet__title" }, `Level ${p.level} ${p.title}`),
         h("p", { class: "hero-sheet__bio" }, p.bio),
+        p.specialty
+          ? h(
+              "p",
+              { class: "specialty" },
+              h("span", { class: "specialty__badge", "aria-hidden": "true" }, "★"),
+              h(
+                "span",
+                null,
+                h("strong", { class: "specialty__name" }, p.specialty.name),
+                h("span", { class: "specialty__text" }, p.specialty.description),
+              ),
+            )
+          : null,
         h("p", { class: "hero-sheet__where muted" }, p.location),
         meter(
           `Experience · level ${p.level + 1} at ${formatNumber(p.xp.next)}`,
@@ -276,9 +292,21 @@ export class HeroScreenView {
                       "span",
                       { class: "troop__name" },
                       s.name,
-                      s.traits.map((t) => tag(t, "accent")),
+                      s.traits.map((t) => {
+                        const el = tag(t.label, "accent");
+                        el.title = t.text;
+                        return el;
+                      }),
                     ),
                     h("span", { class: "troop__stats" }, s.stats),
+                    s.traits.length
+                      ? h(
+                          "span",
+                          { class: "troop__abilities" },
+                          s.traits.map((t) => t.text).join(" "),
+                        )
+                      : null,
+                    s.boost ? h("span", { class: "troop__boost" }, `★ ${s.boost}`) : null,
                   ),
                   h(
                     "span",

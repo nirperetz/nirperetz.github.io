@@ -6,7 +6,7 @@ import { Signal } from "../core/signal";
 import { dailyIncome } from "../model/rules/economy";
 import { heroStat, maxMana, maxMovement, xpForLevel } from "../model/rules/heroes";
 import { castles, dayOfWeek, weekOf } from "../model/rules/world";
-import { unitStats } from "../view/format";
+import { unitAbilities, unitStats } from "../view/format";
 import type { ChronicleView } from "../view/hud/chronicle-view";
 import type { DockView } from "../view/hud/dock-view";
 import type { HeroPanelView } from "../view/hud/hero-panel-view";
@@ -132,6 +132,9 @@ export class HudMediator {
       image: unit.icon,
       content: [
         h("p", null, unitStats(unit)),
+        ...unitAbilities(unit).map((a) =>
+          h("p", { class: "ability" }, h("strong", null, `${a.label}. `), a.text),
+        ),
         h("p", { class: "muted" }, `Grows by ${unit.growth} a week · costs ${unit.cost} gold`),
       ],
       choices: [

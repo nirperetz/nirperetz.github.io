@@ -1,4 +1,5 @@
 import { context2d, INK, inkOutline, makeCanvas, roundRect } from "../src/view/art/ink";
+import { paintBust } from "./bust";
 import { CLIP_SPECS, type ClipName, clipsFor, type Effects, frameOf } from "./clips";
 import { type Marks, paintFigure } from "./figure";
 import type { Look } from "./look";
@@ -295,33 +296,65 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
-/**
- * A hero's face: head and shoulders on foot, without banner, shield or mount, painted large
- * over the faction's colour, for hero cards and the hero screen.
- */
-export function renderPortrait(look: Look, backdrop: string, size = 256): HTMLCanvasElement {
-  const bare: Look = { ...look, mount: undefined, caparison: undefined, weapon: undefined };
-  bare.shield = undefined;
-  bare.scale = 1;
-  const unit = size / 35;
-  const headX = size * 0.46;
-  const headY = size * 0.5;
-  const figure = makeCanvas(size, size);
-  const fg = context2d(figure);
-  // The head sits at (0, -30) in figure units.
-  fg.translate(headX, headY + 30 * unit);
-  fg.scale(unit, unit);
-  // With nothing in the hand, the arm hangs at the side.
-  const pose = { ...frameOf(bare, "idle", 0).pose, frontArm: 1.3 };
-  paintFigure(fg, bare, pose);
-  const body = inkOutline(figure, size / 64);
+/** Frames in one loop of a hero portrait, and how long each shows. */
+export const PORTRAIT_FRAMES = 16;
+export const PORTRAIT_DELAY = 140;
 
+/**
+ * A hero's face for hero cards, the hero screen and the lobby: head and shoulders, seen from the
+ * front, over the faction's colour. One loop of breathing with a blink near the end.
+ */
+export function renderPortraitFrames(
+  look: Look,
+  backdrop: string,
+  size = 224,
+  count = PORTRAIT_FRAMES,
+): HTMLCanvasElement[] {
+  const card = portraitCard(backdrop, size);
+  const frame = portraitFrame(size);
+  return Array.from({ length: count }, (_, i) => {
+    const t = i / count;
+    const blink = i === count - 3 ? 1 : i === count - 4 || i === count - 2 ? 0.55 : 0;
+    const layer = makeCanvas(size, size);
+    const lg = context2d(layer);
+    lg.scale(size / 100, size / 100);
+    paintBust(lg, look, { t, blink });
+    const body = inkOutline(layer, size / 96);
+    const c = makeCanvas(size, size);
+    const g = context2d(c);
+    g.drawImage(card, 0, 0);
+    g.save();
+    portraitClip(g, size);
+    g.clip();
+    g.drawImage(body, 0, 0);
+    const shadeGrad = g.createLinearGradient(0, size * 0.78, 0, size);
+    shadeGrad.addColorStop(0, "rgba(11,10,8,0)");
+    shadeGrad.addColorStop(1, "rgba(11,10,8,.5)");
+    g.fillStyle = shadeGrad;
+    g.fillRect(0, 0, size, size);
+    g.restore();
+    g.drawImage(frame, 0, 0);
+    return c;
+  });
+}
+
+/** The still first frame, for previews. */
+export const renderPortrait = (look: Look, backdrop: string, size = 224): HTMLCanvasElement =>
+  renderPortraitFrames(look, backdrop, size, 1)[0] ?? makeCanvas(size, size);
+
+function portraitClip(g: CanvasRenderingContext2D, size: number): void {
+  const inset = size * 0.035;
+  roundRect(g, inset, inset, size - inset * 2, size - inset * 2, size * 0.11);
+}
+
+/** The background: the faction's colour lit from behind the head, with a faint sunburst. */
+function portraitCard(backdrop: string, size: number): HTMLCanvasElement {
   const c = makeCanvas(size, size);
   const g = context2d(c);
-  const inset = size * 0.035;
-  const radius = size * 0.11;
-  roundRect(g, inset, inset, size - inset * 2, size - inset * 2, radius);
-  const bg = g.createRadialGradient(headX, headY, size * 0.05, size / 2, size / 2, size * 0.7);
+  const cx = size / 2;
+  const cy = size * 0.42;
+  portraitClip(g, size);
+  const bg = g.createRadialGradient(cx, cy, size * 0.05, cx, size / 2, size * 0.7);
   bg.addColorStop(0, mix(backdrop, "#f6e8c6", 0.55));
   bg.addColorStop(0.55, backdrop);
   bg.addColorStop(1, mix(backdrop, "#0b0a08", 0.6));
@@ -329,30 +362,30 @@ export function renderPortrait(look: Look, backdrop: string, size = 256): HTMLCa
   g.fill();
   g.save();
   g.clip();
-  // a faint sunburst behind the head
   g.globalAlpha = 0.12;
   g.fillStyle = "#fff6dc";
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
     g.beginPath();
-    g.moveTo(headX, headY);
-    g.arc(headX, headY, size, a, a + Math.PI / 32);
+    g.moveTo(cx, cy);
+    g.arc(cx, cy, size, a, a + Math.PI / 32);
     g.closePath();
     g.fill();
   }
-  g.globalAlpha = 1;
-  g.drawImage(body, 0, 0);
-  const shade = g.createLinearGradient(0, size * 0.7, 0, size);
-  shade.addColorStop(0, "rgba(11,10,8,0)");
-  shade.addColorStop(1, "rgba(11,10,8,.55)");
-  g.fillStyle = shade;
-  g.fillRect(0, 0, size, size);
   g.restore();
-  roundRect(g, inset, inset, size - inset * 2, size - inset * 2, radius);
+  return c;
+}
+
+/** The dark rounded frame drawn over everything. */
+function portraitFrame(size: number): HTMLCanvasElement {
+  const c = makeCanvas(size, size);
+  const g = context2d(c);
+  const inset = size * 0.035;
+  portraitClip(g, size);
   g.strokeStyle = INK;
   g.lineWidth = size * 0.045;
   g.stroke();
-  roundRect(g, inset * 2.2, inset * 2.2, size - inset * 4.4, size - inset * 4.4, radius * 0.8);
+  roundRect(g, inset * 2.2, inset * 2.2, size - inset * 4.4, size - inset * 4.4, size * 0.088);
   g.strokeStyle = "rgba(255,240,200,.35)";
   g.lineWidth = size * 0.012;
   g.stroke();

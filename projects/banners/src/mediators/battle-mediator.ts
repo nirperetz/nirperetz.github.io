@@ -17,6 +17,7 @@ import { heroStat, maxMana } from "../model/rules/heroes";
 import { castles } from "../model/rules/world";
 import type { BattleScreenView, BattleSideCard } from "../view/battle/battle-screen-view";
 import type { BattleFieldView, HexPointer } from "../view/battle/battle-view";
+import { unitTraits } from "../view/format";
 import type { DialogLayer } from "../view/screens/dialog-layer";
 import { playerColor } from "../view/theme";
 import { crestOf, frameScheduler, isTyping, portraitOf } from "./present";
@@ -181,12 +182,18 @@ export class BattleMediator {
     const target = p ? stackAt(state, p.col, p.row) : undefined;
     if (!target || !stack) return this.#ctx.battle.message;
     const u = unitOf(content, target);
-    let line = `${target.count} ${u.name} · Atk ${u.attack} Def ${u.defense} · Dmg ${u.minDamage}–${u.maxDamage} · HP ${target.hp}/${u.hp} · Speed ${speedOf(content, state, target)}${u.shots ? ` · Shots ${target.shots}` : ""}`;
+    const traits = unitTraits(u).filter((t) => t !== "Ranged");
+    let line = `${target.count} ${u.name} · Atk ${u.attack} Def ${u.defense} · Dmg ${u.minDamage}–${u.maxDamage} · HP ${target.hp}/${u.hp} · Speed ${speedOf(content, state, target)}${u.shots ? ` · Shots ${target.shots}` : ""}${traits.length ? ` · ${traits.join(", ")}` : ""}`;
     const plan = p
       ? planAt(this.#ctx, p.col, p.row, p, this.#field.hexCenter, this.#pendingSpell)
       : null;
     if (plan && (plan.type === "melee" || plan.type === "shoot")) {
-      const d = damageRange(content, state, stack, target, plan.type === "shoot");
+      // A charge counts the hexes the attacker will cover on the way in.
+      const moved =
+        plan.type === "melee"
+          ? (reachableHexes(content, state, stack).get(plan.from)?.distance ?? 0)
+          : 0;
+      const d = damageRange(content, state, { ...stack, moved }, target, plan.type === "shoot");
       line += ` — ${plan.type === "shoot" ? "Shoot" : "Attack"}: ${d.min}–${d.max} damage`;
     }
     return line;

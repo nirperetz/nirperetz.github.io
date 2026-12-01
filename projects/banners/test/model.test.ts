@@ -8,6 +8,7 @@ import {
   beginRound,
   createBattle,
   damageRange,
+  drainLife,
   liveStacks,
   reachableHexes,
   splashTargets,
@@ -20,6 +21,7 @@ import { createGame, defaultSetup } from "../src/model/new-game";
 import { addTroops, campArmy, emptyArmy } from "../src/model/rules/armies";
 import { advanceDay, dailyIncome } from "../src/model/rules/economy";
 import { isSeen } from "../src/model/rules/fog";
+import { heroSpellStrength, skillBonus, unitSpecialty } from "../src/model/rules/heroes";
 import { findPaths, routeTo, stepCost } from "../src/model/rules/pathfinding";
 import { castles, tileIndex } from "../src/model/rules/world";
 
@@ -185,10 +187,7 @@ describe("battle rules", () => {
   });
 
   /** The same data with one unit's abilities switched on. */
-  const withAbilities = (
-    id: string,
-    flags: { flying?: boolean; breath?: boolean; strikesAll?: boolean },
-  ) => {
+  const withAbilities = (id: string, flags: Partial<import("../src/content/types").UnitDef>) => {
     const copy = structuredClone(content);
     const unit = copy.units[id];
     if (!unit) throw new Error(`no ${id}`);
@@ -254,5 +253,136 @@ describe("battle rules", () => {
     const friend = { ...a, id: battle.stacks.length, ...n2 };
     battle.stacks.push(friend);
     expect(splashTargets(hydras, battle, a, t).map((s) => s.id)).toEqual([second.id]);
+  });
+
+  /** A 10-vs-10 militia fight on data with abilities switched on for one or both units. */
+  const duel = (left: Partial<import("../src/content/types").UnitDef>, right = {}) => {
+    const copy = structuredClone(content);
+    Object.assign(copy.units.militia ?? {}, left);
+    Object.assign(copy.units.goblin ?? {}, right);
+    const battle = fightOf(["militia", 10], ["goblin", 10]);
+    const [a, t] = battle.stacks;
+    if (!a || !t) throw new Error("no stacks");
+    return { copy, battle, a, t };
+  };
+
+  it("drains life to raise the attacker's own fallen, never above its starting count", () => {
+    const { copy, battle, a, t } = duel({ lifeDrain: 100, maxDamage: 4, minDamage: 4 });
+    const hp = copy.units.militia?.hp ?? 1;
+    applyDamage(copy, a, hp * 3);
+    expect(a.count).toBe(7);
+    const r = strike(copy, battle, a, t, false, mulberry32(1));
+    expect(r.drained).toBeGreaterThan(0);
+    expect(a.count).toBeLessThanOrEqual(a.initialCount);
+    applyDamage(copy, a, hp * 4);
+    const missing = a.initialCount - a.count;
+    expect(missing).toBeGreaterThan(0);
+    expect(drainLife(copy, a, 10_000)).toBe(missing);
+    expect(a.count).toBe(a.initialCount);
+  });
+
+  it("crushes defense and walls off arrows", () => {
+    const plain = duel({});
+    const crush = duel({ crushing: 100 });
+    const base = damageRange(plain.copy, plain.battle, plain.a, plain.t, false).multiplier;
+    expect(
+      damageRange(crush.copy, crush.battle, crush.a, crush.t, false).multiplier,
+    ).toBeGreaterThan(base);
+    const wall = duel({}, { shieldWall: 50 });
+    expect(damageRange(wall.copy, wall.battle, wall.a, wall.t, true).multiplier).toBeCloseTo(
+      damageRange(plain.copy, plain.battle, plain.a, plain.t, true).multiplier / 2,
+    );
+  });
+
+  it("charges harder for every hex moved, and the blessed always roll highest", () => {
+    const { copy, battle, a, t } = duel({ charge: 10 });
+    const still = damageRange(copy, battle, a, t, false).multiplier;
+    a.moved = 5;
+    expect(damageRange(copy, battle, a, t, false).multiplier).toBeCloseTo(still * 1.5);
+    const holy = duel({ blessed: true });
+    const range = damageRange(holy.copy, holy.battle, holy.a, holy.t, false);
+    expect(range.min).toBe(range.max);
+  });
+
+  it("evades completely, and deathblows double the damage", () => {
+    const ghosts = duel({}, { evasion: 100 });
+    const miss = strike(ghosts.copy, ghosts.battle, ghosts.a, ghosts.t, false, mulberry32(2));
+    expect(miss).toMatchObject({ evaded: true, damage: 0, killed: 0 });
+    expect(ghosts.t.count).toBe(10);
+    const sure = duel({ deathblow: 100, blessed: true });
+    const plain = duel({ blessed: true });
+    const hit = strike(sure.copy, sure.battle, sure.a, sure.t, false, mulberry32(2));
+    const normal = strike(plain.copy, plain.battle, plain.a, plain.t, false, mulberry32(2));
+    expect(hit.deathblow).toBe(true);
+    expect(hit.damage).toBe(normal.damage * 2);
+  });
+
+  it("gives units their own number of retaliations each round", () => {
+    const { copy, battle, a } = duel({ retaliations: 3 });
+    beginRound(copy, battle);
+    expect(a.retaliations).toBe(3);
+  });
+
+  it("blasts the enemies around a shot's target, never its own side", () => {
+    const { copy, battle, a, t } = duel({ blast: true, shots: 5 });
+    Object.assign(t, { col: 6, row: 4 });
+    const around = hexNeighbors(battle.columns, battle.rows, 6, 4);
+    const [n0, n1] = around;
+    if (!n0 || !n1) throw new Error("no neighbours");
+    const enemy = { ...t, id: battle.stacks.length, ...n0 };
+    battle.stacks.push(enemy);
+    const friend = { ...a, id: battle.stacks.length, ...n1 };
+    battle.stacks.push(friend);
+    expect(splashTargets(copy, battle, a, t, true).map((s) => s.id)).toEqual([enemy.id]);
+    expect(splashTargets(copy, battle, a, t, false)).toEqual([]);
+  });
+});
+
+describe("hero specialties", () => {
+  const heroWith = (specialty: import("../src/content/types").SpecialtyDef) => {
+    const copy = structuredClone(content);
+    const def = copy.heroes.aldric;
+    if (!def) throw new Error("no aldric");
+    def.specialty = specialty;
+    const state = createGame(copy, "ai", defaultSetup(copy), 5);
+    const hero = state.heroes.find((h) => h?.id === "aldric");
+    if (!hero) throw new Error("aldric not in the game");
+    return { copy, hero };
+  };
+
+  it("adds its effects to the hero's skills", () => {
+    const { copy, hero } = heroWith({
+      name: "Scout",
+      description: "",
+      effects: { scouting: 3, income: 250 },
+      unit: null,
+      spell: null,
+    });
+    expect(skillBonus(copy, hero, "scouting")).toBe(3);
+    expect(skillBonus(copy, hero, "income")).toBe(250);
+  });
+
+  it("boosts one unit and one spell only", () => {
+    const { copy, hero } = heroWith({
+      name: "Captain",
+      description: "",
+      effects: {},
+      unit: { id: "lancer", attack: 2, defense: 1, speed: 1 },
+      spell: { id: "arrow", percent: 50 },
+    });
+    expect(unitSpecialty(copy, hero, "lancer")).toEqual({
+      id: "lancer",
+      attack: 2,
+      defense: 1,
+      speed: 1,
+    });
+    expect(unitSpecialty(copy, hero, "militia")).toMatchObject({ attack: 0, defense: 0, speed: 0 });
+    const plain = structuredClone(copy);
+    const def = plain.heroes.aldric;
+    if (def) def.specialty = null;
+    expect(heroSpellStrength(copy, hero, "arrow")).toBe(
+      Math.round(heroSpellStrength(plain, hero, "arrow") * 1.5),
+    );
+    expect(heroSpellStrength(copy, hero, "bolt")).toBe(heroSpellStrength(plain, hero, "bolt"));
   });
 });

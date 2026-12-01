@@ -2,17 +2,18 @@ import { PRIMARY_STATS, type PrimaryStat } from "../content/types";
 import type { Context } from "../controller/context";
 import {
   artifactBonus,
+  heroSpellStrength,
   heroStat,
   maxMana,
   maxMovement,
   sightRadius,
   skillBonus,
   skillTreeOf,
-  spellPower,
+  unitSpecialty,
   xpForLevel,
 } from "../model/rules/heroes";
 import type { Hero } from "../model/state";
-import { skillEffectText, unitStats, unitTraits } from "../view/format";
+import { skillEffectText, unitAbilities, unitStats } from "../view/format";
 import type { HeroScreenProps, HeroScreenView } from "../view/screens/hero-screen-view";
 import { playerColor } from "../view/theme";
 import { formatNumber } from "../view/ui/components";
@@ -140,7 +141,7 @@ export class HeroMediator {
       { label: "Sight", value: `${sightRadius(content, hero)} tiles around the hero` },
       {
         label: "Daily movement",
-        value: `${formatNumber(maxMovement(content, hero))}${moveBonus ? ` (${signed(moveBonus)} from skills and artifacts)` : ""}`,
+        value: `${formatNumber(maxMovement(content, hero))}${moveBonus ? ` (${signed(moveBonus)} from skills, artifacts and specialty)` : ""}`,
       },
       { label: "Spell points", value: `${maxMana(content, hero)} at most, ${signed(regen)} a day` },
       ...(income ? [{ label: "Gold", value: `${signed(income)} a day for the kingdom` }] : []),
@@ -170,19 +171,17 @@ export class HeroMediator {
         name: unit.name,
         count: stack.count,
         stats: unitStats(unit),
-        traits: unitTraits(unit),
+        traits: unitAbilities(unit).filter((a) => a.label !== "Ranged"),
         health: stack.count * unit.hp,
+        boost: boostText(unitSpecialty(content, hero, unit.id), def?.specialty?.name),
       };
     });
     const present = army.filter((s) => s !== null);
 
-    const power = heroStat(content, hero, "power");
-    const spellDamage = skillBonus(content, hero, "spellDamage");
     const spells = hero.spells.flatMap((id) => {
       const s = content.spells[id];
       if (!s) return [];
-      const raw = spellPower(content, id, power);
-      const amount = s.effect === "damage" ? Math.round(raw * (1 + spellDamage / 100)) : raw;
+      const amount = heroSpellStrength(content, hero, id);
       const effect =
         s.effect === "damage"
           ? `${amount} damage to one enemy stack`
@@ -215,6 +214,9 @@ export class HeroMediator {
       title: def?.title ?? faction?.heroTitle ?? "hero",
       faction: faction?.name ?? "",
       bio: def?.bio ?? "",
+      specialty: def?.specialty
+        ? { name: def.specialty.name, description: def.specialty.description }
+        : null,
       level: hero.level,
       portrait: portraitOf(content, hero.id),
       crest: crestOf(content, hero.faction),
@@ -239,4 +241,17 @@ export class HeroMediator {
       skills,
     };
   }
+}
+
+/** "+2 attack, +1 speed (Lance captain)", or null when the specialty does not touch this unit. */
+function boostText(
+  b: { attack: number; defense: number; speed: number },
+  specialty: string | undefined,
+): string | null {
+  const parts = [
+    b.attack ? `+${b.attack} attack` : null,
+    b.defense ? `+${b.defense} defense` : null,
+    b.speed ? `+${b.speed} speed` : null,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(", ")} from ${specialty ?? "the hero"}` : null;
 }

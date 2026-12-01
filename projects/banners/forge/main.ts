@@ -2,8 +2,8 @@ import { h, mount } from "../src/core/dom";
 import { BUILDING_GLYPHS, buildingIcon } from "./building-icons";
 import { CLIP_SPECS, type ClipName } from "./clips";
 import type { Look } from "./look";
-import { indexedPng } from "./png";
-import { type Forged, forge, renderPortrait } from "./sheet";
+import { animatedPng, indexedPng } from "./png";
+import { type Forged, forge, PORTRAIT_DELAY, renderPortraitFrames } from "./sheet";
 import "./forge.css";
 
 /**
@@ -111,7 +111,10 @@ function forgeEntry(e: Entry): Forged {
 }
 
 async function upload(path: string, canvas: HTMLCanvasElement): Promise<void> {
-  const blob = await indexedPng(canvas);
+  await uploadBlob(path, await indexedPng(canvas));
+}
+
+async function uploadBlob(path: string, blob: Blob): Promise<void> {
   const res = await fetch(`/__forge/file?path=${encodeURIComponent(path)}`, {
     method: "POST",
     body: blob,
@@ -125,7 +128,11 @@ async function save(e: Entry): Promise<void> {
   await upload(p.sheet, f.sheet);
   if (p.mask && f.mask) await upload(p.mask, f.mask);
   await upload(p.icon, f.icon);
-  if (p.portrait) await upload(p.portrait, renderPortrait(e.look, e.backdrop));
+  if (p.portrait)
+    await uploadBlob(
+      p.portrait,
+      await animatedPng(renderPortraitFrames(e.look, e.backdrop), PORTRAIT_DELAY),
+    );
   const animation = { sheet: p.sheet, ...(p.mask ? { mask: p.mask } : {}), ...f.animation };
   const res = await fetch("/__forge/entry", {
     method: "POST",

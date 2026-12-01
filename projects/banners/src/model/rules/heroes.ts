@@ -16,10 +16,28 @@ export function skillTreeOf(content: Content, hero: Hero): SkillTree {
   return content.skillTrees[id] ?? { id, name: "Skills", nodes: {} };
 }
 
+/** Learned skills plus the hero's specialty. */
 export function skillBonus(content: Content, hero: Hero | null, effect: SkillEffect): number {
   if (!hero) return 0;
   const tree = skillTreeOf(content, hero);
-  return hero.skills.reduce((sum, id) => sum + (tree.nodes[id]?.effects[effect] ?? 0), 0);
+  const learned = hero.skills.reduce((sum, id) => sum + (tree.nodes[id]?.effects[effect] ?? 0), 0);
+  return learned + specialtyEffect(content, hero, effect);
+}
+
+/** What the hero's specialty alone adds to a skill effect. */
+export const specialtyEffect = (content: Content, hero: Hero, effect: SkillEffect): number =>
+  content.heroes[hero.id]?.specialty?.effects[effect] ?? 0;
+
+const NO_UNIT_BONUS = { attack: 0, defense: 0, speed: 0 } as const;
+
+/** The specialty's bonus for stacks of one unit in this hero's army. */
+export function unitSpecialty(
+  content: Content,
+  hero: Hero | null,
+  unitId: string,
+): { attack: number; defense: number; speed: number } {
+  const unit = hero ? content.heroes[hero.id]?.specialty?.unit : null;
+  return unit && unit.id === unitId ? unit : NO_UNIT_BONUS;
 }
 
 export const artifactBonus = (content: Content, hero: Hero, bonus: ArtifactBonus): number =>
@@ -95,3 +113,18 @@ export const spellPower = (content: Content, spellId: string, power: number): nu
   const spell = content.spells[spellId];
   return spell ? spell.base + spell.perPower * power : 0;
 };
+
+/**
+ * How strong a spell is when this hero casts it: damage, health restored or speed gained,
+ * with spell power, the sorcery bonus for damage and the hero's spell specialty.
+ */
+export function heroSpellStrength(content: Content, hero: Hero, spellId: string): number {
+  const spell = content.spells[spellId];
+  if (!spell) return 0;
+  const raw = spellPower(content, spellId, heroStat(content, hero, "power"));
+  const sorcery =
+    spell.effect === "damage" ? 1 + skillBonus(content, hero, "spellDamage") / 100 : 1;
+  const special = content.heroes[hero.id]?.specialty?.spell;
+  const focus = special && special.id === spellId ? 1 + special.percent / 100 : 1;
+  return Math.round(raw * sorcery * focus);
+}

@@ -763,3 +763,13 @@ button.slot:hover {
     text-align: center;
   }
 }
+
+/* Unit abilities in the stack dialog */
+.dialog__body .ability {
+  font-size: var(--text-sm);
+  color: var(--bone-300);
+}
+
+.dialog__body .ability strong {
+  color: var(--gold-200);
+}

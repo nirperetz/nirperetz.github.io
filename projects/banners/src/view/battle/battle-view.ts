@@ -226,14 +226,22 @@ export class BattleFieldView implements BattlePresenter {
   async impact(result: StrikeResult): Promise<void> {
     const target = this.#scene?.state.stacks[result.target];
     if (target) {
-      this.#hurt.set(target.id, performance.now());
+      if (!result.evaded) this.#hurt.set(target.id, performance.now());
       this.#floaters.push({
         hex: { col: target.col, row: target.row },
-        text: `−${result.damage}`,
-        color: "#ffd27a",
+        text: result.evaded ? "Miss" : `${result.deathblow ? "Deathblow −" : "−"}${result.damage}`,
+        color: result.evaded ? "#cfd8e0" : result.deathblow ? "#ff7a5a" : "#ffd27a",
         since: performance.now(),
       });
     }
+    const attacker = this.#scene?.state.stacks[result.attacker];
+    if (attacker && result.drained)
+      this.#floaters.push({
+        hex: { col: attacker.col, row: attacker.row },
+        text: `+${result.drained}`,
+        color: "#9ff07a",
+        since: performance.now(),
+      });
     await sleep(320);
     this.#overrides.delete(result.attacker);
   }

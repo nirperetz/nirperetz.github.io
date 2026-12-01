@@ -64,6 +64,28 @@ export interface UnitDef {
   breath: boolean;
   /** Many heads: a melee strike also hits every other enemy stack next to it. */
   strikesAll: boolean;
+  /** Life drain: heals itself for this % of the damage it deals, raising its own fallen. */
+  lifeDrain: number;
+  /** Strikes, or shoots, twice each turn. */
+  doubleStrike: boolean;
+  /** Its target never strikes back. */
+  unanswered: boolean;
+  /** Charge: extra melee damage, in %, for every hex it moved before striking. */
+  charge: number;
+  /** Deathblow: chance, in %, that a strike deals double damage. */
+  deathblow: number;
+  /** Crushing: part of the target's defense, in %, that its strikes ignore. */
+  crushing: number;
+  /** Evasion: chance, in %, that an attack on it misses completely. */
+  evasion: number;
+  /** Shield wall: less damage from shots, in %. */
+  shieldWall: number;
+  /** How many times it strikes back each round; null for the rules' default. */
+  retaliations: number | null;
+  /** Blast: its shots also hit every enemy stack next to the target. */
+  blast: boolean;
+  /** Blessed: always deals its highest damage. */
+  blessed: boolean;
   animation: AnimationDef | null;
   icon: string | null;
 }
@@ -117,6 +139,18 @@ export interface FactionDef {
   town: TownLook;
 }
 
+/** What makes a hero different from the rest: a boost to one unit, one spell or the hero's skills. */
+export interface SpecialtyDef {
+  name: string;
+  description: string;
+  /** Added to the hero's skill effects (movement, income, offense, ...). */
+  effects: Partial<Record<SkillEffect, number>>;
+  /** Stacks of this unit in the hero's army fight better. */
+  unit: { id: string; attack: number; defense: number; speed: number } | null;
+  /** This spell is stronger, in %. */
+  spell: { id: string; percent: number } | null;
+}
+
 export interface HeroDef {
   id: string;
   name: string;
@@ -131,6 +165,7 @@ export interface HeroDef {
   spells: string[];
   skills: string[];
   army: [unit: string, count: number][];
+  specialty: SpecialtyDef | null;
   animation: AnimationDef | null;
   icon: string | null;
 }

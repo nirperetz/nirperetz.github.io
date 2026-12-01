@@ -79,13 +79,24 @@ Everything you balance or rename is in `public/data/`:
 
 | File | Controls |
 |---|---|
-| `units.json` | stats, cost, growth, abilities (`flying`, `breath`, `strikesAll`, `regenerates`), sprite sheet and icon of every creature |
+| `units.json` | stats, cost, growth, abilities, sprite sheet and icon of every creature (abilities below) |
 | `factions.json` | the six units per faction, dwelling names, heraldry, town style and layout, heroes, skill tree |
-| `heroes.json` | heroes: faction, class, stats, spells, skills, starting army, sprite sheet |
+| `heroes.json` | heroes: faction, class, stats, spells, skills, starting army, specialty, portrait, sprite sheet |
 | `buildings.json` | costs, requirements, income, spells taught, unique buildings and their effects |
 | `spells.json`, `artifacts.json`, `skills.json` | magic, treasure and skill trees |
 | `terrain.json` | movement cost (`null` is impassable), colour, map character, optional tile image |
 | `game.json` | start resources, income, market, AI, battle grid, map size and generation |
+
+**Creature abilities** (all optional in `units.json`): `flying`, `breath` (also burns the enemy
+behind the target), `strikesAll` (hits every adjacent enemy), `blast` (shots hit the enemies around
+the target), `lifeDrain` (% of damage healed, raising its own dead), `doubleStrike`, `unanswered`
+(no retaliation), `charge` (% damage per hex moved), `deathblow` (% chance of double damage),
+`crushing` (% of defense ignored), `evasion` (% chance an attack misses), `shieldWall` (% less damage
+from shots), `retaliations` (per round), `blessed` (always maximum damage) and `regenerates`.
+
+**Hero specialties** (`heroes.json → specialty`): a `name` and `description`, plus any of `effects`
+(skill effects such as `income` or `scouting`), `unit` (`id` with `attack`, `defense`, `speed` for
+that unit's stacks) and `spell` (`id` with a `percent` boost).
 
 Each faction also names a `townStyle` (`stone`, `rough`, `grave`, `frost`, `ember`) for its town panorama,
 and its two unique buildings are painted in `view/art/town.ts`.

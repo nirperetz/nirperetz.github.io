@@ -39,8 +39,10 @@ the same layout, containing only the banner cloth in greys on transparent. The g
 player's colour and draws it on top. Paint the banner in the main sheet in a neutral grey too.
 
 **Hero portraits** are faces for the hero screen, the hero card and the lobby:
-`assets/portraits/<hero id>.png`, 256 × 256 px, linked from `portrait` in `data/heroes.json`. Head
-and shoulders, looking right, on the faction's colour, in a dark rounded frame like the icons.
+`assets/portraits/<hero id>.png`, 224 × 224 px, linked from `portrait` in `data/heroes.json`. Head
+and shoulders seen from the front, on the faction's colour, in a dark rounded frame like the icons.
+The forge writes them as looping animated PNGs (16 frames, 140 ms each: breathing, a glance and a
+blink); a still PNG works just as well.
 
 The forge shrinks a figure that would not fit its frame (a raised banner, a lance, a wing, a body
 lying down) and raises `animation.scale` to match, so nothing is ever cut off at the frame edge.

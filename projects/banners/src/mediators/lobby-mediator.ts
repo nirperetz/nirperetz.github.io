@@ -120,6 +120,9 @@ export class LobbyMediator {
           name: hero.name,
           title: hero.title,
           bio: hero.bio,
+          specialty: hero.specialty
+            ? `${hero.specialty.name}: ${hero.specialty.description}`
+            : null,
           faction: hero.faction,
           factionName: faction?.name ?? "",
           castle: faction?.castleName ?? "",

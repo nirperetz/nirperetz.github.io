@@ -8,6 +8,7 @@ export interface HeroOption {
   name: string;
   title: string;
   bio: string;
+  specialty: string | null;
   faction: string;
   factionName: string;
   castle: string;
@@ -192,6 +193,9 @@ export class LobbyView {
                 `${selected.title} of ${selected.castle} · ${selected.factionName}`,
               ),
               h("p", { class: "side-card__bio" }, selected.bio),
+              selected.specialty
+                ? h("p", { class: "side-card__specialty" }, `★ ${selected.specialty}`)
+                : null,
             ),
           )
         : null,
