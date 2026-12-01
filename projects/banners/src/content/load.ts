@@ -94,6 +94,8 @@ const unit = (id: string, u: Raw): UnitDef => ({
   cost: num(u.cost),
   growth: num(u.growth),
   regenerates: u.regenerates === true,
+  upgrade: strOrNull(u.upgrade),
+  upgradeOf: strOrNull(u.upgradeOf),
   flying: u.flying === true,
   breath: u.breath === true,
   strikesAll: u.strikesAll === true,
@@ -202,6 +204,7 @@ function building(b: Raw): BuildingDef {
     restoreMana: b.restoreMana === true,
     reveal: num(b.reveal),
     raiseDead: num(b.raiseDead),
+    upgrades: typeof b.upgrades === "number" ? b.upgrades : null,
     slot: (b.slot as BuildingDef["slot"]) ?? null,
     icon: strOrNull(b.icon),
   };
@@ -295,8 +298,11 @@ function validate(c: Content): void {
   const known = (kind: string, table: Record<string, unknown>, id: string, where: string) => {
     if (!(id in table)) fail(`${where} refers to unknown ${kind} "${id}"`);
   };
-  for (const u of Object.values(c.units))
+  for (const u of Object.values(c.units)) {
     if (u.minDamage > u.maxDamage) fail(`units.json: ${u.id} has minDamage above maxDamage`);
+    if (u.upgrade) known("unit", c.units, u.upgrade, `units.json: ${u.id} upgrade`);
+    if (u.upgradeOf) known("unit", c.units, u.upgradeOf, `units.json: ${u.id} upgradeOf`);
+  }
   for (const f of Object.values(c.factions)) {
     if (f.units.length !== 6) fail(`factions.json: ${f.id} needs exactly 6 units, one per tier`);
     for (const u of f.units) known("unit", c.units, u, `factions.json: ${f.id}`);

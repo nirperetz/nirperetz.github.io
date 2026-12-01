@@ -1,14 +1,18 @@
 import type { Context } from "../controller/context";
 import {
   affordableRecruits,
+  baseUnit,
   buildBlocker,
   buildingById,
   buildingName,
   canTrade,
   dailyIncome,
   dwellingUnit,
+  isUpgraded,
   type Trade,
   townBuildings,
+  upgradable,
+  upgradePrice,
 } from "../model/rules/economy";
 import { hireBlocker, tavernHeroes } from "../model/rules/tavern";
 import { heroesOf, heroInCastle } from "../model/rules/world";
@@ -40,6 +44,7 @@ export class TownMediator {
     ctx.game.loaded.add(() => this.close());
     const castle = () => this.#castle as Castle;
     view.close.add(() => this.close());
+    view.upgrade.add((tier) => void ctx.bus.dispatch("town/upgrade", { castle: castle(), tier }));
     view.recruit.add(
       ({ tier, count }) => void ctx.bus.dispatch("town/recruit", { castle: castle(), tier, count }),
     );
@@ -111,6 +116,7 @@ export class TownMediator {
     const owner = castle.owner;
     const purse = state.resources[owner];
     const visiting = heroInCastle(state, castle) ?? null;
+    const armies = visiting ? [visiting.army, castle.garrison] : [castle.garrison];
     const blocker = hireBlocker(content, state, owner, castle);
     const count = heroesOf(state, owner).length;
     const faction = content.factions[castle.faction];
@@ -147,6 +153,22 @@ export class TownMediator {
             available: castle.available[tier] ?? 0,
             affordable: affordableRecruits(content, state, castle, tier),
             traits: unitTraits(unit),
+            upgrade: (() => {
+              const n = upgradable(content, castle, tier, armies);
+              const from = content.units[baseUnit(content, castle, tier)];
+              if (!n || !from) return null;
+              const price = upgradePrice(content, from.id);
+              return {
+                from: from.name,
+                count: n,
+                price,
+                affordable: Math.min(n, Math.floor(purse.gold / price)),
+              };
+            })(),
+            upgradeTo:
+              !isUpgraded(content, castle, tier) && unit.upgrade
+                ? (content.units[unit.upgrade]?.name.toLowerCase() ?? null)
+                : null,
           },
         ];
       }),
@@ -165,12 +187,18 @@ export class TownMediator {
                   : "available";
         const tierUnit =
           b.tier !== null ? content.units[dwellingUnit(content, castle, b.tier)] : undefined;
+        const upgraded =
+          b.upgrades !== null
+            ? content.units[content.units[baseUnit(content, castle, b.upgrades)]?.upgrade ?? ""]
+            : undefined;
         return {
           id: b.id,
           name: buildingName(content, castle, b),
           description: tierUnit
             ? `Houses ${tierUnit.name.toLowerCase()} · +${tierUnit.growth} a week`
-            : b.description,
+            : upgraded
+              ? `Trains ${upgraded.name.toLowerCase()} and upgrades the ones you have`
+              : b.description,
           icon: b.icon,
           price: b.cost,
           status,

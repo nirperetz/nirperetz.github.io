@@ -1155,10 +1155,19 @@ export function paintTown(scene: TownScene, width = 1440, height = 600): HTMLCan
   for (const u of uniques) if (built[u.id]) draw(u.id);
   if (look.showWall) painters.wall(lg, 236, 720);
   for (const id of ["d0", "d1", "d2", "market", "d3", "d4", "d5"]) {
-    if (built[id]) draw(id);
-    else if (id !== "market") {
-      const slot = slots[id];
-      if (!slot) continue;
+    const slot = slots[id];
+    if (built[id]) {
+      draw(id);
+      // An upgraded dwelling flies a gold pennant beside it.
+      if (built[`u${id.slice(1)}`] && slot) {
+        lg.save();
+        lg.translate(slot[0] + 36 * slot[2], slot[1]);
+        lg.scale(slot[2], slot[2]);
+        stick(lg, 0, 0, 0, -38, "#3a2a1a", 1.4);
+        flag(lg, 0, -38, "#e2bd57", "star");
+        lg.restore();
+      }
+    } else if (id !== "market" && slot) {
       lg.fillStyle = "rgba(60,40,20,.25)";
       lg.beginPath();
       lg.ellipse(slot[0], slot[1], 26, 5, 0, 0, Math.PI * 2);

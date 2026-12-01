@@ -103,6 +103,10 @@ their wisdom), an `effect` (`damage`, `heal`, `resurrect`, `speed`, `slow`, `blo
 `allAllies`), and optionally `area` or `chain`. Spell mastery (Basic, Advanced, Expert) makes every
 spell 50% stronger per step.
 
+**Troop upgrades.** Every unit names its `upgrade` (and the upgraded unit its `upgradeOf`). The
+buildings `u0`–`u5` (`upgrades: tier`) upgrade a dwelling: it then trains the upgraded unit, and the
+troops already in the castle can be upgraded for the difference in price.
+
 **Creature abilities** (all optional in `units.json`): `flying`, `breath` (also burns the enemy
 behind the target), `strikesAll` (hits every adjacent enemy), `blast` (shots hit the enemies around
 the target), `lifeDrain` (% of damage healed, raising its own dead), `doubleStrike`, `unanswered`

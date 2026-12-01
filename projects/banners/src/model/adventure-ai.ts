@@ -6,6 +6,7 @@ import {
   construct,
   dwellingUnit,
   townBuildings,
+  upgradeTroops,
 } from "./rules/economy";
 import { maxMana } from "./rules/heroes";
 import type { PathField } from "./rules/pathfinding";
@@ -42,6 +43,9 @@ export function manageTown(
   }
   const army = isHeroInCastle(hero, castle) ? hero.army : castle.garrison;
   const purse = state.resources[player];
+  // Upgrade what is already here, best troops first, before buying more.
+  const armies = isHeroInCastle(hero, castle) ? [hero.army, castle.garrison] : [castle.garrison];
+  for (let tier = 5; tier >= 0; tier--) upgradeTroops(content, state, castle, tier, armies);
   for (let tier = 5; tier >= 0; tier--) {
     const unit = content.units[dwellingUnit(content, castle, tier)];
     if (!unit || !castle.built[`d${tier}`]) continue;

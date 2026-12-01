@@ -57,7 +57,13 @@
       "d4",
       "d5",
       "market",
-      "guild2"
+      "guild2",
+      "u0",
+      "u1",
+      "u2",
+      "u3",
+      "u4",
+      "u5"
     ],
     "attackRatio": 1.5,
     "monsterRatio": 1.7,

@@ -21,7 +21,14 @@ import {
 import { generateMap } from "../src/model/mapgen";
 import { createGame, defaultSetup } from "../src/model/new-game";
 import { addTroops, campArmy, emptyArmy } from "../src/model/rules/armies";
-import { advanceDay, dailyIncome } from "../src/model/rules/economy";
+import {
+  advanceDay,
+  baseUnit,
+  dailyIncome,
+  dwellingUnit,
+  upgradePrice,
+  upgradeTroops,
+} from "../src/model/rules/economy";
 import { isSeen } from "../src/model/rules/fog";
 import {
   canLearnSkill,
@@ -679,5 +686,57 @@ describe("skills in battle", () => {
     castSpell(content, battle, 0, "resurrection", mine);
     expect(mine.count).toBeGreaterThan(before);
     expect(mine.count).toBeLessThanOrEqual(mine.initialCount);
+  });
+});
+
+describe("troop upgrades", () => {
+  const town = () => {
+    const state = createGame(content, "ai", defaultSetup(content), 13);
+    const castle = castles(state, 0)[0];
+    if (!castle) throw new Error("no castle");
+    return { state, castle };
+  };
+
+  it("gives every unit an upgraded form that is stronger and dearer", () => {
+    for (const faction of Object.values(content.factions))
+      for (const id of faction.units) {
+        const base = content.units[id];
+        const up = base?.upgrade ? content.units[base.upgrade] : undefined;
+        if (!base || !up) throw new Error(`${id} has no upgrade`);
+        expect(up.upgradeOf).toBe(id);
+        expect(up.attack).toBeGreaterThan(base.attack);
+        expect(up.hp).toBeGreaterThan(base.hp);
+        expect(up.cost).toBeGreaterThan(base.cost);
+      }
+  });
+
+  it("recruits the upgraded unit once the dwelling is upgraded", () => {
+    const { castle } = town();
+    const base = baseUnit(content, castle, 0);
+    expect(dwellingUnit(content, castle, 0)).toBe(base);
+    castle.built.u0 = true;
+    expect(dwellingUnit(content, castle, 0)).toBe(content.units[base]?.upgrade);
+  });
+
+  it("upgrades stacks for the difference in price, as many as the gold pays for", () => {
+    const { state, castle } = town();
+    const base = baseUnit(content, castle, 0);
+    const up = content.units[base]?.upgrade ?? "";
+    const price = upgradePrice(content, base);
+    castle.garrison = emptyArmy();
+    addTroops(castle.garrison, base, 10);
+    expect(upgradeTroops(content, state, castle, 0, [castle.garrison])).toBe(0);
+    castle.built.u0 = true;
+    state.resources[0].gold = price * 4;
+    expect(upgradeTroops(content, state, castle, 0, [castle.garrison])).toBe(4);
+    expect(state.resources[0].gold).toBe(0);
+    const count = (id: string) =>
+      castle.garrison.reduce((n, s) => n + (s?.unit === id ? s.count : 0), 0);
+    expect(count(base)).toBe(6);
+    expect(count(up)).toBe(4);
+    state.resources[0].gold = price * 100;
+    expect(upgradeTroops(content, state, castle, 0, [castle.garrison])).toBe(6);
+    expect(count(up)).toBe(10);
+    expect(castle.garrison.filter((s) => s?.unit === up)).toHaveLength(1);
   });
 });

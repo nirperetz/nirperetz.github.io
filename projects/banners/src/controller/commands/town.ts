@@ -6,6 +6,7 @@ import {
   buildingById,
   construct,
   dwellingUnit,
+  upgradeTroops,
 } from "../../model/rules/economy";
 import { reveal } from "../../model/rules/fog";
 import { canLearnSkill, maxMana, skillTreeOf } from "../../model/rules/heroes";
@@ -46,6 +47,20 @@ export function recruit(ctx: Context, { castle, tier, count }: Intents["town/rec
   }
   castle.available[tier] = (castle.available[tier] ?? 0) - n;
   state.resources[castle.owner].gold -= n * unit.cost;
+  done(ctx);
+}
+
+/** Upgrades the castle's creatures of a tier, in the garrison and the visiting hero's army. */
+export function upgrade(ctx: Context, { castle, tier }: Intents["town/upgrade"]): void {
+  const { content, game } = ctx;
+  const state = game.state;
+  if (!ownsTurn(ctx, castle)) return;
+  const hero = heroInCastle(state, castle);
+  const armies = hero ? [hero.army, castle.garrison] : [castle.garrison];
+  const n = upgradeTroops(content, state, castle, tier, armies);
+  const unit = content.units[dwellingUnit(content, castle, tier)];
+  if (n > 0 && unit) ctx.ui.toast(`${n} upgraded to ${unit.name.toLowerCase()}`);
+  else if (n === 0) ctx.ui.toast("Not enough gold, or no free army slot");
   done(ctx);
 }
 

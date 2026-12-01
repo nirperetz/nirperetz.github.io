@@ -25,6 +25,10 @@ export interface RecruitOption {
   available: number;
   affordable: number;
   traits: string[];
+  /** The dwelling is upgraded: this many of the old troops here can still be upgraded. */
+  upgrade: { from: string; count: number; price: number; affordable: number } | null;
+  /** Not upgraded yet: what the upgrade would bring. */
+  upgradeTo: string | null;
 }
 
 export type BuildingStatus = "built" | "available" | "builtToday" | "requires" | "cost";
@@ -80,6 +84,7 @@ export interface TownProps {
 export class TownView {
   readonly close = new Signal<void>();
   readonly recruit = new Signal<{ tier: number; count: number }>();
+  readonly upgrade = new Signal<number>();
   readonly build = new Signal<string>();
   readonly trade = new Signal<Trade>();
   readonly hire = new Signal<string>();
@@ -256,6 +261,34 @@ export class TownView {
         ),
         h("div", { class: "recruit__dwelling" }, r.dwelling),
         h("div", { class: "recruit__stats" }, r.stats),
+        r.upgrade
+          ? h(
+              "div",
+              { class: "recruit__upgrade" },
+              h(
+                "span",
+                null,
+                `${formatNumber(r.upgrade.count)} ${r.upgrade.from.toLowerCase()} here · ${formatNumber(r.upgrade.price)} gold each to upgrade`,
+              ),
+              button(
+                r.upgrade.affordable < r.upgrade.count
+                  ? `Upgrade ${formatNumber(r.upgrade.affordable)}`
+                  : "Upgrade all",
+                {
+                  tone: "accent",
+                  size: "sm",
+                  disabled: !interactive || r.upgrade.affordable === 0,
+                  onClick: () => this.upgrade.dispatch(r.tier),
+                },
+              ),
+            )
+          : r.upgradeTo
+            ? h(
+                "div",
+                { class: "recruit__next muted" },
+                `Upgrade the dwelling to train ${r.upgradeTo}`,
+              )
+            : null,
       ),
       h(
         "div",

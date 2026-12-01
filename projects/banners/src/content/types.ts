@@ -58,6 +58,10 @@ export interface UnitDef {
   /** Recruits added to a dwelling each week. */
   growth: number;
   regenerates: boolean;
+  /** The stronger form this unit becomes once its dwelling is upgraded. */
+  upgrade: string | null;
+  /** For an upgraded unit: the unit it was upgraded from. */
+  upgradeOf: string | null;
   /** Flies over rocks and other stacks, straight to any free hex within its speed. */
   flying: boolean;
   /** Fire breath: a melee strike also scorches the enemy stack in the hex behind the target. */
@@ -190,6 +194,8 @@ export interface BuildingDef {
   restoreMana: boolean;
   reveal: number;
   raiseDead: number;
+  /** Upgrades the dwelling of this tier: it then houses the upgraded unit. */
+  upgrades: number | null;
   slot: TownSlot | null;
   icon: string | null;
 }

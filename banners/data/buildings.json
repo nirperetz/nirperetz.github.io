@@ -68,6 +68,84 @@
     "icon": "assets/icons/buildings/d5.png"
   },
   {
+    "id": "u0",
+    "name": null,
+    "upgrades": 0,
+    "cost": {
+      "gold": 600,
+      "wood": 5,
+      "ore": 0
+    },
+    "requires": "d0",
+    "description": null,
+    "icon": null
+  },
+  {
+    "id": "u1",
+    "name": null,
+    "upgrades": 1,
+    "cost": {
+      "gold": 1500,
+      "wood": 5,
+      "ore": 5
+    },
+    "requires": "d1",
+    "description": null,
+    "icon": null
+  },
+  {
+    "id": "u2",
+    "name": null,
+    "upgrades": 2,
+    "cost": {
+      "gold": 2000,
+      "wood": 5,
+      "ore": 5
+    },
+    "requires": "d2",
+    "description": null,
+    "icon": null
+  },
+  {
+    "id": "u3",
+    "name": null,
+    "upgrades": 3,
+    "cost": {
+      "gold": 3000,
+      "wood": 10,
+      "ore": 10
+    },
+    "requires": "d3",
+    "description": null,
+    "icon": null
+  },
+  {
+    "id": "u4",
+    "name": null,
+    "upgrades": 4,
+    "cost": {
+      "gold": 4500,
+      "wood": 10,
+      "ore": 15
+    },
+    "requires": "d4",
+    "description": null,
+    "icon": null
+  },
+  {
+    "id": "u5",
+    "name": null,
+    "upgrades": 5,
+    "cost": {
+      "gold": 8000,
+      "wood": 20,
+      "ore": 25
+    },
+    "requires": "d5",
+    "description": null,
+    "icon": null
+  },
+  {
     "id": "hall",
     "name": "Town hall",
     "cost": {

@@ -1,5 +1,6 @@
 import { type BuildingDef, type Content, RESOURCES, type Resources } from "../../content/types";
-import type { Castle, GameState, PlayerId } from "../state";
+import type { Army, Castle, GameState, PlayerId } from "../state";
+import { addTroops } from "./armies";
 import { skillBonus } from "./heroes";
 import { castles } from "./world";
 
@@ -45,12 +46,92 @@ export const buildingById = (content: Content, id: string): BuildingDef | undefi
 export function buildingName(content: Content, castle: Castle, building: BuildingDef): string {
   if (building.name) return building.name;
   const dwellings = content.factions[castle.faction]?.dwellings ?? [];
+  if (building.upgrades !== null) {
+    const dwelling = dwellings[building.upgrades] ?? `dwelling ${building.upgrades + 1}`;
+    return `Upgraded ${dwelling.charAt(0).toLowerCase()}${dwelling.slice(1)}`;
+  }
   return dwellings[building.tier ?? 0] ?? building.id;
 }
 
-/** The unit a dwelling tier houses in this castle. */
-export const dwellingUnit = (content: Content, castle: Castle, tier: number): string =>
+/** True once this castle has upgraded the dwelling of a tier. */
+export const isUpgraded = (content: Content, castle: Castle, tier: number): boolean =>
+  content.buildings.some((b) => b.upgrades === tier && castle.built[b.id]);
+
+/** The faction's own unit for a tier, before any upgrade. */
+export const baseUnit = (content: Content, castle: Castle, tier: number): string =>
   content.factions[castle.faction]?.units[tier] ?? "";
+
+/** The unit a dwelling tier houses in this castle: the upgraded one once it is upgraded. */
+export function dwellingUnit(content: Content, castle: Castle, tier: number): string {
+  const base = baseUnit(content, castle, tier);
+  const upgrade = content.units[base]?.upgrade;
+  return upgrade && isUpgraded(content, castle, tier) ? upgrade : base;
+}
+
+/** Gold to upgrade one creature: the difference in price, never less than 1. */
+export function upgradePrice(content: Content, from: string): number {
+  const unit = content.units[from];
+  const to = unit?.upgrade ? content.units[unit.upgrade] : undefined;
+  return unit && to ? Math.max(1, to.cost - unit.cost) : 0;
+}
+
+/** How many creatures of a tier in these armies could be upgraded now. */
+export function upgradable(content: Content, castle: Castle, tier: number, armies: Army[]): number {
+  if (!isUpgraded(content, castle, tier)) return 0;
+  const base = baseUnit(content, castle, tier);
+  return armies.reduce(
+    (n, army) => n + army.reduce((m, s) => m + (s && s.unit === base ? s.count : 0), 0),
+    0,
+  );
+}
+
+/**
+ * Upgrades the castle's creatures of a tier in these armies (garrison, visiting hero), as many
+ * as the treasury pays for. Returns how many were upgraded.
+ */
+export function upgradeTroops(
+  content: Content,
+  state: GameState,
+  castle: Castle,
+  tier: number,
+  armies: Army[],
+): number {
+  if (castle.owner === null || !isUpgraded(content, castle, tier)) return 0;
+  const base = baseUnit(content, castle, tier);
+  const target = content.units[base]?.upgrade;
+  const price = upgradePrice(content, base);
+  if (!target || price <= 0) return 0;
+  const purse = state.resources[castle.owner];
+  let done = 0;
+  for (const army of armies)
+    for (let slot = 0; slot < army.length; slot++) {
+      const stack = army[slot];
+      if (!stack || stack.unit !== base) continue;
+      const n = Math.min(stack.count, Math.floor(purse.gold / price));
+      if (n <= 0) return done;
+      // Upgrade in place when the whole stack goes; otherwise split into an upgraded stack.
+      if (n === stack.count) army[slot] = { unit: target, count: n };
+      else if (addTroops(army, target, n)) stack.count -= n;
+      else continue;
+      mergeStacks(army);
+      purse.gold -= n * price;
+      done += n;
+    }
+  return done;
+}
+
+/** Joins stacks of the same unit, so an upgrade never leaves two stacks of one kind. */
+function mergeStacks(army: Army): void {
+  for (let i = 0; i < army.length; i++)
+    for (let j = i + 1; j < army.length; j++) {
+      const a = army[i];
+      const b = army[j];
+      if (a && b && a.unit === b.unit) {
+        a.count += b.count;
+        army[j] = null;
+      }
+    }
+}
 
 export type BuildBlocker = "built" | "builtToday" | "requires" | "cost" | null;
 

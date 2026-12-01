@@ -12,6 +12,7 @@ import {
   learnSkill,
   recruit,
   trade,
+  upgrade,
 } from "./town";
 import { endTurn } from "./turns";
 
@@ -28,6 +29,7 @@ export function mapCommands(bus: CommandBus): void {
     .map("hero/dismiss", dismissStack)
     .map("turn/end", endTurn)
     .map("town/recruit", recruit)
+    .map("town/upgrade", upgrade)
     .map("town/build", build)
     .map("town/trade", trade)
     .map("town/hire", hireHero)

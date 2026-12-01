@@ -46,6 +46,7 @@ export interface Intents {
   "hero/dismiss": { hero: Hero; slot: number };
   "turn/end": undefined;
   "town/recruit": { castle: Castle; tier: number; count: number };
+  "town/upgrade": { castle: Castle; tier: number };
   "town/build": { castle: Castle; building: string };
   "town/trade": { castle: Castle; trade: Trade };
   "town/hire": { castle: Castle; hero: string };
