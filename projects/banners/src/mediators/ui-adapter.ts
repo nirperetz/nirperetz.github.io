@@ -8,6 +8,7 @@ import { button } from "../view/ui/components";
 /** The pieces of the UI the adapter forwards to, attached once they exist. */
 export interface UiParts {
   town: { open(castle: Castle): void; close(): void };
+  hero: { close(): void };
   skills: { open(hero: Hero): Promise<void> };
   map: { centerOn(x: number, y: number): void };
   lobby: { hide(): void };
@@ -99,6 +100,7 @@ export class UiAdapter implements UiPort {
   closeOverlays(): void {
     this.#dialogs.closeAll();
     this.#ui.town.close();
+    this.#ui.hero.close();
     this.#ui.lobby.hide();
     this.#ui.enterGame();
   }

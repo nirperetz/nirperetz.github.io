@@ -26,6 +26,8 @@ export interface FallenProps {
 /** The hero card on the right: portrait, stats, meters, army and kit. */
 export class HeroPanelView {
   readonly openSkills = new Signal<void>();
+  /** Opens the full hero screen. */
+  readonly openDetails = new Signal<void>();
   readonly slotClicked = new Signal<number>();
   readonly el = h("aside", { class: "panel hero-panel", "aria-label": "Hero" });
 
@@ -48,14 +50,60 @@ export class HeroPanelView {
       );
       return;
     }
+    const pct = (v: number, max: number) => `${max > 0 ? Math.min(100, (v / max) * 100) : 0}%`;
     mount(
       this.el,
+      // Phones: one slim row that opens the hero screen, so the map stays in view.
+      h(
+        "button",
+        {
+          type: "button",
+          class: "hero-compact",
+          style: { "--player": p.color },
+          "aria-label": `${p.name}: open the hero screen`,
+          onClick: () => this.openDetails.dispatch(),
+        },
+        icon(p.portrait, "", "hero-compact__face"),
+        h(
+          "span",
+          { class: "hero-compact__text" },
+          h("span", { class: "hero-compact__name" }, p.name),
+          h("span", { class: "hero-compact__sub" }, p.subtitle),
+        ),
+        h(
+          "span",
+          { class: "hero-compact__bars" },
+          h(
+            "span",
+            { class: "minibar minibar--move", title: "Movement" },
+            h("span", { style: { width: pct(p.movement.value, p.movement.max) } }),
+          ),
+          h(
+            "span",
+            { class: "minibar minibar--mana", title: "Spell points" },
+            h("span", { style: { width: pct(p.mana.value, p.mana.max) } }),
+          ),
+        ),
+        p.skillPoints > 0
+          ? h(
+              "span",
+              { class: "hero-compact__points", title: "Skill points to spend" },
+              String(p.skillPoints),
+            )
+          : null,
+        h("span", { class: "hero-compact__chevron", "aria-hidden": "true" }, "›"),
+      ),
       h(
         "header",
         { class: "hero-head", style: { "--player": p.color } },
         h(
-          "div",
-          { class: "hero-head__portrait" },
+          "button",
+          {
+            type: "button",
+            class: "hero-head__portrait",
+            title: "Open the hero screen (H)",
+            onClick: () => this.openDetails.dispatch(),
+          },
           icon(p.portrait, p.name, "hero-head__image"),
           h("img", { class: "hero-head__crest", src: p.crest, alt: "" }),
         ),
@@ -64,12 +112,23 @@ export class HeroPanelView {
           { class: "hero-head__text" },
           h("h2", { class: "hero-head__name" }, p.name),
           h("p", { class: "hero-head__subtitle" }, p.subtitle),
-          button(p.skillPoints > 0 ? `Skills · ${p.skillPoints} to spend` : "Skill tree", {
-            tone: p.skillPoints > 0 ? "accent" : "ghost",
-            size: "sm",
-            class: cx("hero-head__skills", p.skillPoints > 0 && "is-glowing"),
-            onClick: () => this.openSkills.dispatch(),
-          }),
+          h(
+            "div",
+            { class: "hero-head__actions" },
+            button("Hero sheet", {
+              tone: "secondary",
+              size: "sm",
+              shortcut: "H",
+              onClick: () => this.openDetails.dispatch(),
+            }),
+            button(p.skillPoints > 0 ? `Skills · ${p.skillPoints}` : "Skills", {
+              tone: p.skillPoints > 0 ? "accent" : "ghost",
+              size: "sm",
+              class: cx("hero-head__skills", p.skillPoints > 0 && "is-glowing"),
+              title: p.skillPoints > 0 ? `${p.skillPoints} skill points to spend` : "Skill tree",
+              onClick: () => this.openSkills.dispatch(),
+            }),
+          ),
         ),
       ),
       h(

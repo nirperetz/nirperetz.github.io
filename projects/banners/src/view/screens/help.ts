@@ -50,6 +50,7 @@ export function helpContent(names: readonly [string, string] | null): HTMLElemen
       keys([
         ["E", "End the day or turn"],
         ["T", "Open your town"],
+        ["H", "Open the hero screen"],
         ["Space", "Centre on your hero"],
         ["Arrows", "Pan the map"],
         ["W · D · S · A", "Battle: wait, defend, spellbook, auto"],

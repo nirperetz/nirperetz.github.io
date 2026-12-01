@@ -3,7 +3,7 @@
     "name": "Aldric",
     "faction": "vale",
     "class": "Knight",
-    "portrait": null,
+    "portrait": "assets/portraits/aldric.png",
     "bio": "A steady knight of Highmere, sworn to hold the Vale.",
     "attack": 1,
     "defense": 2,
@@ -34,7 +34,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -85,7 +85,7 @@
     "name": "Elowen",
     "faction": "vale",
     "class": "Knight",
-    "portrait": null,
+    "portrait": "assets/portraits/elowen.png",
     "bio": "A scholar who took up the banner when it fell.",
     "attack": 1,
     "defense": 1,
@@ -130,7 +130,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -181,7 +181,7 @@
     "name": "Morgrath",
     "faction": "clan",
     "class": "Warlord",
-    "portrait": null,
+    "portrait": "assets/portraits/morgrath.png",
     "bio": "Chieftain of the Barrow Clan, hungry for the Vale.",
     "attack": 2,
     "defense": 1,
@@ -212,7 +212,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -263,7 +263,7 @@
     "name": "Vashka",
     "faction": "clan",
     "class": "Warlord",
-    "portrait": null,
+    "portrait": "assets/portraits/vashka.png",
     "bio": "A cunning shaman who rides when Morgrath cannot.",
     "attack": 2,
     "defense": 1,
@@ -308,7 +308,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -359,7 +359,7 @@
     "name": "Konrad the Falconer",
     "faction": "free",
     "class": "Captain",
-    "portrait": null,
+    "portrait": "assets/portraits/konrad.png",
     "bio": "A wandering captain whose falcon finds the enemy first.",
     "attack": 2,
     "defense": 2,
@@ -410,7 +410,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -461,7 +461,7 @@
     "name": "Ysolde",
     "faction": "free",
     "class": "Captain",
-    "portrait": null,
+    "portrait": "assets/portraits/ysolde.png",
     "bio": "Konrad's sister, keeper of the company's purse.",
     "attack": 1,
     "defense": 1,
@@ -507,7 +507,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -558,7 +558,7 @@
     "name": "Malachar the Pale",
     "faction": "necro",
     "class": "Necromancer",
-    "portrait": null,
+    "portrait": "assets/portraits/malachar.png",
     "bio": "A court scholar who read one book too many in the barrow vaults. The dead answer him now.",
     "attack": 1,
     "defense": 1,
@@ -606,7 +606,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -657,7 +657,7 @@
     "name": "Ilsabet of the Ashes",
     "faction": "necro",
     "class": "Death knight",
-    "portrait": null,
+    "portrait": "assets/portraits/ilsabet.png",
     "bio": "She swore to guard the barrow until the last trumpet. She did not say which side of the grave.",
     "attack": 3,
     "defense": 2,
@@ -690,7 +690,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -741,7 +741,7 @@
     "name": "Sigrun Ironbraid",
     "faction": "frost",
     "class": "Jarl",
-    "portrait": null,
+    "portrait": "assets/portraits/sigrun.png",
     "bio": "A shield-breaker who took her father’s hall and kept it.",
     "attack": 2,
     "defense": 2,
@@ -777,7 +777,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -828,7 +828,7 @@
     "name": "Hakon the Grey",
     "faction": "frost",
     "class": "Seer",
-    "portrait": null,
+    "portrait": "assets/portraits/hakon.png",
     "bio": "An old seer who reads the frost on the rune stones.",
     "attack": 1,
     "defense": 1,
@@ -863,7 +863,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -914,7 +914,7 @@
     "name": "Kael Ashborn",
     "faction": "wyrm",
     "class": "Drake knight",
-    "portrait": null,
+    "portrait": "assets/portraits/kael.png",
     "bio": "Rode out of the burning mountain on a drake no one else could tame.",
     "attack": 2,
     "defense": 2,
@@ -949,7 +949,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1000,7 +1000,7 @@
     "name": "Ysmera Flamecrest",
     "faction": "wyrm",
     "class": "Wyrmcaller",
-    "portrait": null,
+    "portrait": "assets/portraits/ysmera.png",
     "bio": "Speaks the old tongue of dragons, and sometimes they answer.",
     "attack": 1,
     "defense": 1,
@@ -1037,7 +1037,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 2.4002,
       "pixelArt": false,
       "clips": {
         "idle": {

@@ -7,6 +7,7 @@ import type { Context } from "./controller/context";
 import { playerName } from "./controller/text";
 import { byId, h, mount } from "./core/dom";
 import { BattleMediator } from "./mediators/battle-mediator";
+import { HeroMediator } from "./mediators/hero-mediator";
 import { HudMediator } from "./mediators/hud-mediator";
 import { LobbyMediator } from "./mediators/lobby-mediator";
 import { MapMediator } from "./mediators/map-mediator";
@@ -29,6 +30,7 @@ import { TooltipView } from "./view/hud/tooltip-view";
 import { TopBarView } from "./view/hud/top-bar-view";
 import { MapView } from "./view/map/map-view";
 import { BannerLayer, DialogLayer, ToastLayer } from "./view/screens/dialog-layer";
+import { HeroScreenView } from "./view/screens/hero-screen-view";
 import { LobbyView } from "./view/screens/lobby-view";
 import { SkillTreeView } from "./view/screens/skill-tree-view";
 import { TownView } from "./view/screens/town-view";
@@ -97,6 +99,10 @@ async function boot(): Promise<void> {
   const hud = new HudMediator(ctx, { topBar, heroPanel, dock, chronicle, dialogs });
   const town = new TownMediator(ctx, new TownView(), screens, assets);
   const skills = new SkillsMediator(ctx, new SkillTreeView(), screens);
+  const hero = new HeroMediator(ctx, new HeroScreenView(), screens, {
+    inspect: (slot) => hud.inspectStack(slot),
+  });
+  hud.openHero.add(() => hero.open());
   new BattleMediator(ctx, battleScreen, battleField, screens, dialogs);
   const lobby = new LobbyMediator(
     ctx,
@@ -113,6 +119,7 @@ async function boot(): Promise<void> {
   };
   ui.attach({
     town,
+    hero,
     skills,
     map: mapMediator,
     lobby,

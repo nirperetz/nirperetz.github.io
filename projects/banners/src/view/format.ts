@@ -24,6 +24,16 @@ export function crowd(n: number): string {
   return "A throng of";
 }
 
+/** A unit's special abilities as short labels. */
+export const unitTraits = (u: UnitDef): string[] =>
+  [
+    u.shots ? "Ranged" : null,
+    u.flying ? "Flies" : null,
+    u.breath ? "Fire breath" : null,
+    u.strikesAll ? "Strikes all around" : null,
+    u.regenerates ? "Regenerates" : null,
+  ].filter((t): t is string => t !== null);
+
 export const unitStats = (u: UnitDef): string =>
   [
     `Atk ${u.attack}`,

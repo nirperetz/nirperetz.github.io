@@ -24,7 +24,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.2442,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -91,7 +91,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.0635,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -167,7 +167,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.6696,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -240,7 +240,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.1698,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -315,7 +315,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2563,
+      "scale": 1.945,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -390,7 +390,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2499,
+      "scale": 1.5015,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -456,7 +456,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.0209,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -523,7 +523,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.0741,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -597,7 +597,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.0804,
+      "scale": 1.6691,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -664,7 +664,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.3615,
+      "scale": 1.7563,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -731,7 +731,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.3615,
+      "scale": 1.4747,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -804,7 +804,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.6182,
+      "scale": 2.0874,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -862,7 +862,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.2017,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -926,7 +926,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.0635,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -997,7 +997,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.3187,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1062,7 +1062,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.0714,
+      "scale": 1.1698,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1130,7 +1130,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.116,
+      "scale": 1.4396,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1196,7 +1196,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.1718,
+      "scale": 1.7077,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1287,7 +1287,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.0315,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1356,7 +1356,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.1273,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1423,7 +1423,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.069,
+      "scale": 1.1698,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1493,7 +1493,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.116,
+      "scale": 1.2198,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1562,7 +1562,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.1718,
+      "scale": 1.5,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1650,7 +1650,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.3191,
+      "scale": 2.0416,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1718,7 +1718,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 0.9677,
+      "scale": 1.0315,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1787,7 +1787,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 0.9677,
+      "scale": 1.0528,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1865,7 +1865,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 0.9677,
+      "scale": 1.2868,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -1936,7 +1936,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.2553,
+      "scale": 1.9588,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -2008,7 +2008,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.05,
+      "scale": 1.5115,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -2077,7 +2077,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.45,
+      "scale": 1.8165,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -2148,7 +2148,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 0.9677,
+      "scale": 1.0209,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -2361,7 +2361,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.22,
+      "scale": 1.7563,
       "pixelArt": false,
       "clips": {
         "idle": {
@@ -2494,7 +2494,7 @@
       "frameWidth": 192,
       "frameHeight": 192,
       "footY": 168,
-      "scale": 1.5871,
+      "scale": 1.8313,
       "pixelArt": false,
       "clips": {
         "idle": {

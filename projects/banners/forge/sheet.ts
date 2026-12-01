@@ -59,9 +59,47 @@ export function frameUnit(look: Look): number {
   return mounted(look) ? MOUNTED_FRAME_UNIT * scale : Math.min(MAX_FRAME_UNIT, 3.1 * scale);
 }
 
+/** Room left between the figure and the frame edge, for the ink outline. */
+const EDGE = 5;
+
+/**
+ * Shrinks the unit until every frame of every clip fits inside the frame, so banners, lances,
+ * wings and fallen bodies are never cut off. The game scales the sheet back up (see `scale`).
+ */
+export function fittedUnit(look: Look, clips: ClipName[], unit: number): number {
+  const W = FRAME * 3;
+  const ox = W / 2;
+  const oy = W * 0.7;
+  const c = makeCanvas(W, W);
+  const g = context2d(c);
+  let up = 0;
+  let left = 0;
+  let right = 0;
+  for (const clip of clips)
+    for (let i = 0; i < CLIP_SPECS[clip].frames; i++) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, W, W);
+      g.translate(ox, oy);
+      g.scale(unit, unit);
+      paintFigure(g, look, frameOf(look, clip, i).pose);
+      const box = opaqueBounds(c, 8);
+      if (!box) continue;
+      up = Math.max(up, oy - box.y);
+      left = Math.max(left, ox - box.x);
+      right = Math.max(right, box.x + box.w - ox);
+    }
+  const k = Math.min(
+    1,
+    (FOOT_Y - EDGE) / Math.max(1, up),
+    (FOOT_X - EDGE) / Math.max(1, left),
+    (FRAME - FOOT_X - EDGE) / Math.max(1, right),
+  );
+  return unit * k;
+}
+
 export function forge(look: Look, options: ForgeOptions): Forged {
   const clips = clipsFor(options);
-  const unit = frameUnit(look);
+  const unit = fittedUnit(look, clips, frameUnit(look));
   const columns = Math.max(...clips.map((c) => CLIP_SPECS[c].frames));
   const sheet = makeCanvas(columns * FRAME, clips.length * FRAME);
   const mask = options.banner ? makeCanvas(columns * FRAME, clips.length * FRAME) : null;
@@ -257,9 +295,81 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
+/**
+ * A hero's face: head and shoulders on foot, without banner, shield or mount, painted large
+ * over the faction's colour, for hero cards and the hero screen.
+ */
+export function renderPortrait(look: Look, backdrop: string, size = 256): HTMLCanvasElement {
+  const bare: Look = { ...look, mount: undefined, caparison: undefined, weapon: undefined };
+  bare.shield = undefined;
+  bare.scale = 1;
+  const unit = size / 35;
+  const headX = size * 0.46;
+  const headY = size * 0.5;
+  const figure = makeCanvas(size, size);
+  const fg = context2d(figure);
+  // The head sits at (0, -30) in figure units.
+  fg.translate(headX, headY + 30 * unit);
+  fg.scale(unit, unit);
+  // With nothing in the hand, the arm hangs at the side.
+  const pose = { ...frameOf(bare, "idle", 0).pose, frontArm: 1.3 };
+  paintFigure(fg, bare, pose);
+  const body = inkOutline(figure, size / 64);
+
+  const c = makeCanvas(size, size);
+  const g = context2d(c);
+  const inset = size * 0.035;
+  const radius = size * 0.11;
+  roundRect(g, inset, inset, size - inset * 2, size - inset * 2, radius);
+  const bg = g.createRadialGradient(headX, headY, size * 0.05, size / 2, size / 2, size * 0.7);
+  bg.addColorStop(0, mix(backdrop, "#f6e8c6", 0.55));
+  bg.addColorStop(0.55, backdrop);
+  bg.addColorStop(1, mix(backdrop, "#0b0a08", 0.6));
+  g.fillStyle = bg;
+  g.fill();
+  g.save();
+  g.clip();
+  // a faint sunburst behind the head
+  g.globalAlpha = 0.12;
+  g.fillStyle = "#fff6dc";
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.beginPath();
+    g.moveTo(headX, headY);
+    g.arc(headX, headY, size, a, a + Math.PI / 32);
+    g.closePath();
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.drawImage(body, 0, 0);
+  const shade = g.createLinearGradient(0, size * 0.7, 0, size);
+  shade.addColorStop(0, "rgba(11,10,8,0)");
+  shade.addColorStop(1, "rgba(11,10,8,.55)");
+  g.fillStyle = shade;
+  g.fillRect(0, 0, size, size);
+  g.restore();
+  roundRect(g, inset, inset, size - inset * 2, size - inset * 2, radius);
+  g.strokeStyle = INK;
+  g.lineWidth = size * 0.045;
+  g.stroke();
+  roundRect(g, inset * 2.2, inset * 2.2, size - inset * 4.4, size - inset * 4.4, radius * 0.8);
+  g.strokeStyle = "rgba(255,240,200,.35)";
+  g.lineWidth = size * 0.012;
+  g.stroke();
+  return c;
+}
+
+function mix(a: string, b: string, t: number): string {
+  const pa = Number.parseInt(a.slice(1), 16);
+  const pb = Number.parseInt(b.slice(1), 16);
+  const ch = (shift: number) =>
+    Math.round(((pa >> shift) & 255) * (1 - t) + ((pb >> shift) & 255) * t);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+
 /** A portrait card: parchment, a dark rounded frame, the figure from the head down. */
 export function renderIcon(frame: HTMLCanvasElement, size = 128): HTMLCanvasElement {
-  const box = opaqueBounds(frame);
+  const box = opaqueBounds(frame) ?? { x: 0, y: 0, w: frame.width, h: frame.height };
   const c = makeCanvas(size, size);
   const g = context2d(c);
   const inset = 5;
@@ -288,21 +398,24 @@ export function renderIcon(frame: HTMLCanvasElement, size = 128): HTMLCanvasElem
   return c;
 }
 
-function opaqueBounds(c: HTMLCanvasElement): { x: number; y: number; w: number; h: number } {
+function opaqueBounds(
+  c: HTMLCanvasElement,
+  threshold?: number,
+): { x: number; y: number; w: number; h: number } | null {
   const data = context2d(c).getImageData(0, 0, c.width, c.height).data;
+  const limit = threshold ?? 120;
   let x0 = c.width;
   let y0 = c.height;
   let x1 = 0;
   let y1 = 0;
   for (let y = 0; y < c.height; y++)
     for (let x = 0; x < c.width; x++)
-      if ((data[(y * c.width + x) * 4 + 3] ?? 0) > 120) {
+      if ((data[(y * c.width + x) * 4 + 3] ?? 0) > limit) {
         x0 = Math.min(x0, x);
         y0 = Math.min(y0, y);
         x1 = Math.max(x1, x);
         y1 = Math.max(y1, y);
       }
-  return x1 < x0
-    ? { x: 0, y: 0, w: c.width, h: c.height }
-    : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  if (x1 < x0) return threshold === undefined ? { x: 0, y: 0, w: c.width, h: c.height } : null;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }

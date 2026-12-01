@@ -2,6 +2,7 @@ import { RESOURCES } from "../content/types";
 import type { Context } from "../controller/context";
 import { playerName } from "../controller/text";
 import { h } from "../core/dom";
+import { Signal } from "../core/signal";
 import { dailyIncome } from "../model/rules/economy";
 import { heroStat, maxMana, maxMovement, xpForLevel } from "../model/rules/heroes";
 import { castles, dayOfWeek, weekOf } from "../model/rules/world";
@@ -33,6 +34,8 @@ const NET_LABEL = {
 
 /** Keeps the HUD in step with the game and turns HUD clicks into intents. */
 export class HudMediator {
+  /** The player asked for the hero screen (card, button or H). */
+  readonly openHero = new Signal<void>();
   readonly #ctx: Context;
   readonly #v: HudViews;
 
@@ -50,7 +53,8 @@ export class HudMediator {
       const hero = this.#hero();
       if (hero) void ctx.ui.openSkills(hero);
     });
-    views.heroPanel.slotClicked.add((slot) => void this.#inspectStack(slot));
+    views.heroPanel.slotClicked.add((slot) => void this.inspectStack(slot));
+    views.heroPanel.openDetails.add(() => this.openHero.dispatch());
     views.topBar.menu.add(() => void this.#menu());
     views.topBar.help.add(() => void this.showHelp());
     document.addEventListener("keydown", (e) => this.#key(e));
@@ -62,6 +66,7 @@ export class HudMediator {
     const key = e.key.toLowerCase();
     if (key === "e") void this.#ctx.bus.dispatch("turn/end");
     else if (key === "t") this.openTown();
+    else if (key === "h") this.openHero.dispatch();
     else if (key === " ") {
       this.centerHero();
       e.preventDefault();
@@ -115,7 +120,8 @@ export class HudMediator {
     if (choice === 2) this.#ctx.ui.showLobby();
   }
 
-  async #inspectStack(slot: number): Promise<void> {
+  /** The stack dialog for an army slot: its stats, and a way to dismiss it. */
+  async inspectStack(slot: number): Promise<void> {
     const ctx = this.#ctx;
     const hero = this.#hero();
     const stack = hero?.army[slot];

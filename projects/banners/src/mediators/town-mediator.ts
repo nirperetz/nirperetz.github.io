@@ -14,7 +14,7 @@ import { isHeroInCastle } from "../model/rules/world";
 import type { Castle } from "../model/state";
 import { paintTown } from "../view/art/town";
 import type { AssetStore } from "../view/assets";
-import { unitStats } from "../view/format";
+import { unitStats, unitTraits } from "../view/format";
 import type { BuildingOption, BuildingStatus, TownView } from "../view/screens/town-view";
 import { crestOf, frameScheduler, isTyping, slotsOf } from "./present";
 
@@ -144,13 +144,7 @@ export class TownMediator {
             price: unit.cost,
             available: castle.available[tier] ?? 0,
             affordable: affordableRecruits(content, state, castle, tier),
-            traits: [
-              unit.shots ? "Ranged" : null,
-              unit.flying ? "Flies" : null,
-              unit.breath ? "Fire breath" : null,
-              unit.strikesAll ? "Strikes all around" : null,
-              unit.regenerates ? "Regenerates" : null,
-            ].filter((t): t is string => t !== null),
+            traits: unitTraits(unit),
           },
         ];
       }),

@@ -38,6 +38,13 @@ height roughly in proportion (a goblin is small, a cyclops is huge).
 the same layout, containing only the banner cloth in greys on transparent. The game tints it with the
 player's colour and draws it on top. Paint the banner in the main sheet in a neutral grey too.
 
+**Hero portraits** are faces for the hero screen, the hero card and the lobby:
+`assets/portraits/<hero id>.png`, 256 × 256 px, linked from `portrait` in `data/heroes.json`. Head
+and shoulders, looking right, on the faction's colour, in a dark rounded frame like the icons.
+
+The forge shrinks a figure that would not fit its frame (a raised banner, a lance, a wing, a body
+lying down) and raises `animation.scale` to match, so nothing is ever cut off at the frame edge.
+
 ## Icons
 
 128 × 128 px, transparent background where there is no frame.

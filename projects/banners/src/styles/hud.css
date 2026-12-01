@@ -217,6 +217,14 @@
   flex: none;
   width: 76px;
   height: 76px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.hero-head__portrait:hover {
+  transform: translateY(-1px);
 }
 
 .hero-head__image {
@@ -257,9 +265,109 @@
   color: var(--text-muted);
 }
 
-.hero-head__skills {
-  justify-self: start;
+.hero-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+/* ---------- The slim hero strip that replaces the card on phones */
+.hero-compact {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 6px var(--space-3) 6px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.hero-compact__face {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--player), transparent 55%);
+}
+
+.hero-compact__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.hero-compact__name,
+.hero-compact__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-compact__name {
+  font: 600 var(--text-md) / 1.2 var(--font-display);
+  color: var(--gold-200);
+}
+
+.hero-compact__sub {
+  font: italic 500 var(--text-base) / 1.2 var(--font-lore);
+  color: var(--text-muted);
+}
+
+.hero-compact__bars {
+  display: grid;
+  flex: none;
+  gap: 5px;
+  width: 64px;
+}
+
+.minibar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 10%);
+}
+
+.minibar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.minibar--move > span {
+  background: linear-gradient(90deg, #4f9a4a, var(--green-400));
+}
+
+.minibar--mana > span {
+  background: linear-gradient(90deg, #4b7fd6, var(--sky-400));
+}
+
+.hero-compact__points {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+  color: var(--text-on-accent);
+  font: 700 var(--text-xs) / 1 var(--font-ui);
+  animation: glow 2.4s var(--ease-in-out) infinite;
+}
+
+.hero-compact__chevron {
+  flex: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--gold-400);
 }
 
 .hero-panel__fallen {
@@ -516,35 +624,27 @@
     white-space: normal;
   }
 
-  .hud__right {
-    max-height: 34dvh;
-  }
-
   /* The top bar is two lines tall here */
   .toasts {
     top: calc(max(var(--hud-gap), var(--safe-top)) + 100px);
   }
 
   .hero-panel {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .hero-panel > :not(.hero-compact) {
+    display: none;
+  }
+
+  .hero-panel > .hero-panel__fallen {
+    display: grid;
     padding: var(--space-3);
   }
 
-  .hero-head {
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
-  }
-
-  .hero-head__portrait {
-    width: 56px;
-    height: 56px;
-  }
-
-  .hero-head__name {
-    font-size: var(--text-lg);
-  }
-
-  .hero-head__subtitle {
-    font-size: var(--text-base);
+  .hero-compact {
+    display: flex;
   }
 
   .dock .btn {
@@ -564,7 +664,7 @@
   :root {
     --hud-gap: 8px;
     --topbar-height: 44px;
-    --panel-width: 250px;
+    --panel-width: 270px;
   }
 
   .topbar {
@@ -590,25 +690,48 @@
   }
 
   .hero-panel {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .hero-panel > :not(.hero-compact) {
+    display: none;
+  }
+
+  .hero-panel > .hero-panel__fallen {
+    display: grid;
     padding: var(--space-3);
   }
 
-  .hero-head {
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
+  .hero-compact {
+    display: flex;
   }
 
-  .hero-head__portrait {
-    width: 48px;
-    height: 48px;
+  .hud__right {
+    justify-content: flex-start;
   }
 
-  .hero-head__name {
-    font-size: var(--text-lg);
+  .hero-compact__bars {
+    width: 40px;
   }
 
-  .hero-head__subtitle {
-    font-size: var(--text-base);
+  .hero-compact__chevron {
+    display: none;
+  }
+
+  .dock {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .dock .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 var(--space-2);
+  }
+
+  .dock__end {
+    flex-grow: 1.5;
   }
 
   .dock .btn {

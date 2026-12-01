@@ -3,7 +3,7 @@ import { BUILDING_GLYPHS, buildingIcon } from "./building-icons";
 import { CLIP_SPECS, type ClipName } from "./clips";
 import type { Look } from "./look";
 import { indexedPng } from "./png";
-import { type Forged, forge } from "./sheet";
+import { type Forged, forge, renderPortrait } from "./sheet";
 import "./forge.css";
 
 /**
@@ -29,6 +29,7 @@ interface RawHero {
 }
 interface RawFaction {
   name: string;
+  heraldry?: { field?: string } | null;
   units: string[];
   heroes: string[];
   heroLook?: Look | null;
@@ -43,6 +44,8 @@ interface Entry {
   ranged: boolean;
   caster: boolean;
   current: string | null;
+  /** Heroes: the faction colour behind their portrait. */
+  backdrop: string;
 }
 
 const json = async <T>(path: string): Promise<T> => (await fetch(path)).json() as Promise<T>;
@@ -67,6 +70,7 @@ async function loadEntries(): Promise<Entry[]> {
       ranged: false,
       caster: true,
       current: hero.animation?.sheet ?? null,
+      backdrop: factions[hero.faction]?.heraldry?.field ?? "#5a4a3a",
     });
   }
   for (const [id, unit] of Object.entries(units)) {
@@ -80,6 +84,7 @@ async function loadEntries(): Promise<Entry[]> {
       ranged: unit.shots > 0,
       caster: unit.look.weapon === "staff",
       current: unit.animation?.sheet ?? null,
+      backdrop: "#5a4a3a",
     });
   }
   return entries;
@@ -91,6 +96,7 @@ const paths = (e: Entry) => {
     sheet: `assets/${dir}/${e.id}.png`,
     mask: e.kind === "hero" ? `assets/heroes/${e.id}.flag.png` : null,
     icon: `assets/icons/${dir}/${e.id}.png`,
+    portrait: e.kind === "hero" ? `assets/portraits/${e.id}.png` : null,
   };
 };
 
@@ -119,6 +125,7 @@ async function save(e: Entry): Promise<void> {
   await upload(p.sheet, f.sheet);
   if (p.mask && f.mask) await upload(p.mask, f.mask);
   await upload(p.icon, f.icon);
+  if (p.portrait) await upload(p.portrait, renderPortrait(e.look, e.backdrop));
   const animation = { sheet: p.sheet, ...(p.mask ? { mask: p.mask } : {}), ...f.animation };
   const res = await fetch("/__forge/entry", {
     method: "POST",
@@ -126,7 +133,7 @@ async function save(e: Entry): Promise<void> {
     body: JSON.stringify({
       file: e.kind === "hero" ? "heroes" : "units",
       id: e.id,
-      patch: { animation, icon: p.icon },
+      patch: { animation, icon: p.icon, ...(p.portrait ? { portrait: p.portrait } : {}) },
     }),
   });
   if (!res.ok) throw new Error(await res.text());
