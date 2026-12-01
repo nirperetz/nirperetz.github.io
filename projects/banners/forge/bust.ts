@@ -33,6 +33,8 @@ export function paintBust(g: Ctx, L: Look, pose: BustPose): void {
   if (L.collar) collar(g, L.collar);
   if (L.braids && L.hair) locks(g, L.hair, sway, "back");
   torso(g, L);
+  if (L.pauldrons) pauldrons(g, L.pauldrons);
+  if (L.amulet) amulet(g, L.amulet, wave);
   g.restore();
 
   g.save();
@@ -42,12 +44,23 @@ export function paintBust(g: Ctx, L: Look, pose: BustPose): void {
   g.translate(-50, -60);
   neck(g, L, skin);
   if (hooded) hoodBack(g, L);
-  if (L.hair && !helmType && !hooded && !L.wizardHat) hairBack(g, L.hair, L.braids === true);
+  const bareHead = Boolean(L.hair && !helmType && !hooded && !L.wizardHat);
+  if (bareHead && L.hair) {
+    if (L.hairStyle === "crop") cropBack(g, L.hair);
+    else hairBack(g, L.hair, L.braids === true);
+  }
   ears(g, L, skin);
   head(g, L, skin);
   face(g, L, skin, pose, wave);
-  if (L.beard) beard(g, L.beard);
-  if (L.hair && !helmType && !hooded && !L.wizardHat) fringe(g, L.hair);
+  if (L.beard) {
+    if (L.beardStyle === "short") shortBeard(g, L.beard, skin, L.beardFleck);
+    else beard(g, L.beard);
+  }
+  if (bareHead && L.hair) {
+    if (L.hairStyle === "crop") cropFront(g, L.hair);
+    else fringe(g, L.hair);
+  }
+  if (L.glasses) glasses(g, L, pose.t);
   if (hooded) hoodFront(g, L);
   if (helmType) helmet(g, L, helmType, sway);
   if (L.cap) cap(g, L.cap);
@@ -630,4 +643,263 @@ function falcon(g: Ctx, color: string, t: number, breath: number): void {
   g.fillStyle = INK;
   disc(g, turn ? 2.6 : -0.6, -12, 0.9);
   g.restore();
+}
+
+// ------------------------------------------------------------------ extra detail
+
+/** Hair cut short: a close dome with no locks hanging down. */
+function cropBack(g: Ctx, color: string): void {
+  g.beginPath();
+  g.ellipse(50, 37, 15.6, 16.4, 0, Math.PI * 1.02, Math.PI * 1.98);
+  g.lineTo(65, 40);
+  g.lineTo(35, 40);
+  g.closePath();
+  fillInked(g, color, 0.9);
+}
+
+/** The front of a crop: a hairline set back at the temples, with a little texture. */
+function cropFront(g: Ctx, color: string): void {
+  g.beginPath();
+  g.moveTo(35.4, 39);
+  g.quadraticCurveTo(34.6, 24, 50, 21.6);
+  g.quadraticCurveTo(65.4, 24, 64.6, 39);
+  g.quadraticCurveTo(63.6, 33, 61.4, 30.4);
+  g.quadraticCurveTo(59, 28.4, 55, 28.6);
+  g.quadraticCurveTo(50, 27.4, 45, 28.6);
+  g.quadraticCurveTo(41, 28.4, 38.6, 30.4);
+  g.quadraticCurveTo(36.4, 33, 35.4, 39);
+  g.closePath();
+  fillInked(g, color, 0.8);
+  const tick = shade(color, 35);
+  for (let i = 0; i < 18; i++) {
+    const x = 38 + ((i * 7.3) % 24);
+    const y = 23.6 + ((i * 3.7) % 4.6);
+    line(g, x, y, x + 0.9, y + 1.6, tick, 0.45);
+  }
+  // sideburns into the beard
+  for (const d of [-1, 1]) {
+    g.beginPath();
+    g.moveTo(50 + d * 14.8, 37);
+    g.lineTo(50 + d * 14.4, 45);
+    g.lineTo(50 + d * 12.8, 45);
+    g.lineTo(50 + d * 13.4, 37);
+    g.closePath();
+    fillInked(g, color, 0.5);
+  }
+}
+
+/** A trimmed beard along the jaw with a moustache, flecked with grey, and stubble on the cheeks. */
+function shortBeard(g: Ctx, color: string, skin: string, fleck?: string): void {
+  // stubble shadow over the cheeks
+  g.save();
+  g.beginPath();
+  g.ellipse(FACE.x, FACE.y, FACE.rx, FACE.ry, 0, 0, Math.PI * 2);
+  g.clip();
+  g.fillStyle = "rgba(40,30,30,.12)";
+  g.beginPath();
+  g.ellipse(50, 52, 13, 8, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+
+  const outline = () => {
+    g.beginPath();
+    g.moveTo(35.6, 44);
+    g.quadraticCurveTo(36, 56, 42, 60.5);
+    g.quadraticCurveTo(50, 64.4, 58, 60.5);
+    g.quadraticCurveTo(64, 56, 64.4, 44);
+    g.quadraticCurveTo(62.6, 50, 59, 51.6);
+    g.quadraticCurveTo(56, 49.4, 50, 49.6);
+    g.quadraticCurveTo(44, 49.4, 41, 51.6);
+    g.quadraticCurveTo(37.4, 50, 35.6, 44);
+    g.closePath();
+  };
+  outline();
+  fillInked(g, color, 0.7);
+  g.save();
+  outline();
+  g.clip();
+  // salt and pepper: short grey hairs, more of them on the chin
+  const grey = fleck ?? "#b8b4ac";
+  g.globalAlpha = 0.75;
+  for (let i = 0; i < 46; i++) {
+    const a = (i * 137.508 * Math.PI) / 180;
+    const r = Math.sqrt(i / 46);
+    const x = 50 + Math.cos(a) * r * 13;
+    const y = 56.5 + Math.sin(a) * r * 6.5;
+    line(g, x, y, x + 0.3, y + 0.9, i % 3 ? grey : shade(grey, 25), 0.45);
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = "rgba(255,255,255,.08)";
+  g.beginPath();
+  g.ellipse(44, 57, 4, 3, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+  // the lips show through
+  g.beginPath();
+  g.moveTo(45.6, 53);
+  g.quadraticCurveTo(50, 55.4, 54.4, 53);
+  g.quadraticCurveTo(50, 53.8, 45.6, 53);
+  fillInked(g, shade(skin, -25), 0.5);
+  line(g, 46, 53.1, 54, 53.1, "rgba(40,20,10,.7)", 0.7);
+}
+
+/** Round dark sunglasses; a glint slides across the lenses once a loop. */
+function glasses(g: Ctx, L: Look, t: number): void {
+  const lens = L.glasses ?? "#1a1a1e";
+  const rim = L.glassesFrame ?? "#141210";
+  const r = 5.6;
+  const glint = ((t * 1.6) % 1) * 2 - 0.5;
+  for (const x of [43.6, 56.4]) {
+    g.beginPath();
+    g.arc(x, 40.6, r, 0, Math.PI * 2);
+    const grad = g.createRadialGradient(x - 1.6, 39, 0.5, x, 40.6, r);
+    grad.addColorStop(0, shade(lens, 40));
+    grad.addColorStop(1, lens);
+    g.fillStyle = grad;
+    g.fill();
+    g.save();
+    g.beginPath();
+    g.arc(x, 40.6, r, 0, Math.PI * 2);
+    g.clip();
+    // a necromancer's eyes, just glimmering behind the shades
+    if (L.eyeGlow) {
+      g.globalAlpha = 0.35;
+      g.fillStyle = L.eyeGlow;
+      disc(g, x + 0.4, 41, 1.1);
+      g.globalAlpha = 1;
+    }
+    const gx = x - r + glint * r * 2;
+    g.fillStyle = "rgba(255,255,255,.35)";
+    g.beginPath();
+    g.moveTo(gx - 1.4, 34);
+    g.lineTo(gx + 1.2, 34);
+    g.lineTo(gx - 2.8, 47);
+    g.lineTo(gx - 5.4, 47);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,.22)";
+    g.beginPath();
+    g.ellipse(x - 2, 38.4, 1.6, 0.8, -0.6, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    g.strokeStyle = rim;
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.arc(x, 40.6, r, 0, Math.PI * 2);
+    g.stroke();
+  }
+  // bridge and arms back to the ears
+  g.strokeStyle = rim;
+  g.lineWidth = 1.1;
+  g.beginPath();
+  g.moveTo(49, 39.4);
+  g.quadraticCurveTo(50, 38.2, 51, 39.4);
+  g.stroke();
+  line(g, 38, 39.6, 35.4, 40.4, rim, 1.1);
+  line(g, 62, 39.6, 64.6, 40.4, rim, 1.1);
+}
+
+/** Bone shoulder guards, each with a grinning skull. */
+function pauldrons(g: Ctx, color: string): void {
+  for (const d of [-1, 1]) {
+    const cx = 50 + d * 27;
+    g.beginPath();
+    g.moveTo(cx - 13, 82);
+    g.quadraticCurveTo(cx - 12, 65, cx, 64);
+    g.quadraticCurveTo(cx + 12, 65, cx + 13, 82);
+    g.quadraticCurveTo(cx, 77, cx - 13, 82);
+    g.closePath();
+    fillInked(g, shade(color, -10), 0.9);
+    // ridges of bone
+    for (let i = 0; i < 3; i++)
+      line(g, cx - 10 + i * 2, 79 - i * 4, cx + 10 - i * 2, 79 - i * 4, shade(color, -35), 0.6);
+    // a small skull on top
+    g.beginPath();
+    g.arc(cx, 69, 4, 0, Math.PI * 2);
+    fillInked(g, color, 0.7);
+    g.beginPath();
+    g.rect(cx - 2.4, 71.6, 4.8, 2.6);
+    fillInked(g, color, 0.5);
+    g.fillStyle = "#1e1612";
+    disc(g, cx - 1.5, 68.8, 1.1);
+    disc(g, cx + 1.5, 68.8, 1.1);
+    for (const x of [-1.4, 0, 1.4]) line(g, cx + x, 72, cx + x, 74, "#1e1612", 0.4);
+  }
+}
+
+/** A pendant on a chain; its stone pulses with the breath. */
+function amulet(g: Ctx, color: string, wave: number): void {
+  g.strokeStyle = "#c9a23a";
+  g.lineWidth = 0.7;
+  g.setLineDash([1.1, 0.7]);
+  g.beginPath();
+  g.moveTo(41, 64);
+  g.quadraticCurveTo(43, 76, 50, 79);
+  g.quadraticCurveTo(57, 76, 59, 64);
+  g.stroke();
+  g.setLineDash([]);
+  const glow = g.createRadialGradient(50, 82, 0, 50, 82, 8);
+  glow.addColorStop(0, color);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  g.globalAlpha = 0.55 + wave * 0.25;
+  g.fillStyle = glow;
+  g.fillRect(40, 72, 20, 20);
+  g.globalAlpha = 1;
+  g.beginPath();
+  g.moveTo(50, 78);
+  g.lineTo(53, 82);
+  g.lineTo(50, 86.4);
+  g.lineTo(47, 82);
+  g.closePath();
+  fillInked(g, color, 0.7);
+  g.fillStyle = "rgba(255,255,255,.7)";
+  disc(g, 49.2, 81, 0.7);
+}
+
+/**
+ * Painted behind a portrait (no ink outline): rising wisps and three small skulls circling the
+ * head, a third of a turn each loop so the animation joins up.
+ */
+export function paintAura(g: Ctx, L: Look, t: number): void {
+  const color = L.aura;
+  if (!color) return;
+  const glow = g.createRadialGradient(50, 44, 6, 50, 50, 52);
+  glow.addColorStop(0, "rgba(0,0,0,0)");
+  glow.addColorStop(0.55, color);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  g.globalAlpha = 0.22;
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 100, 100);
+  for (let i = 0; i < 7; i++) {
+    const phase = (t + i / 7) % 1;
+    const x = 12 + i * 12.6 + Math.sin((phase + i) * Math.PI * 2) * 3;
+    const y = 96 - phase * 80;
+    g.globalAlpha = Math.sin(phase * Math.PI) * 0.45;
+    g.strokeStyle = color;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(x, y + 12);
+    g.bezierCurveTo(x - 4, y + 8, x + 4, y + 4, x, y);
+    g.stroke();
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = (t / 3 + i / 3) * Math.PI * 2;
+    const x = 50 + Math.cos(a) * 40;
+    const y = 40 + Math.sin(a) * 14;
+    const size = 3.2 + (Math.sin(a) + 1) * 0.8;
+    g.globalAlpha = 0.55 + Math.sin(a) * 0.2;
+    const halo = g.createRadialGradient(x, y, 0, x, y, size * 2.6);
+    halo.addColorStop(0, color);
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = halo;
+    g.fillRect(x - size * 3, y - size * 3, size * 6, size * 6);
+    g.globalAlpha = 0.9;
+    g.fillStyle = "#e8f4dc";
+    disc(g, x, y, size);
+    g.fillRect(x - size * 0.6, y + size * 0.5, size * 1.2, size * 0.7);
+    g.fillStyle = "#14201a";
+    disc(g, x - size * 0.38, y - size * 0.05, size * 0.28);
+    disc(g, x + size * 0.38, y - size * 0.05, size * 0.28);
+  }
+  g.globalAlpha = 1;
 }

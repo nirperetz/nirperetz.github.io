@@ -34,12 +34,27 @@ export interface Look {
   /** Tattered hems. */
   rags?: boolean;
   quiver?: boolean;
+  /** Shoulder guards carved from bone, a skull on each. */
+  pauldrons?: string;
+  /** A glowing pendant on a chain, in this colour. */
+  amulet?: string;
+  /** Wisps and floating skulls circling a portrait, in this colour. */
+  aura?: string;
 
   // ---- head
   hair?: string;
   /** Long hair or braids down the back (needs `hair`). */
   braids?: boolean;
   beard?: string;
+  /** `full` (default) down the chest, or `short`: trimmed close along the jaw. */
+  beardStyle?: "full" | "short";
+  /** Grey flecks through the beard: salt and pepper. */
+  beardFleck?: string;
+  /** `crop`: hair cut short, high at the temples. */
+  hairStyle?: "crop";
+  /** Round sunglasses: the lens colour (`glassesFrame` for the rims). */
+  glasses?: string;
+  glassesFrame?: string;
   ears?: boolean;
   oneEye?: boolean;
   eyeGlow?: string;

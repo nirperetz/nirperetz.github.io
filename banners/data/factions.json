@@ -215,7 +215,8 @@
     "heroSprite": null,
     "heroes": [
       "malachar",
-      "ilsabet"
+      "ilsabet",
+      "necromatan"
     ],
     "skillTree": "necro",
     "town": {

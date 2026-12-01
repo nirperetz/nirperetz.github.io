@@ -615,6 +615,14 @@ class Painter {
         g.fillRect(2.2, -33, 2.2, 0.6);
       }
       line(g, 5.2, -30, 6, -28.4, shade(sk, -50), 0.7);
+      if (L.glasses) {
+        line(g, -2.6, -30.4, 1.4, -30.8, L.glassesFrame ?? INK, 0.6);
+        g.beginPath();
+        g.arc(3.1, -30.7, 1.9, 0, Math.PI * 2);
+        fillInked(g, L.glasses, 0.6);
+        g.fillStyle = "rgba(255,255,255,.45)";
+        disc(g, 2.5, -31.3, 0.5);
+      }
     } else if (L.skull && L.eyeGlow) {
       g.fillStyle = L.eyeGlow;
       disc(g, 2.7, -30.6, 0.9);

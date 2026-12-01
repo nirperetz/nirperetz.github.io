@@ -1,5 +1,5 @@
 import { context2d, INK, inkOutline, makeCanvas, roundRect } from "../src/view/art/ink";
-import { paintBust } from "./bust";
+import { paintAura, paintBust } from "./bust";
 import { CLIP_SPECS, type ClipName, clipsFor, type Effects, frameOf } from "./clips";
 import { type Marks, paintFigure } from "./figure";
 import type { Look } from "./look";
@@ -326,6 +326,12 @@ export function renderPortraitFrames(
     g.save();
     portraitClip(g, size);
     g.clip();
+    if (look.aura) {
+      g.save();
+      g.scale(size / 100, size / 100);
+      paintAura(g, look, t);
+      g.restore();
+    }
     g.drawImage(body, 0, 0);
     const shadeGrad = g.createLinearGradient(0, size * 0.78, 0, size);
     shadeGrad.addColorStop(0, "rgba(11,10,8,0)");

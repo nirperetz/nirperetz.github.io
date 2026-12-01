@@ -1195,5 +1195,145 @@
       }
     },
     "icon": "assets/icons/heroes/ysmera.png"
+  },
+  "necromatan": {
+    "name": "NercoMatan",
+    "faction": "necro",
+    "class": "Necromancer",
+    "portrait": "assets/portraits/necromatan.png",
+    "bio": "Never takes off his shades, not even in the barrow vaults. Grins at the dead, and the dead, for some reason, grin back.",
+    "attack": 3,
+    "defense": 3,
+    "power": 5,
+    "knowledge": 4,
+    "spells": [
+      "bolt",
+      "slow",
+      "weakness",
+      "cure",
+      "resurrection"
+    ],
+    "skills": [
+      "magic1",
+      "necromancy",
+      "n_grave"
+    ],
+    "army": [
+      [
+        "skeleton",
+        45
+      ],
+      [
+        "zombie",
+        14
+      ],
+      [
+        "ghost",
+        6
+      ],
+      [
+        "vampire",
+        4
+      ],
+      [
+        "lich",
+        2
+      ]
+    ],
+    "specialty": {
+      "name": "Shades of the grave",
+      "description": "Raises 20% of slain foes as skeletons after every victory. His liches fight with +3 attack, +3 defense and +1 speed, and his spells strike 15% harder.",
+      "effects": {
+        "necromancy": 20,
+        "spellDamage": 15
+      },
+      "unit": {
+        "id": "lich",
+        "attack": 3,
+        "defense": 3,
+        "speed": 1
+      }
+    },
+    "look": {
+      "skin": "#c99f7c",
+      "hair": "#1d1714",
+      "hairStyle": "crop",
+      "beard": "#2b2420",
+      "beardStyle": "short",
+      "beardFleck": "#b5b0a6",
+      "glasses": "#15171b",
+      "glassesFrame": "#0d0b09",
+      "eyeGlow": "#7cff8a",
+      "helm": null,
+      "helmType": null,
+      "mail": false,
+      "body": "#8e939a",
+      "robe": "#211a2e",
+      "collar": "#2c2040",
+      "cape": "#18121f",
+      "trim": "#7cff8a",
+      "charge": "skull",
+      "chargeColor": "#c9e8a0",
+      "pauldrons": "#e6dfc8",
+      "amulet": "#7cff8a",
+      "aura": "#7cff8a",
+      "mount": "bonehorse",
+      "mane": "#7cff8a",
+      "caparison": "#211a2e",
+      "weapon": "banner",
+      "scale": 1.06
+    },
+    "animation": {
+      "sheet": "assets/heroes/necromatan.png",
+      "mask": "assets/heroes/necromatan.flag.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "footY": 168,
+      "scale": 2.5382,
+      "pixelArt": false,
+      "clips": {
+        "idle": {
+          "row": 0,
+          "frames": 8,
+          "fps": 7
+        },
+        "walk": {
+          "row": 1,
+          "frames": 8,
+          "fps": 12
+        },
+        "attack": {
+          "row": 2,
+          "frames": 8,
+          "fps": 16,
+          "loop": false
+        },
+        "cast": {
+          "row": 3,
+          "frames": 8,
+          "fps": 12,
+          "loop": false
+        },
+        "defend": {
+          "row": 4,
+          "frames": 6,
+          "fps": 14,
+          "loop": false
+        },
+        "hurt": {
+          "row": 5,
+          "frames": 6,
+          "fps": 16,
+          "loop": false
+        },
+        "death": {
+          "row": 6,
+          "frames": 10,
+          "fps": 12,
+          "loop": false
+        }
+      }
+    },
+    "icon": "assets/icons/heroes/necromatan.png"
   }
 }
